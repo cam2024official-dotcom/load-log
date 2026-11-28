@@ -919,6 +919,29 @@ html.tvon,html.tvon body{overflow:hidden}
 .sbcr small{font-size:.8em;color:var(--mute)}
 .sbcr span{flex-basis:100%;font-size:.8em;color:var(--mute)}
 @media (max-width:900px){.sbg{grid-template-columns:1fr 1fr}.sbs{display:none}}
+/* App feedback (v99) */
+.fbq{display:block;margin:14px 0 6px;font-weight:700;font-size:15px}
+.fbq small{font-weight:400;color:var(--mute)}
+.fbst{display:flex;gap:6px}
+.fbst button{flex:1;min-height:48px;font:700 20px var(--display);background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.fbst button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.fbsl{display:flex;justify-content:space-between;margin-top:3px;font-size:12px;color:var(--mute)}
+.fbu{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 12px}
+.fbu .chk{font-size:15px;font-weight:500}
+.fbf textarea{width:100%}
+.fbnm{margin-top:12px}
+.fbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.fbs div{display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:4px}
+.fbs b{font:700 28px/1 var(--display)}
+.fbs span{margin-top:3px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.fbt{margin-bottom:6px}
+.fbl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fbl li{padding:8px 10px;border:1px solid var(--line);border-radius:4px}
+.fbh{display:flex;align-items:center;gap:8px}
+.fbh span{flex:1;font-size:13px;color:var(--mute)}
+.fbl p{margin:6px 0 0;font-size:15px;white-space:pre-wrap}
+.fbl p small{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.fbl .fbuu{font-size:13px;color:var(--mute)}
 /* Dispatcher view (v94): the board is swapped for one table; on a phone each row stacks as a card */
 .dspbar{display:flex;justify-content:flex-end;margin:6px 0 0}
 .dspbar[hidden],.dspv[hidden]{display:none}
@@ -1340,6 +1363,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <div id="hs_body"></div>
   <p class="note">Loads moved here by Clear finished orders are kept for 7 days, then drop off by themselves.</p>
 </div></main>
+<main id="v-fb" hidden><div class="wrap fb"><div id="fb_body"></div></div></main>
 <main id="v-help" hidden><div class="wrap hp">
   <p class="note">Tap a topic to open it. Words in boxes, like <span class="kb">Start load</span>, are the buttons you tap.</p>
   <h2>Loaders</h2>
@@ -1398,6 +1422,12 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>Tap <span class="kb">Dispatcher view</span> at the top of the Load Log. The board is swapped for one list of every load on the board and in History, by shift: status, loader, product, ticket gallons, ticket, BOL, light weight (LW), heavy weight (HW), gallons loaded from the scale, acid and water loaded, times and leave-by. Each shift has totals.</li>
       <li>Pick a shift or all 7 days, or search by trailer, ticket, BOL, loader or product. <span class="kb">Copy for spreadsheet</span> copies what's shown to paste into Excel or an email.</li>
       <li>It's view only. Tap the switch again to go back to the normal board. Your phone remembers which one you had on.</li>
+    </ol>
+  </details>
+  <details><summary>App feedback</summary>
+    <ol>
+      <li>Open the menu and tap <b>App feedback</b> at the bottom. Answer what you like: how easy the app is, how much it helps, which parts you use, what's annoying and what you'd add. Tick <b>Send without my name</b> if you'd rather not say who you are.</li>
+      <li>Leads see the results on the same page: averages, which parts get used most, and every answer. A lead can delete a response with <span class="kb">×</span>. Answers are kept 180 days.</li>
     </ol>
   </details>
   <details><summary>Shop TV board</summary>
@@ -1645,6 +1675,8 @@ html.tvon,html.tvon body{overflow:hidden}
   <button type="button" data-view="rep" id="nav_rep" hidden>Shift Report</button>
   <button type="button" data-view="hist" id="nav_hist" hidden>History</button>
   <button type="button" id="nav_demo" hidden>Demo Board</button>
+  <div class="navsep">Feedback</div>
+  <button type="button" data-view="fb">App feedback</button>
   <div class="who" id="who" hidden><span id="who_t"></span><button id="who_sw" type="button">Switch person</button></div>
   <div class="navsep">Theme on this device</div>
   <div class="thm" id="thm" role="group" aria-label="Theme"><button type="button" data-thm="auto">Auto</button><button type="button" data-thm="light">Light</button><button type="button" data-thm="dark">Dark</button></div>
@@ -2613,14 +2645,14 @@ function syncState(){
 function onData(list){
   var rs=null,ch=null,sc=null;
   var ho=null;
-  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null;
-  list.forEach(function(o){if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
+  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null;
+  list.forEach(function(o){if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
   setSched(sc);setHO(ho);
   RCP={};if(rc)Object.keys(rc).forEach(function(k){var r=rc[k];if(k!=="id"&&r&&r.n&&cxOf(cxKey(r.b,parseFloat(r.f))))RCP[k]={n:String(r.n),b:String(r.b),f:parseFloat(r.f)}});
   renderRecipes();
-  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);renderTV();
+  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);renderTV();
   /* A new chat message or someone coming online doesn't need the board rebuilt */
-  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID}));
+  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID}));
   if(gotData&&sig===dataSig)return;
   dataSig=sig;
   ORD=list.filter(function(o){return o.prod!==undefined});
@@ -3497,7 +3529,7 @@ $("wg").oninput=function(e){var k=e.target.getAttribute("data-k"),v=parseFloat(e
 tabs();calc();
 })();
 
-var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],help:["v-help","Help","How to use the loader hub"]};
+var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
 var LEAD_NAME="Backup lead",LEAD_HASH="2d7c4f62ce62d72ffe9cc4d804f4c89f36efc5ef42412c1f6eb37c0034d596df",curView="log";
 var wideMQ=window.matchMedia?window.matchMedia("(min-width:1000px)"):{matches:false};
 function syncNav(){if(wideMQ.matches)$("drawer").removeAttribute("aria-hidden");else $("drawer").setAttribute("aria-hidden",String(!$("drawer").classList.contains("open")))}
@@ -3519,6 +3551,7 @@ function showView(k){
   if(k==="sched")setTimeout(renderSched,0);
   if(k==="ho")setTimeout(renderHO,0);
   if(k==="dc")setTimeout(renderDC,0);
+  if(k==="fb")setTimeout(renderFb,0);
   if(k==="rep")setTimeout(renderRep,0);
   if(k==="hist")setTimeout(renderHist,0);
   if(k==="ask")setTimeout(function(){askEx();tqRender();try{$("ask_in").focus()}catch(e){}},0);
@@ -4600,6 +4633,54 @@ $("dsp_sh").onchange=function(){DSP_SEL=this.value;renderDsp()};
 $("dsp_q").oninput=renderDsp;
 $("dsp_cp").onclick=dspCopy;
 setInterval(function(){if(dspOn()&&curView==="log"&&document.activeElement!==$("dsp_q"))renderDsp()},30000);
+/* ---- App feedback (v99): a short survey at the bottom of the menu. Anyone can send one (with their
+   name or without); leads see the results on the same page and can delete a response.
+   _fb = {r:{fID:{t, n (name or ""), e (easy 1-5), h (helps 1-5), u ("Load Log|Water timer|..."),
+   bad (confusing / annoying), add (would add or change)}}}. Responses are kept 180 days. ---- */
+var FB_ID="_fb",FB={},FB_KEEP=180*864e5,fbPruned=0,FB_F={e:0,h:0,u:{}};
+var FB_USE=["Load Log","Water timer","Pause a load","Waiting order","Railcar timer","Yard notes","Truck inspection","Tarquino","Crew Chat","Schedule","Acid Dilution / Load Weight","Shift Handoff","Shift Report / History","Dispatcher view","Shop TV board"];
+function setFb(o){var s=JSON.stringify(o||null);if(s===setFb.sig)return;setFb.sig=s;var r=o&&o.r&&typeof o.r==="object"?o.r:{};FB={};
+  Object.keys(r).forEach(function(k){var x=r[k];if(x&&+x.t)FB[k]=x});
+  var now=Date.now();if(DL&&can()&&canManage()&&now-fbPruned>36e5){fbPruned=now;var p={},c=0;Object.keys(FB).forEach(function(k){if(now-FB[k].t>FB_KEEP){p["r/"+k]=null;c++}});if(c)upd(FB_ID,p)}
+  if(curView==="fb")renderFbRes()}
+function fbStars(k,v){var lb=["","Hard","","OK","","Easy"];return '<div class="fbst" role="radiogroup" aria-label="'+(k==="e"?"How easy is the app to use":"How much does it help your shift")+'">'+[1,2,3,4,5].map(function(n){return '<button type="button" role="radio" data-fbr="'+k+'" data-v="'+n+'" aria-checked="'+(v===n)+'" aria-label="'+n+' of 5"'+(v>=n?' class="on"':'')+'>'+n+'</button>'}).join("")+'</div>'}
+function renderFb(){
+  var nm=ME&&!ME.admin?ME.name:"";
+  var h='<section class="dcs fbf"><h2>How\'s the app working for you?</h2><p class="note">Takes a minute. Leads read every answer and use it to decide what to fix or add next.</p>';
+  h+='<p class="fbq">1. How easy is the app to use?</p>'+fbStars("e",FB_F.e)+'<div class="fbsl"><span>1 = hard</span><span>5 = easy</span></div>';
+  h+='<p class="fbq">2. How much does it help your shift?</p>'+fbStars("h",FB_F.h)+'<div class="fbsl"><span>1 = not at all</span><span>5 = a lot</span></div>';
+  h+='<p class="fbq">3. Which parts do you use most? <small>(pick any)</small></p><div class="fbu">'+FB_USE.map(function(u,i){return '<label class="chk"><input type="checkbox" data-fbu="'+i+'"'+(FB_F.u[i]?' checked':'')+'> '+esc(u)+'</label>'}).join("")+'</div>';
+  h+='<label class="fbq" for="fb_bad">4. What\'s confusing, slow or annoying?</label><textarea id="fb_bad" rows="3" maxlength="600" placeholder="Anything that gets in your way"></textarea>';
+  h+='<label class="fbq" for="fb_add">5. What would you add or change?</label><textarea id="fb_add" rows="3" maxlength="600" placeholder="Ideas, wishes, anything"></textarea>';
+  h+=(nm?'<label class="chk fbnm"><input type="checkbox" id="fb_anon"> Send without my name</label>':'')+'<p id="fb_err" class="note" style="color:var(--bad)" hidden></p><div class="acts"><button type="button" class="go" id="fb_go">Send feedback</button></div></section>';
+  h+='<div id="fb_res"></div>';
+  $("fb_body").innerHTML=h;renderFbRes()}
+function fbAvg(a){return a.length?(a.reduce(function(t,v){return t+v},0)/a.length):0}
+function renderFbRes(){var box=$("fb_res");if(!box)return;if(!canManage()){box.innerHTML="";return}
+  var L=Object.keys(FB).map(function(k){return Object.assign({id:k},FB[k])}).sort(function(a,b){return b.t-a.t});
+  var h='<section class="dcs fbr"><h2>Results <span class="dcn">'+L.length+' response'+(L.length===1?'':'s')+' · leads only</span></h2>';
+  if(!L.length){box.innerHTML=h+'<p class="note">No feedback yet. Ask the crew to open App feedback at the bottom of the menu.</p></section>';return}
+  var e=L.map(function(x){return +x.e}).filter(function(v){return v>0}),hp=L.map(function(x){return +x.h}).filter(function(v){return v>0}),uc={};
+  L.forEach(function(x){String(x.u||"").split("|").forEach(function(u){if(u)uc[u]=(uc[u]||0)+1})});
+  h+='<div class="fbs"><div><b>'+(e.length?fbAvg(e).toFixed(1):'–')+'</b><span>Easy to use (of 5)</span></div><div><b>'+(hp.length?fbAvg(hp).toFixed(1):'–')+'</b><span>Helps the shift (of 5)</span></div><div><b>'+L.length+'</b><span>Responses</span></div></div>';
+  var uk=Object.keys(uc).sort(function(a,b){return uc[b]-uc[a]||a.localeCompare(b)});
+  if(uk.length)h+='<h3>Used most</h3><table class="rpt fbt"><tr><th>Part of the app</th><th class="n">People</th></tr>'+uk.map(function(u){return '<tr><td>'+esc(u)+'</td><td class="n">'+uc[u]+'</td></tr>'}).join("")+'</table>';
+  h+='<h3>Answers</h3><ul class="fbl">'+L.map(function(x){return '<li><div class="fbh"><b>'+(x.n?esc(x.n):'No name')+'</b><span>'+new Date(x.t).toLocaleDateString([],{month:"short",day:"numeric"})+' · easy '+(x.e||'–')+'/5 · helps '+(x.h||'–')+'/5</span><button type="button" class="dcx" data-fbx="'+esc(x.id)+'" aria-label="Delete this response">×</button></div>'+
+    (x.bad?'<p><small>Confusing / annoying</small>'+esc(x.bad)+'</p>':'')+(x.add?'<p><small>Would add or change</small>'+esc(x.add)+'</p>':'')+(x.u?'<p class="fbuu">'+esc(String(x.u).split("|").join(", "))+'</p>':'')+'</li>'}).join("")+'</ul></section>';
+  box.innerHTML=h}
+$("fb_body").addEventListener("click",function(ev){var b=ev.target.closest?ev.target.closest("button"):null;if(!b)return;var k;
+  if((k=b.getAttribute("data-fbr"))){if($("fb_err"))$("fb_err").hidden=true;FB_F[k]=+b.getAttribute("data-v");var bs=b.parentNode.querySelectorAll("button");for(var i=0;i<bs.length;i++){var v=+bs[i].getAttribute("data-v");bs[i].classList.toggle("on",v<=FB_F[k]);bs[i].setAttribute("aria-checked",String(v===FB_F[k]))}return}
+  if((k=b.getAttribute("data-fbx"))){if(!canManage()||!can()||!DL)return;askPin("Delete this feedback response? This can't be undone.","Delete",function(){var p={};p["r/"+k]=null;upd(FB_ID,p)},true);return}
+  if(b.id==="fb_go"){var bad=$("fb_bad").value.trim(),add=$("fb_add").value.trim(),u=FB_USE.filter(function(x,i){return FB_F.u[i]}),err=function(t){$("fb_err").textContent=t;$("fb_err").hidden=!t};
+    if(!FB_F.e&&!FB_F.h&&!u.length&&!bad&&!add){err("Answer at least one question first.");return}
+    if(!DL||!can()){err("Not connected. Try again when you have a signal.");return}
+    var anon=$("fb_anon")&&$("fb_anon").checked,p={},now=Date.now(),rec={t:now,n:anon||!ME||ME.admin?"":ME.name};
+    if(FB_F.e)rec.e=FB_F.e;if(FB_F.h)rec.h=FB_F.h;if(u.length)rec.u=u.join("|");if(bad)rec.bad=bad.slice(0,600);if(add)rec.add=add.slice(0,600);
+    p["r/f"+now.toString(36)+Math.random().toString(36).slice(2,5)]=rec;upd(FB_ID,p);
+    FB_F={e:0,h:0,u:{}};$("fb_body").querySelector(".fbf").innerHTML='<h2>Thanks!</h2><p class="note">Your feedback was sent'+(rec.n?'':' without your name')+'. You can send more any time from App feedback in the menu.</p><div class="acts"><button type="button" id="fb_more">Send another</button></div>';window.scrollTo(0,0);return}
+  if(b.id==="fb_more"){renderFb()}});
+$("fb_body").addEventListener("input",function(){if($("fb_err"))$("fb_err").hidden=true});
+$("fb_body").addEventListener("change",function(ev){var i=ev.target.getAttribute&&ev.target.getAttribute("data-fbu");if(i!=null){if(ev.target.checked)FB_F.u[i]=1;else delete FB_F.u[i]}});
 var HIST_ID="_hist",HIST={},HIST_KEEP=7*864e5,histPruned={};
 function setHist(o){
   var m={},old={},now=Date.now();
