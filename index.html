@@ -518,6 +518,9 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 /* Roster color swatches (Lead Panel) */
 .rs li{flex-wrap:wrap}
 .rsn{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.rsb{display:flex;gap:6px;flex:none}
+.rsren{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.rsren input{flex:1;min-width:140px}
 .rsn i{flex:none;width:12px;height:12px;border-radius:50%}
 .rs li .sw{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:2px 0 6px}
 .rs li .sw button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:0;background:var(--c)}
@@ -1569,10 +1572,11 @@ html.tvon,html.tvon body{overflow:hidden}
     </ol>
   </details>
   <details><summary>Adding people and setting PINs</summary>
-    <figure class="hx" aria-hidden="true" inert><div class="hxb"><ul class="rs"><li><span class="rsn"><i style="background:#d9600f"></i>Sam</span><button type="button" tabindex="-1" data-n="4">Remove</button><div class="sw" role="group" aria-label="Color for Sam" data-n="1"><button type="button" aria-label="Blue" aria-pressed="false" style="--c:#1d64d8" tabindex="-1"></button><button type="button" aria-label="Green" aria-pressed="false" style="--c:#1f8a3a" tabindex="-1"></button><button type="button" aria-label="Orange" aria-pressed="true" style="--c:#d9600f" tabindex="-1"></button><button type="button" aria-label="Purple" aria-pressed="false" style="--c:#7b3fe4" tabindex="-1"></button><button type="button" aria-label="Red" aria-pressed="false" style="--c:#cf2e2e" tabindex="-1"></button><button type="button" aria-label="Teal" aria-pressed="false" style="--c:#0f8287" tabindex="-1"></button><button type="button" aria-label="Pink" aria-pressed="false" style="--c:#c92a75" tabindex="-1"></button><button type="button" aria-label="Brown" aria-pressed="false" style="--c:#8b5a2b" tabindex="-1"></button><button type="button" aria-label="Slate" aria-pressed="false" style="--c:#4b5a6b" tabindex="-1"></button></div><div class="rsp"><span>PIN set</span><button type="button" tabindex="-1" data-n="2">Change PIN</button><label class="chk" data-n="3"><input type="checkbox" tabindex="-1"> Lead</label></div></li></ul></div><ol class="hxl"><li><i>1</i><span>Tap a color for their rows and crew tile</span></li><li><i>2</i><span>Set or change their PIN</span></li><li><i>3</i><span>Tick for lead access</span></li><li><i>4</i><span>Take them off the roster</span></li></ol></figure>
+    <figure class="hx" aria-hidden="true" inert><div class="hxb"><ul class="rs"><li><span class="rsn"><i style="background:#d9600f"></i>Sam</span><span class="rsb"><button type="button" tabindex="-1">Rename</button><button type="button" tabindex="-1" data-n="4">Remove</button></span><div class="sw" role="group" aria-label="Color for Sam" data-n="1"><button type="button" aria-label="Blue" aria-pressed="false" style="--c:#1d64d8" tabindex="-1"></button><button type="button" aria-label="Green" aria-pressed="false" style="--c:#1f8a3a" tabindex="-1"></button><button type="button" aria-label="Orange" aria-pressed="true" style="--c:#d9600f" tabindex="-1"></button><button type="button" aria-label="Purple" aria-pressed="false" style="--c:#7b3fe4" tabindex="-1"></button><button type="button" aria-label="Red" aria-pressed="false" style="--c:#cf2e2e" tabindex="-1"></button><button type="button" aria-label="Teal" aria-pressed="false" style="--c:#0f8287" tabindex="-1"></button><button type="button" aria-label="Pink" aria-pressed="false" style="--c:#c92a75" tabindex="-1"></button><button type="button" aria-label="Brown" aria-pressed="false" style="--c:#8b5a2b" tabindex="-1"></button><button type="button" aria-label="Slate" aria-pressed="false" style="--c:#4b5a6b" tabindex="-1"></button></div><div class="rsp"><span>PIN set</span><button type="button" tabindex="-1" data-n="2">Change PIN</button><label class="chk" data-n="3"><input type="checkbox" tabindex="-1"> Lead</label></div></li></ul></div><ol class="hxl"><li><i>1</i><span>Tap a color for their rows and crew tile</span></li><li><i>2</i><span>Set or change their PIN</span></li><li><i>3</i><span>Tick for lead access</span></li><li><i>4</i><span>Take them off the roster</span></li></ol></figure>
     <ol>
       <li>Open the Lead Panel. Under Crew Roster, type the name as it should print, add a PIN, tick Lead if they're a lead, and tap <span class="kb">Add</span>.</li>
       <li>To give someone a new PIN, tap <span class="kb">Set PIN</span> or <span class="kb">Change PIN</span> next to their name.</li>
+      <li>Spelled a name wrong? Tap <span class="kb">Rename</span>, fix it and tap <span class="kb">Save name</span>. Their color, Lead tick, permissions, schedule, loads on the board and in History, and Daily Checklist trucks move to the new spelling. A PIN goes with the spelling, so unless you only changed capital letters, set their PIN again (the box opens for you). On their own phone they pick the new spelling the next time they sign in.</li>
       <li>Leads get into the Lead Panel and can remove loads without typing the lead PIN.</li>
       <li>Removing someone from the roster signs them out on their phone.</li>
     </ol>
@@ -3027,7 +3031,7 @@ function canonName(v){
   return v;
 }
 
-var rsEdit=-1;
+var rsEdit=-1,rsRen=-1;
 function crewList(){var cs=curShift();$("crewlist").innerHTML=ROSTER.filter(function(n){return shiftState(n,cs).on}).map(function(n){return '<option value="'+esc(n)+'"></option>'}).join("")}
 function renderPerms(){
   var el=$("pm_list");if(!el)return;
@@ -3041,12 +3045,49 @@ function renderRoster(){
   /* Don't redraw while the lead is typing a PIN; Save or Cancel redraws. */
   var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type!=="checkbox"&&$("rs_list").contains(a))return;
   $("rs_list").innerHTML=ROSTER.length?ROSTER.map(function(n,i){var k=n.toLowerCase(),cur=RCOL[k],hp=!!RPIN[k],ld=!!RLEAD[k];
-    var s='<li><span class="rsn"><i style="background:'+colOf(n)+'"></i>'+esc(n)+(ld?' <span class="lbadge">Lead</span>':'')+'</span><button type="button" data-rsi="'+i+'">Remove</button>'+
+    var s='<li>'+(rsRen===i?'<span class="rsren"><input id="rsr_in" type="text" autocomplete="off" maxlength="30" value="'+esc(n)+'" aria-label="New spelling for '+esc(n)+'"><button type="button" class="go" data-rsrs="'+i+'">Save name</button><button type="button" data-rsrx="1">Cancel</button></span>':
+      '<span class="rsn"><i style="background:'+colOf(n)+'"></i>'+esc(n)+(ld?' <span class="lbadge">Lead</span>':'')+'</span><span class="rsb"><button type="button" data-rsr="'+i+'">Rename</button><button type="button" data-rsi="'+i+'">Remove</button></span>')+
       '<div class="sw" role="group" aria-label="Color for '+esc(n)+'">'+LCOL.map(function(c){return '<button type="button" data-rsc="'+i+'" data-col="'+c[0]+'" aria-label="'+c[2]+'" aria-pressed="'+(cur===c[0])+'" style="--c:'+c[1]+'"></button>'}).join("")+'</div><div class="rsp">';
     if(rsEdit===i)s+='<input id="rsp_in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="4 to 8 digits" aria-label="New PIN for '+esc(n)+'"><button type="button" class="go" data-rsps="'+i+'">Save PIN</button><button type="button" data-rspx="1">Cancel</button>';
     else s+='<span>'+(hp?'PIN set':'No PIN yet')+'</span><button type="button" data-rsp="'+i+'">'+(hp?'Change PIN':'Set PIN')+'</button>';
     return s+'<label class="chk"><input type="checkbox" data-rsl="'+i+'"'+(ld?' checked':'')+'> Lead</label></div></li>'}).join(""):'<li class="none">No names yet. Add your crew below.</li>';
   if(rsEdit>=0){var pi=$("rsp_in");if(pi)try{pi.focus()}catch(e){}}
+  if(rsRen>=0){var ri=$("rsr_in");if(ri)try{ri.focus();ri.select()}catch(e){}}
+}
+/* Rename a crew member (v98) to fix a misspelling. Everything kept under the name moves with it:
+   color, lead, permissions, schedule, loads on the board and in History, Daily Checklist trucks and
+   inspections, and this phone's sign-in. A PIN hash includes the name (lower case), so a change in
+   capitals only keeps the PIN; any other change clears it and opens Set PIN. */
+function renameRoster(i){
+  var old=ROSTER[i],inp=$("rsr_in");if(old==null||!inp)return;
+  var nv=inp.value.trim().replace(/\s+/g," ");rsErr("");
+  if(!nv){inp.focus();return}
+  if(nv===old){rsRen=-1;renderRoster();return}
+  if(isAdminName(nv)){rsErr("That name is reserved. Pick another.");return}
+  for(var j=0;j<ROSTER.length;j++)if(j!==i&&ROSTER[j].toLowerCase()===nv.toLowerCase()){rsErr(ROSTER[j]+" is already on the roster.");return}
+  if(!DL||!can()){rsErr("Not connected. Open the Load Log with a signal first.");return}
+  var k=old.toLowerCase(),k2=nv.toLowerCase(),same=k===k2,hadPin=!!RPIN[k];
+  if(!same){[RCOL,RLEAD,RPERM].forEach(function(m){if(m[k]!=null){m[k2]=m[k];delete m[k]}});delete RPIN[k]}
+  /* Schedule pattern and today's on/off mark */
+  var sk=skey(old),sk2=skey(nv),sp={};
+  if(sk!==sk2){["w","ov"].forEach(function(f){var v=SCHED[f]&&SCHED[f][sk];if(v!=null){sp[f+"/"+sk2]=v;sp[f+"/"+sk]=null;SCHED[f][sk2]=v;delete SCHED[f][sk]}});if(Object.keys(sp).length)upd(SCHED_ID,sp)}
+  /* Loads on the board and in History */
+  var lo=function(v){return String(v||"").trim().toLowerCase()===k};
+  ORD.forEach(function(o){if(lo(o.loader))upd(o.id,{loader:nv})});
+  var hp={};Object.keys(HIST).forEach(function(id){if(lo(HIST[id].loader))hp[id+"/loader"]=nv});if(Object.keys(hp).length)upd(HIST_ID,hp);
+  /* Daily Checklist: truck assignments and who inspected */
+  var dp={};Object.keys(DC.s).forEach(function(st){var S=DC.s[st]||{},as=S.as||{},ins=S.in||{};
+    Object.keys(as).forEach(function(q){var a=as[q];if(a&&lo(a.n)){var c=Object.assign({},a,{n:nv});if(q!==sk2)dp["s/"+st+"/as/"+q]=null;dp["s/"+st+"/as/"+sk2]=c}});
+    Object.keys(ins).forEach(function(e){if(ins[e]&&lo(ins[e].n))dp["s/"+st+"/in/"+e+"/n"]=nv})});
+  if(Object.keys(dp).length)upd(DAILY_ID,dp);
+  /* This phone */
+  try{if(String(localStorage.getItem(USER_KEY)||"").toLowerCase()===k)localStorage.setItem(USER_KEY,nv);if(String(localStorage.getItem(LD_KEY)||"").toLowerCase()===k)localStorage.setItem(LD_KEY,nv)}catch(e){}
+  if(String($("a_ld").value).trim().toLowerCase()===k)$("a_ld").value=nv;
+  var names=ROSTER.map(function(x,j){return j===i?nv:x}).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:"base"})});
+  rsRen=-1;try{inp.blur()}catch(e){}
+  if(!saveRoster(names))return;
+  if(hadPin&&!same){rsEdit=ROSTER.indexOf(nv);renderRoster();var pm="Renamed to "+nv+". The PIN goes with the spelling, so set "+nv+"'s PIN again.";rsErr(pm);toast(pm)}
+  else toast("Renamed "+old+" to "+nv+".");
 }
 /* Saved as {names:{n0:"Sam"}, colors:{n0:"blue"}, pins:{n0:<hash>}, leads:{n0:true}}.
    Phones on v23 or older read names (and colors) only. */
@@ -3090,7 +3131,7 @@ $("pm_list").onchange=function(e){var c=e.target;if(!c.hasAttribute("data-pmi"))
 $("rs_add").onclick=addRoster;
 $("rs_in").onkeydown=function(e){if(e.key==="Enter")addRoster()};
 $("rs_pin").onkeydown=function(e){if(e.key==="Enter")addRoster()};
-$("rs_list").onkeydown=function(e){if(e.key==="Enter"&&e.target.id==="rsp_in")savePinFor(rsEdit)};
+$("rs_list").onkeydown=function(e){if(e.key==="Enter"&&e.target.id==="rsp_in")savePinFor(rsEdit);else if(e.key==="Enter"&&e.target.id==="rsr_in")renameRoster(rsRen);else if(e.key==="Escape"&&e.target.id==="rsr_in"){rsRen=-1;rsErr("");e.target.blur();renderRoster()}};
 $("rs_list").onchange=function(e){
   var c=e.target;if(!c.hasAttribute("data-rsl"))return;
   var nm=ROSTER[+c.getAttribute("data-rsl")];if(nm==null)return;
@@ -3099,7 +3140,10 @@ $("rs_list").onchange=function(e){
 };
 $("rs_list").onclick=function(e){
   var t=e.target.closest?e.target.closest("button"):null;if(!t)return;
-  if(t.hasAttribute("data-rsp")){rsEdit=+t.getAttribute("data-rsp");rsErr("");renderRoster();return}
+  if(t.hasAttribute("data-rsr")){rsRen=+t.getAttribute("data-rsr");rsEdit=-1;rsErr("");renderRoster();return}
+  if(t.hasAttribute("data-rsrs")){renameRoster(+t.getAttribute("data-rsrs"));return}
+  if(t.hasAttribute("data-rsrx")){rsRen=-1;var ri=$("rsr_in");if(ri)try{ri.blur()}catch(x){}rsErr("");renderRoster();return}
+  if(t.hasAttribute("data-rsp")){rsEdit=+t.getAttribute("data-rsp");rsRen=-1;rsErr("");renderRoster();return}
   if(t.hasAttribute("data-rsps")){savePinFor(+t.getAttribute("data-rsps"));return}
   if(t.hasAttribute("data-rspx")){rsEdit=-1;var pi=$("rsp_in");if(pi)try{pi.blur()}catch(x){}rsErr("");renderRoster();return}
   if(t.hasAttribute("data-rsc")){var nm2=ROSTER[+t.getAttribute("data-rsc")];if(nm2==null)return;rsErr("");RCOL[nm2.toLowerCase()]=t.getAttribute("data-col");saveRoster(ROSTER);return}
