@@ -942,6 +942,15 @@ html.tvon,html.tvon body{overflow:hidden}
 .fbl p{margin:6px 0 0;font-size:15px;white-space:pre-wrap}
 .fbl p small{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
 .fbl .fbuu{font-size:13px;color:var(--mute)}
+.fbpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}
+.fbpr .chk{font-size:14px;font-weight:500}
+/* Printed feedback sheet: readable size, flows onto more pages */
+.rps.fbps{--rf:1.3}
+.rps.fbps h3 small{font-weight:400;color:#555}
+.rps .fbpl{list-style:none;margin:0 0 1em;padding:0;columns:2;column-gap:1.6em}
+.rps .fbpl li{break-inside:avoid;margin:0 0 .6em;padding:.35em .55em;border-left:3px solid #ef8a1f;background:#f6f7f9}
+.rps .fbpw{display:block;font-size:.85em;color:#555;margin-bottom:.1em}
+.rps.fbps .rpt small{color:#666}
 /* Dispatcher view (v94): the board is swapped for one table; on a phone each row stacks as a card */
 .dspbar{display:flex;justify-content:flex-end;margin:6px 0 0}
 .dspbar[hidden],.dspv[hidden]{display:none}
@@ -1428,6 +1437,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <ol>
       <li>Open the menu and tap <b>App feedback</b> at the bottom. Answer what you like: how easy the app is, how much it helps, which parts you use, what's annoying and what you'd add. Tick <b>Send without my name</b> if you'd rather not say who you are.</li>
       <li>Leads see the results on the same page: averages, which parts get used most, and every answer. A lead can delete a response with <span class="kb">×</span>. Answers are kept 180 days.</li>
+      <li>To share it with management, tap <span class="kb">Print or save PDF for management</span> above the results. The sheet has the averages, how people rated each question, the parts used most, and every comment. Tick <b>Leave names off the printout</b> to print it without names. Long lists run onto a second page instead of shrinking.</li>
     </ol>
   </details>
   <details><summary>Shop TV board</summary>
@@ -4655,10 +4665,28 @@ function renderFb(){
   h+=(nm?'<label class="chk fbnm"><input type="checkbox" id="fb_anon"> Send without my name</label>':'')+'<p id="fb_err" class="note" style="color:var(--bad)" hidden></p><div class="acts"><button type="button" class="go" id="fb_go">Send feedback</button></div></section>';
   h+='<div id="fb_res"></div>';
   $("fb_body").innerHTML=h;renderFbRes()}
+var FB_NONM=false;
+/* Printable summary for management (v100): same paper form as the Shift Report, but it runs onto more
+   pages when there are many comments instead of shrinking the text (rpOnePage skips .fbps). */
+function fbSheet(noNm){
+  var L=Object.keys(FB).map(function(k){return FB[k]}).sort(function(a,b){return b.t-a.t});if(!L.length)return "";
+  var e=L.map(function(x){return +x.e}).filter(function(v){return v>0}),hp=L.map(function(x){return +x.h}).filter(function(v){return v>0}),uc={},named=L.filter(function(x){return x.n}).length;
+  L.forEach(function(x){String(x.u||"").split("|").forEach(function(u){if(u)uc[u]=(uc[u]||0)+1})});
+  var d=function(t){return new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})},who=function(x){return noNm||!x.n?'':'<b>'+esc(x.n)+'</b> · '};
+  var h='<div class="rph"><b>Crew feedback on the Loader Hub</b><span>'+d(L[L.length-1].t)+' to '+d(L[0].t)+' · '+L.length+' response'+(L.length===1?'':'s')+(ME?' · made by '+esc(ME.name):'')+' · printed '+d(Date.now())+(noNm?' · names left off':'')+'</span></div>';
+  var tile=function(v,l){return '<div><b>'+v+'</b><span>'+l+'</span></div>'};
+  h+='<div class="rpg">'+tile(L.length,"Responses")+tile(e.length?fbAvg(e).toFixed(1)+' / 5':'–',"Easy to use")+tile(hp.length?fbAvg(hp).toFixed(1)+' / 5':'–',"Helps the shift")+tile(named,"With a name")+tile(L.length-named,"Without a name")+'</div>';
+  var dist=function(title,arr){var c=[0,0,0,0,0,0];arr.forEach(function(v){c[v]++});return '<div class="rpc"><h3>'+title+'</h3><table class="rpt"><tr><th>Answer</th><th class="n">People</th></tr>'+[5,4,3,2,1].map(function(v){return '<tr><td>'+v+(v===5?' (best)':v===1?' (worst)':'')+'</td><td class="n">'+c[v]+'</td></tr>'}).join("")+'<tr class="tot"><td>Answered</td><td class="n">'+arr.length+'</td></tr></table></div>'};
+  var uk=Object.keys(uc).sort(function(a,b){return uc[b]-uc[a]||a.localeCompare(b)});
+  h+='<div class="rpcols">'+dist("How easy is the app to use?",e)+dist("How much does it help the shift?",hp)+'<div class="rpc"><h3>Parts used most</h3><table class="rpt"><tr><th>Part of the app</th><th class="n">People</th></tr>'+(uk.length?uk.map(function(u){return '<tr><td>'+esc(u)+'</td><td class="n">'+uc[u]+' <small>('+Math.round(uc[u]/L.length*100)+'%)</small></td></tr>'}).join(""):'<tr><td colspan="2">No answers</td></tr>')+'</table></div></div>';
+  var lst=function(title,f){var a=L.filter(function(x){return x[f]});return '<h3>'+title+' <small>('+a.length+')</small></h3>'+(a.length?'<ul class="fbpl">'+a.map(function(x){return '<li><span class="fbpw">'+who(x)+d(x.t)+'</span>'+esc(x[f])+'</li>'}).join("")+'</ul>':'<p class="rpnone">No answers.</p>')};
+  h+=lst("What's confusing, slow or annoying","bad")+lst("What they'd add or change","add");
+  return h}
 function fbAvg(a){return a.length?(a.reduce(function(t,v){return t+v},0)/a.length):0}
 function renderFbRes(){var box=$("fb_res");if(!box)return;if(!canManage()){box.innerHTML="";return}
   var L=Object.keys(FB).map(function(k){return Object.assign({id:k},FB[k])}).sort(function(a,b){return b.t-a.t});
   var h='<section class="dcs fbr"><h2>Results <span class="dcn">'+L.length+' response'+(L.length===1?'':'s')+' · leads only</span></h2>';
+  if(L.length)h+='<div class="fbpr"><button type="button" class="go" id="fb_print">Print or save PDF for management</button><label class="chk"><input type="checkbox" id="fb_nonm"'+(FB_NONM?' checked':'')+'> Leave names off the printout</label></div>';
   if(!L.length){box.innerHTML=h+'<p class="note">No feedback yet. Ask the crew to open App feedback at the bottom of the menu.</p></section>';return}
   var e=L.map(function(x){return +x.e}).filter(function(v){return v>0}),hp=L.map(function(x){return +x.h}).filter(function(v){return v>0}),uc={};
   L.forEach(function(x){String(x.u||"").split("|").forEach(function(u){if(u)uc[u]=(uc[u]||0)+1})});
@@ -4678,7 +4706,10 @@ $("fb_body").addEventListener("click",function(ev){var b=ev.target.closest?ev.ta
     if(FB_F.e)rec.e=FB_F.e;if(FB_F.h)rec.h=FB_F.h;if(u.length)rec.u=u.join("|");if(bad)rec.bad=bad.slice(0,600);if(add)rec.add=add.slice(0,600);
     p["r/f"+now.toString(36)+Math.random().toString(36).slice(2,5)]=rec;upd(FB_ID,p);
     FB_F={e:0,h:0,u:{}};$("fb_body").querySelector(".fbf").innerHTML='<h2>Thanks!</h2><p class="note">Your feedback was sent'+(rec.n?'':' without your name')+'. You can send more any time from App feedback in the menu.</p><div class="acts"><button type="button" id="fb_more">Send another</button></div>';window.scrollTo(0,0);return}
-  if(b.id==="fb_more"){renderFb()}});
+  if(b.id==="fb_more"){renderFb();return}
+  if(b.id==="fb_print"){if(!canManage())return;FB_NONM=!!($("fb_nonm")&&$("fb_nonm").checked);
+    $("rpv_sheet").innerHTML='<div class="rps rep fbps"><div class="tbar"><b>APP FEEDBACK</b><span>Tarquin Coolpro · WTX Odessa Terminal</span></div>'+fbSheet(FB_NONM)+'</div>';
+    $("repview").hidden=false;document.body.classList.add("prep");rpFit();window.scrollTo(0,0)}});
 $("fb_body").addEventListener("input",function(){if($("fb_err"))$("fb_err").hidden=true});
 $("fb_body").addEventListener("change",function(ev){var i=ev.target.getAttribute&&ev.target.getAttribute("data-fbu");if(i!=null){if(ev.target.checked)FB_F.u[i]=1;else delete FB_F.u[i]}});
 var HIST_ID="_hist",HIST={},HIST_KEEP=7*864e5,histPruned={};
@@ -4855,6 +4886,7 @@ function rpFit(){var w=$("rpv_wrap"),sh=$("rpv_sheet"),k=Math.min(1,(w.clientWid
    without spilling onto a second one. The sheet always stays full width; only the text size changes. */
 function rpOnePage(){
   var sh=$("rpv_sheet"),ps=sh&&sh.querySelector(".rps");if(!ps)return;
+  if(ps.classList.contains("fbps")){rpFit();return}
   var keep=sh.style.transform;sh.style.transform="none";ps.style.width="989px";ps.style.padding="0";ps.style.boxShadow="none";
   var lo=.4,hi=1.6,goal=749*.985;
   for(var i=0;i<16;i++){var mid=(lo+hi)/2;ps.style.setProperty("--rf",mid);if(ps.scrollHeight<=goal)lo=mid;else hi=mid}
