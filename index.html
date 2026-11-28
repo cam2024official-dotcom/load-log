@@ -919,6 +919,15 @@ html.tvon,html.tvon body{overflow:hidden}
 .sbcr small{font-size:.8em;color:var(--mute)}
 .sbcr span{flex-basis:100%;font-size:.8em;color:var(--mute)}
 @media (max-width:900px){.sbg{grid-template-columns:1fr 1fr}.sbs{display:none}}
+/* Trailer system light weights (v103) */
+.trli{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 6px;padding:6px 10px;background:var(--hl);border-radius:4px}
+.trli span{font-weight:600}
+.trli small{font-weight:400;color:var(--mute);margin-left:4px}
+.trli b{font:700 20px var(--display);white-space:nowrap}
+.trlm{color:var(--mute)}
+.trlh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border:2px solid var(--warn);border-left-width:6px;border-radius:4px;background:var(--warnbg)}
+.trlh p{margin:0;flex:1;min-width:200px;font-size:14px}
+#trl_paste{width:100%}
 /* Training tracker (v101) */
 .trc>summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:inherit;letter-spacing:0;text-transform:none}
 .trc.solo{opacity:.85}
@@ -1259,6 +1268,15 @@ html.tvon,html.tvon body{overflow:hidden}
     <h2>Permissions</h2>
     <p class="note" style="margin:0 0 10px">Give crew members extra access. Leads, managers and Admin already have all of it. The crew list, PINs, management and permissions stay with leads.</p>
     <ul id="pm_list" class="pml"></ul>
+    <h2>Trailer light weights</h2>
+    <p class="note" style="margin:0 0 6px">System light weights from the WTX Trailer Empty Weights sheet. Load cards show them in Weight check and flag a possible heel when the scale-in weight is 500 lb or more over.</p>
+    <p class="note" id="trl_info" style="margin:0 0 10px;font-weight:600;color:var(--ink)"></p>
+    <label class="f" for="trl_paste">Update from the sheet: select the rows (with or without the header), copy, and paste here</label>
+    <textarea id="trl_paste" rows="4" placeholder="Trailer #  Empty Weight  Gallons  Compartments  Chems  Status  Note"></textarea>
+    <div class="acts" style="margin-top:8px"><button type="button" class="go" id="trl_save">Replace the list</button><button type="button" id="trl_reset" class="small">Use built-in list</button></div>
+    <label class="f" style="margin-top:12px">Or change one trailer</label>
+    <div class="dcadd" style="margin-top:0"><input id="trl_k" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Trailer #"><input id="trl_w" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Light weight (lb)"><button type="button" id="trl_one">Save</button></div>
+    <p id="trl_err" class="note" hidden></p>
     </div>
     <p id="ld_part" class="note" hidden>You have paperwork access. The crew list, PINs and permissions are for leads.</p>
     <div class="tools" style="margin-top:12px"><button id="ld_lockbtn" class="small" type="button">Lock panel</button></div>
@@ -1490,6 +1508,15 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>Starting to offload a railcar into the tank? Tap <span class="kb">+ Start railcar</span> under the Loading / Waiting / Done boxes on the Load Log. Enter the car number, pick the tank, and set how long it takes (tap <span class="kb">3 h</span> or type hours and minutes). Tap <span class="kb">Start timer</span>.</li>
       <li>Everyone sees the countdown. When time's up the car turns orange, every phone shows a message, and the phone that started it (and leads' phones) buzz. Need longer? Tap <span class="kb">+30 min</span>, or <span class="kb">Change</span> to set the time left.</li>
       <li>When the car's finished, tap <span class="kb">Done</span>, then <span class="kb">Car empty</span>, or <span class="kb">Stopped, not empty</span> if it has to be picked back up later. On the Shift Handoff, <span class="kb">Fill from Load Log</span> fills South rail car status and Rail cars moved to empty line from these.</li>
+    </ol>
+  </details>
+  <details><summary>System light weights and heels</summary>
+    <ol>
+      <li>The app knows each trailer's system light weight from the trailer list. Open <b>Weight check</b> on a load: when the trailer number matches, it shows <b>System LW</b>, the compartments and how many gallons the trailer holds.</li>
+      <li>Before the truck hits the scale, Weight check estimates what the load will weigh using the system LW.</li>
+      <li>After you enter the scale-in weight, if it's 500 lb or more over the system LW, a yellow <b>Possible heel</b> box shows how many pounds over. Tap <span class="kb">Add heel</span>, pick the heel's product, and the gallons are figured for you.</li>
+      <li>If the scale-in is 1,000 lb or more under the system LW, it asks you to check the trailer number or the scale ticket.</li>
+      <li>Leads keep the list up to date in the Lead Panel under <b>Trailer light weights</b>: copy the rows from the sheet and paste them in, or change one trailer.</li>
     </ol>
   </details>
   <details><summary>Ending a load and the load weight window</summary>
@@ -1933,17 +1960,18 @@ function nmOut(o,L){
 /* Short result for the closed Weight check bar */
 function wSum(o,L){
   L=parseFloat(L);var lim=wtLim(o),wi=wtFor(o.prod,o),og=parseFloat(o.gal)||0;
-  if(!(L>0))return '<span class="wsn">Enter scale-in weight</span>';
+  if(!(L>0)){var tq=trlOf(o);return '<span class="wsn">'+(tq&&tq.w>0?'System LW '+num(tq.w)+' · enter scale-in':'Enter scale-in weight')+'</span>'}
   if(!wi||!(og>0))return '<span class="wsn">Open to see what fits</span>';
   var hl=heelOf(o),pw=L+(Math.max(0,og-(hl?hl.gal:0))+halGal(o))*wi.w;
   var c=pw>lim.m?"bad":pw>lim.t?"warn":"ok";
-  return '<b class="'+c+'">'+num(pw)+' lb</b><span class="wsn '+c+'">'+(c==="bad"?"OVER "+num(lim.m):c==="warn"?"Over target":"Fits")+'</span>';
+  var dh=trlDiff(o),ph=dh!=null&&dh>=TRL_HEEL&&!hl;
+  return '<b class="'+c+'">'+num(pw)+' lb</b><span class="wsn '+c+'">'+(c==="bad"?"OVER "+num(lim.m):c==="warn"?"Over target":"Fits")+'</span>'+(ph?'<span class="wsn warn">· possible heel</span>':'');
 }
 function nmUpdate(id){
   var o=find(id),out=$("nmo-"+id);if(!o||!out)return;
   var t=Object.assign({},o),l=$("nml-"+id),w=$("nmw-"+id),L=l?l.value:o.lightWt;
   if(w)t.wtPerGal=w.value;
-  out.innerHTML=nmOut(t,L);
+  out.innerHTML=nmOut(t,L);var tr=$("trl-"+id);if(tr)tr.innerHTML=trlHtml(t,L);
   var nd=$("nd-"+id);if(nd)nd.innerHTML=needsHtml(t,L);
   var sm=$("ws-"+id);if(sm)sm.innerHTML=wSum(t,L);
 }
@@ -1987,7 +2015,7 @@ function viewCard(o){
       b+='<label class="f" for="nml-'+id+'">Scale-in light weight (lb)</label><input id="nml-'+id+'" data-f="lightWt" data-id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(o.lightWt)+'">';
       if(o.prod==="other")b+='<label class="f" for="nmw-'+id+'" style="margin-top:8px">Product weight (lb per gallon)</label><input id="nmw-'+id+'" data-f="wtPerGal" data-id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(o.wtPerGal)+'">';
     }
-    b+='<div id="nmo-'+id+'">'+nmOut(o,o.lightWt)+'</div></div></details>';
+    b+='<div id="trl-'+id+'">'+trlHtml(o,o.lightWt)+'</div>';b+='<div id="nmo-'+id+'">'+nmOut(o,o.lightWt)+'</div></div></details>';
   }
   /* 3. Start / end */
   var btn="";
@@ -2541,6 +2569,7 @@ function buildText(){
 
 $("list").onclick=function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;if(qoClick(b))return;var a=b.getAttribute("data-act"),id=b.getAttribute("data-id");if(a==="toggle"){openCard(id,!OPEN[id]);return}
   if(a==="qc"){qcOpen(id,b.getAttribute("data-q"));return}
+  if(a==="heelguess"){if(e.detail===0)heelGuess(id);return}
   if(a==="copy"){copyLoad(id);return}
   if(a==="pzwhy"){var po=find(id);if(po&&isPz(po)&&can()){var pw=b.getAttribute("data-w");upd(id,{pauseWhy:po.pauseWhy===pw?null:pw})}return}
   /* End load fires from the hold below. A keyboard press (no pointer) still works. */
@@ -2655,6 +2684,14 @@ function qcOpen(id,q){
   setTimeout(function(){inp.focus();if(q!=="lbt"&&inp.select)try{inp.select()}catch(e){}},40);
 }
 function qcClose(){$("qcm").hidden=true;QC=null}
+/* Add heel from the Possible heel box. Runs on pointerdown: typing the scale-in weight and then tapping
+   saves the weight, which redraws the card and would swallow a plain click. */
+function heelGuess(id){var o=find(id);if(!o)return;var li=$("nml-"+id),t=trlOf(o),L=li&&li.value?parseFloat(li.value):parseFloat(o.lightWt),d=t&&t.w>0&&L>0?L-t.w:null;flushAll(id);qcOpen(id,"heel");if(QC&&d>0){QC.hd=d;qcHeelFromDiff()}}
+$("list").addEventListener("pointerdown",function(e){var b=e.target.closest?e.target.closest('button[data-act="heelguess"]'):null;if(!b||e.button>0)return;e.preventDefault();heelGuess(b.getAttribute("data-id"))});
+/* Heel from the system LW (v103): the pounds over it divided by the heel product's weight per gallon */
+function qcHeelFromDiff(){if(!QC||!QC.hd)return;var w=wtFor($("qcm_p").value,{});if(w&&w.w>0)$("qcm_in").value=Math.round(QC.hd/w.w);
+  $("qcm_s").textContent=($("qcm_s").textContent.split(" · Scale-in")[0])+" · Scale-in is "+num(QC.hd)+" lb over the system LW; gallons figured for the product you pick."}
+$("qcm_p").addEventListener("change",qcHeelFromDiff);
 function qcSave(){
   if(!QC)return;var o=find(QC.id),v=$("qcm_in").value,p={};if(!o||!can()){qcClose();return}
   if(QC.q==="gal"){var g=parseFloat(v);if(!(g>0)){toast("Enter the gallons.");return}if(g===(parseFloat(o.gal)||0)){qcClose();return}p.gal=g}
@@ -2701,12 +2738,12 @@ function syncState(){
 function onData(list){
   var rs=null,ch=null,sc=null;
   var ho=null;
-  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null;
-  list.forEach(function(o){if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
+  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null,tlo=null;
+  list.forEach(function(o){if(o.id===TRL_ID)tlo=o;else if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
   setSched(sc);setHO(ho);
   RCP={};if(rc)Object.keys(rc).forEach(function(k){var r=rc[k];if(k!=="id"&&r&&r.n&&cxOf(cxKey(r.b,parseFloat(r.f))))RCP[k]={n:String(r.n),b:String(r.b),f:parseFloat(r.f)}});
   renderRecipes();
-  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);renderTV();
+  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setTrl(tlo);setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);renderTV();
   /* A new chat message or someone coming online doesn't need the board rebuilt */
   var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID&&o.id!==TRAIN_ID}));
   if(gotData&&sig===dataSig)return;
@@ -4818,6 +4855,54 @@ $("tr_body").addEventListener("change",function(e){var id=e.target.getAttribute&
 $("tr_body").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="tr_nm"){e.preventDefault();$("tr_add").click()}});
 $("tr_body").addEventListener("toggle",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-tro");if(k)TR_OPEN[k]=e.target.open},true);
 $("v-tr").addEventListener("focusout",function(){setTimeout(function(){if(renderTrain.hold&&!(document.activeElement&&$("tr_body").contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))renderTrain()},0)});
+/* ---- Trailer system light weights (v103), from the WTX Trailer Empty Weights sheet.
+   _trl = {u (saved ms), by, src, l:{"707":{w (empty weight lb), g (gallons), c (compartments), ch (chems rule), s (status), nt}}}.
+   Until a lead pastes a newer list, the built-in copy (TRL_SEED, pulled 2026-11-28) is used.
+   The load card shows the trailer's system LW in Weight check, an estimate before scale-in, and a
+   possible heel when the scale-in weight is TRL_HEEL lb or more over it. ---- */
+var TRL_ID="_trl",TRL_HEEL=500,TRL_SEED={"101":{"w":33960,"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"1. Dispatched"},"103":{"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"105":{"g":4950,"c":"Single Compartment","ch":"NO CHEMS","s":"8. OOS","nt":"No weight on file"},"106":{"w":33880,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"107":{"g":4950,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"108":{"g":5000,"c":"Single Compartment","ch":"EPDI ONLY","s":"8. OOS","nt":"No weight on file"},"109":{"w":33660,"g":5030,"c":"Single Compartment","ch":"NO CHEMS","s":"4. Empty"},"110":{"c":"Single Compartment","s":"8. OOS","nt":"No weight on file"},"112":{"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"113":{"g":4950,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"114":{"w":31820,"g":5200,"c":"Single Compartment","ch":"NO CHEMS","s":"1. Dispatched"},"115":{"g":5400,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"120":{"w":32800,"g":5200,"c":"Single Compartment","ch":"ANY CHEM","s":"4. Empty"},"121":{"w":32220,"g":5200,"c":"Single Compartment","ch":"ANY CHEM","s":"4. Empty"},"122":{"w":33100,"g":5200,"c":"Single Compartment","ch":"ANY CHEM","s":"4. Empty"},"124":{"w":33600,"g":5200,"c":"Single Compartment","ch":"NO CHEMS","s":"4. Empty"},"127":{"w":30180,"g":5200,"c":"Single Compartment","ch":"NO CHEMS","s":"2.1 Loading"},"128":{"w":32180,"g":5000,"c":"Single Compartment","ch":"NO CHEMS","s":"5. Maintenance"},"201":{"c":"Flatbed","ch":"FLATBED","s":"4. Empty","nt":"No weight on file (in service)"},"202":{"c":"Flatbed","ch":"FLATBED","s":"8. OOS","nt":"No weight on file"},"405":{"w":33220,"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"406":{"w":32780,"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"1. Dispatched"},"408":{"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"409":{"s":"8. OOS","nt":"No weight on file"},"410":{"w":33400,"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"4. Empty"},"415":{"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"418":{"w":32280,"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"4. Empty"},"421":{"w":35020,"g":6200,"c":"Single Compartment","ch":"ANY CHEM","s":"7. Drop"},"422":{"w":31580,"g":5300,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS"},"423":{"w":32140,"g":5300,"c":"Single Compartment","ch":"NO CHEMS","s":"3. Spare"},"502":{"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"503":{"w":35000,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"6.2 Recover"},"504":{"w":35680,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"4. Empty"},"505":{"w":33800,"g":5000,"c":"2 Compartment","ch":"ANY CHEM","s":"7. Drop"},"506":{"w":33820,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"7. Drop"},"507":{"w":32040,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"3. Spare"},"508":{"w":35800,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"2.2 Planned"},"509":{"w":36840,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"510":{"w":32800,"g":5000,"c":"2 Compartment","ch":"ANY CHEM","s":"3. Spare"},"511":{"w":30180,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"7. Drop"},"512":{"w":36010,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"7. Drop"},"513":{"w":35280,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"7. Drop"},"603":{"w":35990,"g":2500,"c":"Single Compartment","ch":"ANY CHEM","s":"2. Loaded"},"701":{"w":39200,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"702":{"w":40620,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"703":{"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"5. Maintenance","nt":"No weight on file (in service)"},"704":{"w":41000,"g":5300,"c":"3 Compartment","ch":"ANY CHEM","s":"2. Loaded"},"705":{"w":39500,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"2.1 Loading"},"706":{"w":38460,"g":5000,"c":"2 Compartment","ch":"ANY CHEM","s":"5. Maintenance"},"707":{"w":42000,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"4. Empty"},"709":{"w":39900,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"710":{"w":38020,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"711":{"w":41200,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"5. Maintenance","nt":"Same weight as 3 other trailers; check"},"712":{"w":42360,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"713":{"w":39600,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"5. Maintenance"},"714":{"w":41140,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"715":{"w":41200,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop","nt":"Same weight as 3 other trailers; check"},"716":{"w":40760,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"2. Loaded"},"717":{"w":41200,"g":5000,"c":"2 Compartment","ch":"ANY CHEM","s":"4. Empty","nt":"Same weight as 3 other trailers; check"},"719":{"w":39840,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"720":{"w":39860,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"721":{"w":39400,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"4. Empty"},"722":{"w":39860,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"5. Maintenance"},"723":{"s":"8. OOS","nt":"No weight on file"},"724":{"w":40800,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"725":{"w":39800,"g":3200,"c":"3 Compartment","ch":"ANY CHEM","s":"4.1 Manager Approval Only"},"726":{"w":39920,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"728":{"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"729":{"s":"8. OOS","nt":"No weight on file"},"732":{"w":38880,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"733":{"w":38800,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"7. Drop"},"734":{"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"735":{"w":39820,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"736":{"w":39400,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"737":{"w":38720,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"738":{"w":41240,"g":5000,"c":"Single Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"740":{"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"741":{"w":40900,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"742":{"w":40280,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"743":{"w":39620,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"4. Empty"},"744":{"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"745":{"w":41180,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop"},"746":{"w":40700,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"9. Region Transfer"},"747":{"w":41200,"g":5000,"c":"3 Compartment","ch":"ANY CHEM","s":"7. Drop","nt":"Same weight as 3 other trailers; check"},"748":{"s":"8. OOS","nt":"No weight on file"},"801":{"g":8000,"c":"3 Compartment","ch":"ANY CHEM","s":"9. Region Transfer","nt":"No weight on file (in service)"},"802":{"w":50740,"g":8000,"c":"3 Compartment","ch":"ANY CHEM","s":"4.1 Manager Approval Only"},"803":{"g":8000,"c":"3 Compartment","ch":"ANY CHEM","s":"3. Spare","nt":"No weight on file (in service)"},"804":{"g":8000,"c":"3 Compartment","ch":"ANY CHEM","s":"8. OOS","nt":"No weight on file"},"805":{"s":"8. OOS","nt":"No weight on file"}};
+var TRL=TRL_SEED,TRL_META={src:"Built-in list from Nov 28, 2026",u:0,by:""};
+function setTrl(o){var s=JSON.stringify(o||null);if(s===setTrl.sig)return;setTrl.sig=s;
+  if(o&&o.l&&typeof o.l==="object"&&Object.keys(o.l).length){TRL=o.l;TRL_META={src:String(o.src||"Pasted list"),u:+o.u||0,by:String(o.by||"")}}else{TRL=TRL_SEED;TRL_META={src:"Built-in list from Nov 28, 2026",u:0,by:""}}
+  renderTrlAdmin()}
+function trlNum(s){var m=/(^|[^0-9])([0-9]{3,4})(?![0-9])/.exec(String(s||""));return m?m[2]:null}
+function trlKey(name){var s=String(name||"").trim();if(!s)return null;if(TRL[s])return s;var n=trlNum(s);return n&&TRL[n]?n:null}
+function trlOf(o){var k=trlKey(o&&o.name);return k?Object.assign({k:k},TRL[k]):null}
+function trlHtml(o,L){var t=trlOf(o);L=parseFloat(L);
+  if(!t){var n=trlNum(o.name);return n?'<p class="nmn trlm">Trailer '+esc(n)+' isn\'t on the trailer list, so there\'s no system light weight to compare.</p>':''}
+  var info=(t.c?esc(t.c):'')+(t.g?(t.c?' · ':'')+num(t.g)+' gal':'');
+  if(!(t.w>0))return '<p class="nmn trlm">Trailer '+esc(t.k)+': no system light weight on file'+(info?' · '+info:'')+'.</p>';
+  var h='<div class="trli"><span>System LW <small>trailer '+esc(t.k)+(info?' · '+info:'')+'</small></span><b>'+num(t.w)+' <small>lb</small></b></div>';
+  if(t.nt)h+='<p class="nmn trlm">'+esc(t.nt)+'</p>';
+  if(!(L>0)){var wi=wtFor(o.prod,o),og=parseFloat(o.gal)||0,hl=heelOf(o),lim=wtLim(o);
+    if(wi&&og>0){var pw=t.w+(Math.max(0,og-(hl?hl.gal:0))+halGal(o))*wi.w;h+='<p class="nmn'+(pw>lim.m?' bad':pw>lim.t?' warn':'')+'">Before scale-in: with the system LW this load would weigh about <b>'+num(pw)+' lb</b> (aim '+num(lim.t)+'). Enter the real scale-in weight to be sure.</p>'}
+    return h}
+  var d=L-t.w;
+  if(d>=TRL_HEEL&&!heelOf(o)){var hw=wtFor("20",{}),gg=hw?Math.round(d/hw.w):0;
+    h+='<div class="trlh"><p><b>Possible heel:</b> scale-in is <b>'+num(d)+' lb</b> over the system LW. That\'s about '+gf(gg)+' gal if it\'s 20% (pick the product when you add it).</p>'+(can()?'<button type="button" class="small" data-act="heelguess" data-id="'+esc(o.id)+'">Add heel</button>':'')+'</div>'}
+  else if(d>=TRL_HEEL)h+='<p class="nmn">Scale-in is '+num(d)+' lb over the system LW; the heel is saved on this load.</p>';
+  else if(d<=-1000)h+='<p class="nmn warn">Scale-in is '+num(-d)+' lb under the system LW. Check the trailer number or the scale ticket.</p>';
+  return h}
+function trlDiff(o){var t=trlOf(o),L=parseFloat(o.lightWt);return t&&t.w>0&&L>0?L-t.w:null}
+/* Lead Panel: which list is in use, paste a new one from the sheet */
+function renderTrlAdmin(){var b=$("trl_info");if(!b)return;var ks=Object.keys(TRL),ww=ks.filter(function(k){return TRL[k].w>0}).length;
+  b.textContent=ks.length+" trailers, "+ww+" with a light weight · "+TRL_META.src+(TRL_META.u?" · saved "+new Date(TRL_META.u).toLocaleDateString([],{month:"short",day:"numeric"})+(TRL_META.by?" by "+TRL_META.by:""):"")}
+function trlParse(txt){var out={},n=0;String(txt||"").split(/\r?\n/).forEach(function(line){if(!line.trim())return;
+    var c=(line.indexOf("\t")>=0?line.split("\t"):line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)).map(function(x){return x.trim().replace(/^"|"$/g,"")});
+    var k=(c[0]||"").replace(/[^0-9A-Za-z-]/g,"");if(!k||!/[0-9]/.test(k))return;var nn=function(v){var x=parseFloat(String(v||"").replace(/[^0-9.]/g,""));return x>0?Math.round(x):0};
+    var e={},w=nn(c[1]),g=nn(c[2]);if(w)e.w=w;if(g)e.g=g;if(c[3])e.c=c[3].slice(0,40);if(c[4])e.ch=c[4].slice(0,30);if(c[5])e.s=c[5].slice(0,40);if(c[6])e.nt=c[6].slice(0,120);out[k]=e;n++});
+  return {l:out,n:n}}
+function trlErr(t,ok){var e=$("trl_err");e.textContent=t||"";e.hidden=!t;e.style.color=ok?"var(--ok)":"var(--bad)"}
+$("trl_save").onclick=function(){if(!canManage()||!DL||!can()){trlErr(can()?"Only leads can change the trailer list.":"Not connected. Changes need a signal.");return}
+  var r=trlParse($("trl_paste").value);if(r.n<5){trlErr("Paste the rows from the sheet (at least 5 trailers): Trailer #, Empty Weight, Gallons, Compartments, Chems, Status, Note.");return}
+  var ww=Object.keys(r.l).filter(function(k){return r.l[k].w>0}).length;
+  askPin("Replace the trailer list with these "+r.n+" trailers ("+ww+" with a light weight)?","Replace",function(){
+    enqueue(TRL_ID,function(){return DL.set(TRL_ID,{u:Date.now(),by:ME?ME.name:"",src:"Pasted from the sheet",l:r.l})});$("trl_paste").value="";trlErr("Saved. "+r.n+" trailers now on the list.",true)},true)};
+$("trl_reset").onclick=function(){if(!canManage()||!DL||!can())return;askPin("Go back to the built-in list from Nov 28, 2026?","Use built-in",function(){enqueue(TRL_ID,function(){return DL.remove(TRL_ID)});trlErr("Back to the built-in list.",true)},true)};
+$("trl_one").onclick=function(){if(!canManage()||!DL||!can()){trlErr("Only leads can change the trailer list.");return}
+  var k=$("trl_k").value.replace(/[^0-9A-Za-z-]/g,""),w=Math.round(parseFloat(String($("trl_w").value).replace(/[^0-9.]/g,""))||0);if(!k){$("trl_k").focus();return}
+  var l=JSON.parse(JSON.stringify(TRL)),e=l[k]||{};if(w>0)e.w=w;else delete e.w;l[k]=e;
+  enqueue(TRL_ID,function(){return DL.set(TRL_ID,{u:Date.now(),by:ME?ME.name:"",src:TRL_META.u?TRL_META.src:"Built-in list, edited",l:l})});$("trl_k").value="";$("trl_w").value="";trlErr("Trailer "+k+(w>0?" set to "+num(w)+" lb.":" now has no light weight."),true)};
 var HIST_ID="_hist",HIST={},HIST_KEEP=7*864e5,histPruned={};
 function setHist(o){
   var m={},old={},now=Date.now();
