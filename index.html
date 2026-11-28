@@ -919,6 +919,40 @@ html.tvon,html.tvon body{overflow:hidden}
 .sbcr small{font-size:.8em;color:var(--mute)}
 .sbcr span{flex-basis:100%;font-size:.8em;color:var(--mute)}
 @media (max-width:900px){.sbg{grid-template-columns:1fr 1fr}.sbs{display:none}}
+/* Training tracker (v101) */
+.trc>summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:inherit;letter-spacing:0;text-transform:none}
+.trc.solo{opacity:.85}
+.trn{display:flex;flex-direction:column;min-width:0;flex:1}
+.trn b{font:700 20px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.trn small{font-size:13px;color:var(--mute)}
+.trp{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:130px}
+.trp small{font-size:12px;color:var(--mute)}
+.trbar{display:block;width:130px;height:8px;border-radius:4px;background:var(--hl);overflow:hidden}
+.trbar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.trcnt{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 10px}
+.trcnt div{display:flex;align-items:center;gap:8px}
+.trcnt span{font-size:14px;color:var(--mute)}
+.trcnt b{min-width:26px;text-align:center;font:700 20px var(--display)}
+.trcnt button{min-width:40px;min-height:40px;padding:0;font-size:20px}
+.trt{width:100%;border-collapse:collapse}
+.trt .trg th{text-align:left;padding:12px 0 4px;font:700 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line)}
+.trt td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.trk{font-size:15px;font-weight:600;padding-right:10px!important}
+.trk small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.trl{width:1%;white-space:nowrap}
+.trlv{display:flex;gap:3px}
+.trlv button{min-height:38px;padding:2px 9px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.trlv button.on.l1{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.trlv button.on.l2{background:var(--hl);border-color:var(--acc);color:var(--acc)}
+.trlv button.on.l3{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+@media (max-width:560px){.trt td{display:block;width:auto;border:0;padding:4px 0}.trt tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}.trt .trg{border:0}.trl{width:auto}.trlv button{flex:1}}
+.trrd{list-style:none;margin:0 0 10px;padding:0}
+.trrd li{padding:3px 0;color:var(--mute)}
+.trrd li.ok{color:var(--ok);font-weight:600}
+.trc textarea{width:100%}
+.trdel{margin-left:auto}
+.rps .trsig{margin-top:2.2em}
+.rps .trpl{columns:1}
 /* App feedback (v99) */
 .fbq{display:block;margin:14px 0 6px;font-weight:700;font-size:15px}
 .fbq small{font-weight:400;color:var(--mute)}
@@ -1372,6 +1406,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <div id="hs_body"></div>
   <p class="note">Loads moved here by Clear finished orders are kept for 7 days, then drop off by themselves.</p>
 </div></main>
+<main id="v-tr" hidden><div class="wrap tr"><div id="tr_body"></div></div></main>
 <main id="v-fb" hidden><div class="wrap fb"><div id="fb_body"></div></div></main>
 <main id="v-help" hidden><div class="wrap hp">
   <p class="note">Tap a topic to open it. Words in boxes, like <span class="kb">Start load</span>, are the buttons you tap.</p>
@@ -1571,6 +1606,14 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>To remove one, open it, tap <b>Details</b> at the bottom, then <span class="kb">Remove</span>. Only leads see these buttons.</li>
     </ol>
   </details>
+  <details><summary>Training tracker (Admin and Christian)</summary>
+    <ol>
+      <li>Only the Admin login and Christian see <b>Training</b> under Lead in the menu.</li>
+      <li>Add a trainee by name. Each one gets the skills from the New Loader Training Program. Tap <span class="kb">Shown</span>, <span class="kb">With help</span> or <span class="kb">Alone</span> as they get there; it records the date and who signed it. Tap the same step again to take it back.</li>
+      <li>Count supervised loads and railcars with <span class="kb">+</span> and <span class="kb">−</span>. <b>Ready to go solo</b> ticks itself when every skill is at Alone, with 10 loads and 2 railcars. Then tap <span class="kb">Sign off to go solo</span>.</li>
+      <li><span class="kb">Print record</span> makes a sheet for their file with every skill, date and a signature line. Records stay until you remove them.</li>
+    </ol>
+  </details>
   <details><summary>Setting the order of waiting loads</summary>
     <ol>
       <li>Tap <span class="kb">Set order</span> on the Waiting heading of the Load Log (leads, and anyone who can add orders).</li>
@@ -1684,6 +1727,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <button type="button" data-view="dc" id="nav_dc" hidden>Daily Checklist &amp; Assignment</button>
   <button type="button" data-view="rep" id="nav_rep" hidden>Shift Report</button>
   <button type="button" data-view="hist" id="nav_hist" hidden>History</button>
+  <button type="button" data-view="tr" id="nav_tr" hidden>Training</button>
   <button type="button" id="nav_demo" hidden>Demo Board</button>
   <div class="navsep">Feedback</div>
   <button type="button" data-view="fb">App feedback</button>
@@ -2655,14 +2699,14 @@ function syncState(){
 function onData(list){
   var rs=null,ch=null,sc=null;
   var ho=null;
-  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null;
-  list.forEach(function(o){if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
+  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null;
+  list.forEach(function(o){if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
   setSched(sc);setHO(ho);
   RCP={};if(rc)Object.keys(rc).forEach(function(k){var r=rc[k];if(k!=="id"&&r&&r.n&&cxOf(cxKey(r.b,parseFloat(r.f))))RCP[k]={n:String(r.n),b:String(r.b),f:parseFloat(r.f)}});
   renderRecipes();
-  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);renderTV();
+  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);renderTV();
   /* A new chat message or someone coming online doesn't need the board rebuilt */
-  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID}));
+  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID&&o.id!==TRAIN_ID}));
   if(gotData&&sig===dataSig)return;
   dataSig=sig;
   ORD=list.filter(function(o){return o.prod!==undefined});
@@ -3291,6 +3335,7 @@ function applyAuth(){
   $("nav_hist").hidden=!perm("rep");if(curView==="hist"&&!perm("rep"))showView("log");
   $("nav_dc").hidden=!perm("dc");if(curView==="dc"&&!perm("dc"))showView("log");
   myEq();renderDC();renderYard();renderDsp();
+  $("nav_tr").hidden=!canTrain();if(curView==="tr"&&!canTrain())showView("log");if(curView==="tr")renderTrain();
   $("nav_demo").hidden=!canDemo();if(DEMO&&!canDemo())exitDemo();
   if(ME&&ME.name!==was)presSoon();
   renderSched();renderHO();
@@ -3539,7 +3584,7 @@ $("wg").oninput=function(e){var k=e.target.getAttribute("data-k"),v=parseFloat(e
 tabs();calc();
 })();
 
-var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
+var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],tr:["v-tr","Training","New loaders' skills sign-off · Admin and Christian only"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
 var LEAD_NAME="Backup lead",LEAD_HASH="2d7c4f62ce62d72ffe9cc4d804f4c89f36efc5ef42412c1f6eb37c0034d596df",curView="log";
 var wideMQ=window.matchMedia?window.matchMedia("(min-width:1000px)"):{matches:false};
 function syncNav(){if(wideMQ.matches)$("drawer").removeAttribute("aria-hidden");else $("drawer").setAttribute("aria-hidden",String(!$("drawer").classList.contains("open")))}
@@ -3553,7 +3598,7 @@ function setDrawer(open){
   else if(was){try{$("menu").focus()}catch(e){}}
 }
 function showView(k){
-  var v=VIEWS[k];if(!v)return;
+  var v=VIEWS[k];if(!v)return;if(k==="tr"&&!canTrain())return;
   if(curView==="lead"&&k!=="lead")lockLead();
   curView=k;
   if(k==="lead"){leadGate();renderRoster()}
@@ -3562,6 +3607,7 @@ function showView(k){
   if(k==="ho")setTimeout(renderHO,0);
   if(k==="dc")setTimeout(renderDC,0);
   if(k==="fb")setTimeout(renderFb,0);
+  if(k==="tr")setTimeout(renderTrain,0);
   if(k==="rep")setTimeout(renderRep,0);
   if(k==="hist")setTimeout(renderHist,0);
   if(k==="ask")setTimeout(function(){askEx();tqRender();try{$("ask_in").focus()}catch(e){}},0);
@@ -4712,6 +4758,64 @@ $("fb_body").addEventListener("click",function(ev){var b=ev.target.closest?ev.ta
     $("repview").hidden=false;document.body.classList.add("prep");rpFit();window.scrollTo(0,0)}});
 $("fb_body").addEventListener("input",function(){if($("fb_err"))$("fb_err").hidden=true});
 $("fb_body").addEventListener("change",function(ev){var i=ev.target.getAttribute&&ev.target.getAttribute("data-fbu");if(i!=null){if(ev.target.checked)FB_F.u[i]=1;else delete FB_F.u[i]}});
+/* ---- Training tracker (v101): new loaders' skills sign-off, from the New Loader Training Program.
+   Only the Admin login and Christian can open it (canTrain, same pair as the Demo Board).
+   _train = {t:{tID:{n (trainee), st (start ms), by, ld (supervised loads), rc (railcars with trainer),
+   s:{skillKey:{l (1 shown, 2 with help, 3 alone), t, by}}, solo:{n,t}, nt (notes)}}}. Kept until removed. ---- */
+var TRAIN_ID="_train",TRN={},TR_OPEN={};
+var TR_SK=[["Safety",[["ppe","PPE on, off and checked"],["eye","Eyewash, shower, spill kit, emergency stops"],["sds","SDS sheets and acid hazards"],["spill","What to do in a spill or leak, who to call"]]],
+ ["Products",[["dil","HCl strengths and dilution (water first)"],["cs","CableShield and J2 original batch"],["heel","Heels and custom blends"]]],
+ ["Loading",[["scale","Scale in, weight check, TX / NM / third party limits"],["run","Running a load: hoses, valves, water timer"],["pause","Pausing a load and why"],["end","Scale out, ending the load, entering acid and water"]]],
+ ["Trucks",[["tinsp","Trailer inspection walk-around"],["hook","Hooking up to and dropping a trailer"],["drive","Driving the 18-wheeler in the yard"],["appinsp","Truck inspection in the app"]]],
+ ["Rail",[["rline","Rail line operation and protection rules"],["spot","Spotting a railcar"],["rup","Railcar rig up"],["rhook","Railcar hookup and offloading to the tank"],["rdown","Railcar rig down"],["rtimer","Railcar timer in the app"]]],
+ ["App",[["app1","Signing in, Load Log, Your loads"],["app2","Yard notes, Crew Chat, Help, Tarquino"]]],
+ ["Paperwork",[["load","Loadout sheet and scale tickets"],["ho","What goes on the Shift Handoff"]]]];
+var TR_LV=["","Shown","With help","Alone"],TR_N=TR_SK.reduce(function(t,g){return t+g[1].length},0);
+function canTrain(){return canDemo()&&!DEMO}
+function setTrain(o){var s=JSON.stringify(o||null);if(s===setTrain.sig)return;setTrain.sig=s;var t=o&&o.t&&typeof o.t==="object"?o.t:{};TRN={};
+  Object.keys(t).forEach(function(k){var x=t[k];if(x&&x.n)TRN[k]=x});if(curView==="tr")renderTrain()}
+function trW(p){if(!canTrain()||!DL||!can()){toast(can()?"Only the Admin login and Christian can change training records.":"Not connected. Changes need a signal.");return false}upd(TRAIN_ID,p);return true}
+function trStat(x){var s=x.s||{},c=[0,0,0,0];TR_SK.forEach(function(g){g[1].forEach(function(k){c[+((s[k[0]]||{}).l)||0]++})});return c}
+function trReady(x){var c=trStat(x);return [[c[3]===TR_N,"Every skill at Alone ("+c[3]+" of "+TR_N+")"],[(+x.ld||0)>=10,"At least 10 supervised loads ("+(+x.ld||0)+")"],[(+x.rc||0)>=2,"At least 2 railcars with the trainer ("+(+x.rc||0)+")"]]}
+function trDay(t){return new Date(t).toLocaleDateString([],{month:"short",day:"numeric"})}
+function renderTrain(){var box=$("tr_body");if(!box)return;if(!canTrain()){box.innerHTML='<p class="note">Only the Admin login and Christian can open the training tracker.</p>';return}
+  if(document.activeElement&&box.contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){renderTrain.hold=1;return}renderTrain.hold=0;
+  var L=Object.keys(TRN).map(function(k){return Object.assign({id:k},TRN[k])}).sort(function(a,b){return (a.solo?1:0)-(b.solo?1:0)||b.st-a.st}),now=Date.now();
+  var h='<section class="dcs"><h2>Add a trainee</h2><div class="dcadd"><input id="tr_nm" type="text" list="crewlist" autocomplete="off" maxlength="30" placeholder="Name, as on the roster"><button type="button" class="go" id="tr_add">Add</button></div><p class="note">Skills come from the New Loader Training Program: '+TR_N+' skills, each signed off as Shown, With help, then Alone.</p></section>';
+  if(!L.length)h+='<p class="note">No trainees yet.</p>';
+  L.forEach(function(x){var id=esc(x.id),c=trStat(x),op=TR_OPEN[x.id]!=null?TR_OPEN[x.id]:!x.solo,days=Math.max(1,Math.ceil((now-x.st)/864e5)),rd=trReady(x),allOk=rd.every(function(r){return r[0]});
+    h+='<details class="dcs dcd trc'+(x.solo?' solo':'')+'" data-tro="'+id+'"'+(op?' open':'')+'><summary><span class="trn"><b>'+esc(x.n)+'</b><small>'+(x.solo?'Solo since '+trDay(x.solo.t)+(x.solo.n?' · signed by '+esc(x.solo.n):''):'Day '+days+' · started '+trDay(x.st))+'</small></span><span class="trp"><span class="trbar" role="img" aria-label="'+c[3]+' of '+TR_N+' skills at Alone"><i style="width:'+(c[3]/TR_N*100)+'%"></i></span><small>'+c[3]+' / '+TR_N+' alone</small></span></summary>';
+    h+='<div class="trcnt"><div><span>Supervised loads</span><button type="button" data-trc="ld" data-d="-1" data-id="'+id+'" aria-label="One less load">−</button><b>'+(+x.ld||0)+'</b><button type="button" data-trc="ld" data-d="1" data-id="'+id+'" aria-label="One more load">+</button></div><div><span>Railcars with trainer</span><button type="button" data-trc="rc" data-d="-1" data-id="'+id+'" aria-label="One less railcar">−</button><b>'+(+x.rc||0)+'</b><button type="button" data-trc="rc" data-d="1" data-id="'+id+'" aria-label="One more railcar">+</button></div></div>';
+    h+='<table class="trt"><tbody>';
+    TR_SK.forEach(function(g){h+='<tr class="trg"><th colspan="2">'+esc(g[0])+'</th></tr>';g[1].forEach(function(k){var v=(x.s||{})[k[0]]||{},l=+v.l||0;
+      h+='<tr><td class="trk">'+esc(k[1])+(l?'<small>'+TR_LV[l]+' · '+trDay(v.t)+(v.by?' · '+esc(v.by):'')+'</small>':'')+'</td><td class="trl"><span class="trlv" role="group" aria-label="'+esc(k[1])+'">'+[1,2,3].map(function(n){return '<button type="button" data-trs="'+k[0]+'" data-l="'+n+'" data-id="'+id+'" aria-pressed="'+(l>=n)+'" class="l'+n+(l>=n?' on':'')+'">'+TR_LV[n]+'</button>'}).join("")+'</span></td></tr>'})});
+    h+='</tbody></table>';
+    h+='<h3>Ready to go solo</h3><ul class="trrd">'+rd.map(function(r){return '<li class="'+(r[0]?'ok':'')+'">'+(r[0]?'✓ ':'○ ')+esc(r[1])+'</li>'}).join("")+'</ul>';
+    h+='<label class="f" for="trnt-'+id+'">Notes</label><textarea id="trnt-'+id+'" data-trnt="'+id+'" rows="2" maxlength="800" placeholder="What still feels shaky, things to go over again">'+esc(x.nt||"")+'</textarea>';
+    h+='<div class="acts">'+(x.solo?'<button type="button" data-trsolo="undo" data-id="'+id+'">Undo solo sign-off</button>':'<button type="button" class="go" data-trsolo="sign" data-id="'+id+'"'+(allOk?'':' title="Not every item is ticked yet"')+'>Sign off to go solo</button>')+'<button type="button" data-trpr="'+id+'">Print record</button><button type="button" class="dcx trdel" data-trdel="'+id+'">Remove</button></div></details>'});
+  box.innerHTML=h}
+function trSheet(x){var c=trStat(x),rd=trReady(x),d=function(t){return new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})};
+  var h='<div class="rph"><b>'+esc(x.n)+'</b><span>Started '+d(x.st)+(x.solo?' · signed off to go solo '+d(x.solo.t)+(x.solo.n?' by '+esc(x.solo.n):''):' · in training')+' · printed '+d(Date.now())+'</span></div>';
+  h+='<div class="rpg"><div><b>'+c[3]+' / '+TR_N+'</b><span>Skills at Alone</span></div><div><b>'+(+x.ld||0)+'</b><span>Supervised loads</span></div><div><b>'+(+x.rc||0)+'</b><span>Railcars with trainer</span></div></div>';
+  h+='<table class="rpt"><tr><th>Area</th><th>Skill</th><th>Shown</th><th>With help</th><th>Alone</th><th>Signed by</th></tr>';
+  TR_SK.forEach(function(g){g[1].forEach(function(k,i){var v=(x.s||{})[k[0]]||{},l=+v.l||0,cell=function(n){return '<td>'+(l>=n?(l===n?d(v.t):'✓'):'')+'</td>'};h+='<tr><td>'+(i?'':esc(g[0]))+'</td><td>'+esc(k[1])+'</td>'+cell(1)+cell(2)+cell(3)+'<td>'+(l?esc(v.by||""):'')+'</td></tr>'})});
+  h+='</table><h3>Ready to go solo</h3><ul class="fbpl trpl">'+rd.map(function(r){return '<li>'+(r[0]?'☑ ':'☐ ')+esc(r[1])+'</li>'}).join("")+'</ul>';
+  if(x.nt)h+='<h3>Notes</h3><p>'+esc(x.nt)+'</p>';
+  h+='<p class="trsig">Trainer signature: ______________________________ &nbsp; Date: ____________ &nbsp;&nbsp; Trainee signature: ______________________________</p>';
+  return h}
+$("tr_body").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;var id=b.getAttribute("data-id"),x=id?TRN[id]:null,p={},v;
+  if(b.id==="tr_add"){var inp=$("tr_nm"),nm=canonName(inp.value.trim());if(!nm){inp.focus();return}if(Object.keys(TRN).some(function(k){return TRN[k].n.toLowerCase()===nm.toLowerCase()&&!TRN[k].solo})){toast(nm+" is already in training.");return}
+    var k="t"+Date.now().toString(36);p["t/"+k]={n:nm,st:Date.now(),by:ME?ME.name:"",ld:0,rc:0};inp.value="";inp.blur();TR_OPEN[k]=true;trW(p);return}
+  if((v=b.getAttribute("data-trs"))&&x){var cur=+(((x.s||{})[v]||{}).l)||0,n=+b.getAttribute("data-l");p["t/"+id+"/s/"+v]=cur===n?(n>1?{l:n-1,t:Date.now(),by:ME?ME.name:""}:null):{l:n,t:Date.now(),by:ME?ME.name:""};trW(p);return}
+  if((v=b.getAttribute("data-trc"))&&x){p["t/"+id+"/"+v]=Math.max(0,(+x[v]||0)+(+b.getAttribute("data-d")));trW(p);return}
+  if((v=b.getAttribute("data-trsolo"))&&x){if(v==="sign"){var ok=trReady(x).every(function(r){return r[0]});var go=function(){p["t/"+id+"/solo"]={n:ME?ME.name:"",t:Date.now()};trW(p);toast(x.n+" is signed off to go solo.")};
+      if(ok)go();else askPin("Not every item is ticked yet. Sign "+x.n+" off to go solo anyway?","Sign off",go,true)}else{p["t/"+id+"/solo"]=null;trW(p)}return}
+  if((v=b.getAttribute("data-trpr"))){var t=TRN[v];if(!t)return;$("rpv_sheet").innerHTML='<div class="rps rep fbps"><div class="tbar"><b>LOADER TRAINING RECORD</b><span>Tarquin Coolpro · WTX Odessa Terminal</span></div>'+trSheet(t)+'</div>';$("repview").hidden=false;document.body.classList.add("prep");rpFit();window.scrollTo(0,0);return}
+  if((v=b.getAttribute("data-trdel"))){var t2=TRN[v];if(!t2)return;askPin("Remove "+t2.n+"'s training record? This can't be undone. Print it first if you need it for their file.","Remove",function(){var q={};q["t/"+v]=null;trW(q)},true);return}});
+$("tr_body").addEventListener("change",function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-trnt");if(id&&TRN[id]){var p={};p["t/"+id+"/nt"]=e.target.value.trim().slice(0,800)||null;trW(p)}});
+$("tr_body").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="tr_nm"){e.preventDefault();$("tr_add").click()}});
+$("tr_body").addEventListener("toggle",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-tro");if(k)TR_OPEN[k]=e.target.open},true);
+$("v-tr").addEventListener("focusout",function(){setTimeout(function(){if(renderTrain.hold&&!(document.activeElement&&$("tr_body").contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))renderTrain()},0)});
 var HIST_ID="_hist",HIST={},HIST_KEEP=7*864e5,histPruned={};
 function setHist(o){
   var m={},old={},now=Date.now();
