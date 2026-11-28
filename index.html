@@ -952,7 +952,9 @@ html.tvon,html.tvon body{overflow:hidden}
 .trc textarea{width:100%}
 .trdel{margin-left:auto}
 .rps .trsig{margin-top:2.2em}
-.rps .trpl{columns:1}
+.rps .trpl{columns:3;column-gap:1.4em}
+.rps.trps .rpt td,.rps.trps .rpt th{padding-top:.12em;padding-bottom:.12em}
+.rps.trps h3{margin-top:.6em}
 /* App feedback (v99) */
 .fbq{display:block;margin:14px 0 6px;font-weight:700;font-size:15px}
 .fbq small{font-weight:400;color:var(--mute)}
@@ -1611,7 +1613,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>Only the Admin login and Christian see <b>Training</b> under Lead in the menu.</li>
       <li>Add a trainee by name. Each one gets the skills from the New Loader Training Program. Tap <span class="kb">Shown</span>, <span class="kb">With help</span> or <span class="kb">Alone</span> as they get there; it records the date and who signed it. Tap the same step again to take it back.</li>
       <li>Count supervised loads and railcars with <span class="kb">+</span> and <span class="kb">−</span>. <b>Ready to go solo</b> ticks itself when every skill is at Alone, with 10 loads and 2 railcars. Then tap <span class="kb">Sign off to go solo</span>.</li>
-      <li><span class="kb">Print record</span> makes a sheet for their file with every skill, date and a signature line. Records stay until you remove them.</li>
+      <li><span class="kb">Print record</span> makes a one-page sheet for their file with every skill, date and a signature line. Records stay until you remove them.</li>
     </ol>
   </details>
   <details><summary>Setting the order of waiting loads</summary>
@@ -4810,7 +4812,7 @@ $("tr_body").addEventListener("click",function(e){var b=e.target.closest?e.targe
   if((v=b.getAttribute("data-trc"))&&x){p["t/"+id+"/"+v]=Math.max(0,(+x[v]||0)+(+b.getAttribute("data-d")));trW(p);return}
   if((v=b.getAttribute("data-trsolo"))&&x){if(v==="sign"){var ok=trReady(x).every(function(r){return r[0]});var go=function(){p["t/"+id+"/solo"]={n:ME?ME.name:"",t:Date.now()};trW(p);toast(x.n+" is signed off to go solo.")};
       if(ok)go();else askPin("Not every item is ticked yet. Sign "+x.n+" off to go solo anyway?","Sign off",go,true)}else{p["t/"+id+"/solo"]=null;trW(p)}return}
-  if((v=b.getAttribute("data-trpr"))){var t=TRN[v];if(!t)return;$("rpv_sheet").innerHTML='<div class="rps rep fbps"><div class="tbar"><b>LOADER TRAINING RECORD</b><span>Tarquin Coolpro · WTX Odessa Terminal</span></div>'+trSheet(t)+'</div>';$("repview").hidden=false;document.body.classList.add("prep");rpFit();window.scrollTo(0,0);return}
+  if((v=b.getAttribute("data-trpr"))){var t=TRN[v];if(!t)return;$("rpv_sheet").innerHTML='<div class="rps rep trps"><div class="tbar"><b>LOADER TRAINING RECORD</b><span>Tarquin Coolpro · WTX Odessa Terminal</span></div>'+trSheet(t)+'</div>';$("repview").hidden=false;document.body.classList.add("prep");rpOnePage();window.scrollTo(0,0);return}
   if((v=b.getAttribute("data-trdel"))){var t2=TRN[v];if(!t2)return;askPin("Remove "+t2.n+"'s training record? This can't be undone. Print it first if you need it for their file.","Remove",function(){var q={};q["t/"+v]=null;trW(q)},true);return}});
 $("tr_body").addEventListener("change",function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-trnt");if(id&&TRN[id]){var p={};p["t/"+id+"/nt"]=e.target.value.trim().slice(0,800)||null;trW(p)}});
 $("tr_body").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="tr_nm"){e.preventDefault();$("tr_add").click()}});
