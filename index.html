@@ -785,6 +785,11 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 /* Daily Checklist & Assignment (v86) */
 .dc .dch{margin:4px 0 10px;color:var(--mute);font-size:14px}
 .dc .dch b{font:700 16px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+/* My Stats (v107) */
+.mstg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.mstg .tile b{font-size:30px}.mstg .tile.big{grid-column:1/-1}.mstg .tile.big b{font-size:52px;color:var(--acc)}
+.mstl{list-style:none;margin:0;padding:0}.mstl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.mstl li:first-child{border-top:0}.mstl b{font-family:var(--display);font-size:18px;white-space:nowrap}
+.mstp{display:flex;gap:8px;align-items:center;margin:0 0 12px}.mstp select{flex:1}
 .dcs{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}
 .dcs h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px;font:700 18px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase}
 .dcs h3{margin:14px 0 6px;font:700 15px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -1463,6 +1468,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <div id="hs_body"></div>
   <p class="note">Loads moved here by Clear finished orders are kept for 7 days, then drop off by themselves.</p>
 </div></main>
+<main id="v-ms" hidden><div class="wrap"><div id="ms_body"></div></div></main>
 <main id="v-tr" hidden><div class="wrap tr"><div id="tr_body"></div></div></main>
 <main id="v-fb" hidden><div class="wrap fb"><div id="fb_body"></div></div></main>
 <main id="v-help" hidden><div class="wrap hp">
@@ -1473,6 +1479,14 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>The first time you open the app, tap your name and enter your PIN. The phone stays signed in after that.</li>
       <li>On a shared phone, open the menu and tap <span class="kb">Switch person</span> at the bottom. Pick your name and enter your own PIN.</li>
       <li>Not on the list or forgot your PIN? Ask a lead to add you or set a new one.</li>
+    </ol>
+  </details>
+  <details><summary>My Stats</summary>
+    <ol>
+      <li>Open the menu and tap <span class="kb">My Stats</span> to see your lifetime loads, gallons, average and fastest load time, on-time rate, best shift and top products.</li>
+      <li>A load counts for whoever is the loader when it's finished. Paused time is left out of load times.</li>
+      <li>Your numbers are kept for good, even after loads leave History. Counting started with the last 7 days of History when the page was added.</li>
+      <li>Leads can pick any crew member at the top of the page.</li>
     </ol>
   </details>
   <details><summary>Finding and opening a load</summary>
@@ -1783,6 +1797,7 @@ html.tvon,html.tvon body{overflow:hidden}
 <nav id="drawer" aria-label="Sections" aria-hidden="true">
   <div class="dh"><b>Tarquin Coolpro</b><span>Loader hub</span></div>
   <button type="button" data-view="log">Load Log</button>
+  <button type="button" data-view="ms">My Stats</button>
   <button type="button" data-view="ask">Ask Tarquino</button>
   <button type="button" data-view="dil">Acid Dilution</button>
   <button type="button" data-view="lw">Load Weight</button>
@@ -2778,15 +2793,15 @@ function syncState(){
 function onData(list){
   var rs=null,ch=null,sc=null;
   var ho=null;
-  var rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null,tlo=null;
-  list.forEach(function(o){if(o.id===TRL_ID)tlo=o;else if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
+  var sto=null,rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null,tlo=null;
+  list.forEach(function(o){if(o.id===STATS_ID)sto=o;else if(o.id===TRL_ID)tlo=o;else if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
   setSched(sc);setHO(ho);
   RCP={};if(rc)Object.keys(rc).forEach(function(k){var r=rc[k];if(k!=="id"&&r&&r.n&&cxOf(cxKey(r.b,parseFloat(r.f))))RCP[k]={n:String(r.n),b:String(r.b),f:parseFloat(r.f)}});
   renderRecipes();
-  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setTrl(tlo);setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);renderTV();
+  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setTrl(tlo);setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);setStats(sto);renderTV();
   /* A new chat message or someone coming online doesn't need the board rebuilt */
-  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID&&o.id!==TRAIN_ID}));
-  if(gotData&&sig===dataSig)return;
+  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID&&o.id!==TRAIN_ID&&o.id!==STATS_ID}));
+  if(gotData&&sig===dataSig){statSync();return}
   dataSig=sig;
   ORD=list.filter(function(o){return o.prod!==undefined});
   /* Loads saved before v73 with Third Party as the destination become Texas + third party driver */
@@ -2798,7 +2813,7 @@ function onData(list){
     var p=rs.pins&&rs.pins[k];if(p)RPIN[lk]=String(p);
     if(rs.leads&&rs.leads[k])RLEAD[lk]=true});
   ROSTER.sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:"base"})});
-  gotData=true;syncState();renderRoster();applyAuth();refresh();renderSched();renderHO();shiftSig=onShiftSig();if(curView==="rep")renderRep();
+  gotData=true;statSync();syncState();renderRoster();applyAuth();refresh();renderSched();renderHO();shiftSig=onShiftSig();if(curView==="rep")renderRep();
   renderTV();if(TV_AUTO&&!TV){TV_AUTO=false;tvOpen()}
 }
 
@@ -3245,6 +3260,8 @@ function renameRoster(i){
     Object.keys(as).forEach(function(q){var a=as[q];if(a&&lo(a.n)){var c=Object.assign({},a,{n:nv});if(q!==sk2)dp["s/"+st+"/as/"+q]=null;dp["s/"+st+"/as/"+sk2]=c}});
     Object.keys(ins).forEach(function(e){if(ins[e]&&lo(ins[e].n))dp["s/"+st+"/in/"+e+"/n"]=nv})});
   if(Object.keys(dp).length)upd(DAILY_ID,dp);
+  /* My Stats: move the lifetime records to the new spelling */
+  if(sk!==sk2&&STATS[sk]){var mv=Object.assign({},STATS[sk2]||{},STATS[sk]),stp={};stp["l/"+sk2]=mv;stp["l/"+sk]=null;STATS[sk2]=mv;delete STATS[sk];upd(STATS_ID,stp)}
   /* This phone */
   try{if(String(localStorage.getItem(USER_KEY)||"").toLowerCase()===k)localStorage.setItem(USER_KEY,nv);if(String(localStorage.getItem(LD_KEY)||"").toLowerCase()===k)localStorage.setItem(LD_KEY,nv)}catch(e){}
   if(String($("a_ld").value).trim().toLowerCase()===k)$("a_ld").value=nv;
@@ -3663,7 +3680,7 @@ $("wg").oninput=function(e){var k=e.target.getAttribute("data-k"),v=parseFloat(e
 tabs();calc();
 })();
 
-var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],tr:["v-tr","Training","New loaders' skills sign-off · Admin and Christian only"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
+var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],tr:["v-tr","Training","New loaders' skills sign-off · Admin and Christian only"],ms:["v-ms","My Stats","Your loads, gallons and times since stats started"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
 var LEAD_NAME="Backup lead",LEAD_HASH="2d7c4f62ce62d72ffe9cc4d804f4c89f36efc5ef42412c1f6eb37c0034d596df",curView="log";
 var wideMQ=window.matchMedia?window.matchMedia("(min-width:1000px)"):{matches:false};
 function syncNav(){if(wideMQ.matches)$("drawer").removeAttribute("aria-hidden");else $("drawer").setAttribute("aria-hidden",String(!$("drawer").classList.contains("open")))}
@@ -3687,6 +3704,7 @@ function showView(k){
   if(k==="dc")setTimeout(renderDC,0);
   if(k==="fb")setTimeout(renderFb,0);
   if(k==="tr")setTimeout(renderTrain,0);
+  if(k==="ms")setTimeout(renderMs,0);
   if(k==="rep")setTimeout(renderRep,0);
   if(k==="hist")setTimeout(renderHist,0);
   if(k==="ask")setTimeout(function(){askEx();tqRender();try{$("ask_in").focus()}catch(e){}},0);
@@ -4830,6 +4848,56 @@ function bkInfo(){var b=$("bk_info");if(!b)return;var t=0;try{t=+localStorage.ge
   var d=Math.floor((Date.now()-t)/864e5);b.textContent="Last backup on this device: "+new Date(t).toLocaleDateString()+" "+T(t)+(d>=1?" ("+d+" day"+(d===1?"":"s")+" ago)":"");b.style.color=d>=6?"var(--bad)":"var(--ink)"}
 $("bk_all").onclick=bkAll;
 $("bk_csv").onclick=bkCsv;
+/* ---- My Stats (v107): lifetime numbers for the loader signed in on this phone. History only keeps
+   7 days, so each finished load also gets a small record in _stats that's kept for good:
+   {l:{<skey loader>:{<order id>:{t (end ms), m (load minutes, pauses left out), g (ticket gal), p (prod), ot (1 on time, 0 late; missing with no leave-by)}}}}.
+   statSync runs on every phone that can write: it adds or fixes the record for every done load on the
+   board and in History (same values from every phone, so it's safe to repeat), moves it when the
+   loader changes, and drops it when the load was removed (under 6 days old and gone from both).
+   Counting starts with what History held when v107 went out. */
+var STATS_ID="_stats",STATS={},MS_WHO=null;
+function setStats(o){var l=o&&o.l&&typeof o.l==="object"?o.l:{},m={};
+  Object.keys(l).forEach(function(k){var r=l[k];if(r&&typeof r==="object"){m[k]={};Object.keys(r).forEach(function(id){var x=r[id];if(x&&+x.t)m[k][id]=x})}});
+  STATS=m;if(curView==="ms")renderMs()}
+function statRec(o){var r={t:+o.endAt,g:parseFloat(o.gal)||0,p:String(o.prod==null?"":o.prod)};var m=loadMs(o);if(o.startAt&&m>0)r.m=Math.round(m/6000)/10;if(o.lbtAt)r.ot=o.endAt<=o.lbtAt?1:0;return r}
+function statSame(a,b){if(!a||!b)return false;var ka=Object.keys(a).sort(),kb=Object.keys(b).sort();if(ka.join()!==kb.join())return false;for(var i=0;i<ka.length;i++)if(String(a[ka[i]])!==String(b[ka[i]]))return false;return true}
+function statSync(){if(DEMO||!DL||!can()||!gotData)return;
+  var where={},p={},now=Date.now(),live={};
+  Object.keys(STATS).forEach(function(k){Object.keys(STATS[k]).forEach(function(id){where[id]=k})});
+  allDone().forEach(function(o){var n=canonName(o.loader);if(!n||!o.endAt)return;var k=skey(n),r=statRec(o),c=STATS[k]&&STATS[k][o.id];live[o.id]=1;
+    if(!statSame(c,r))p["l/"+k+"/"+o.id]=r;
+    if(where[o.id]&&where[o.id]!==k)p["l/"+where[o.id]+"/"+o.id]=null});
+  Object.keys(where).forEach(function(id){var k=where[id],x=STATS[k][id];if(!live[id]&&now-x.t<6*864e5&&!p["l/"+k+"/"+id])p["l/"+k+"/"+id]=null});
+  /* A done load with no loader any more: forget its record */
+  allDone().forEach(function(o){if(!canonName(o.loader)&&where[o.id])p["l/"+where[o.id]+"/"+o.id]=null});
+  if(Object.keys(p).length)upd(STATS_ID,p)}
+function msMine(){if(ME&&!ME.admin&&!isOffice())return ME.name;if(!needSignIn()){try{return localStorage.getItem(LD_KEY)||""}catch(e){}}return ""}
+function msDur(min){if(!(min>0))return "–";var h=Math.floor(min/60),m=Math.round(min%60);if(m===60){h++;m=0}return h?h+" h "+m+" m":m+" min"}
+function renderMs(){var box=$("ms_body");if(!box)return;
+  var mine=msMine(),lead=canManage();if(!lead||!MS_WHO)MS_WHO=mine;
+  var who=MS_WHO,h="";
+  if(lead){var names=ROSTER.slice();if(mine&&names.indexOf(canonName(mine))<0)names.unshift(mine);
+    h+='<div class="mstp"><label class="f" for="ms_who" style="margin:0">Crew member</label><select id="ms_who">'+(who?'':'<option value="">Pick a name</option>')+names.map(function(n){return '<option'+(skey(n)===skey(who||"")?' selected':'')+'>'+esc(n)+'</option>'}).join("")+'</select></div>'}
+  if(!who){box.innerHTML=h+'<section class="dcs"><p class="gn" style="margin:0">'+(isOffice()?'Office logins don\'t load, so there are no stats for you. ':'Sign in with your name to see your stats. ')+'</p></section>';msBind();return}
+  var R=STATS[skey(who)]||{},ids=Object.keys(R),L=ids.map(function(id){return R[id]}).sort(function(a,b){return a.t-b.t});
+  var nm=esc(canonName(who));
+  if(!L.length){box.innerHTML=h+'<section class="dcs"><h2>'+nm+'</h2><p class="gn" style="margin:0">No finished loads yet. Your stats start counting with your next load.</p></section>';msBind();return}
+  var now=Date.now(),cs=curShift(now),d=new Date();d.setHours(0,0,0,0);var mo=new Date(d.getFullYear(),d.getMonth(),1).getTime(),wk=now-7*864e5;
+  var g=0,tm=0,tc=0,fast=0,lb=0,ot=0,sh=0,w=0,mn=0,per={},pr={},days={};
+  L.forEach(function(x){g+=+x.g||0;if(x.m>=5){tm+=x.m;tc++;if(!fast||x.m<fast)fast=x.m}if(x.ot!=null){lb++;if(x.ot)ot++}
+    if(x.t>=cs.start)sh++;if(x.t>=wk)w++;if(x.t>=mo)mn++;
+    var sk2=curShift(x.t).start;per[sk2]=(per[sk2]||0)+1;var pn=pname(String(x.p).indexOf("x:")===0?String(x.p).split(":")[1]:x.p);pr[pn]=(pr[pn]||0)+1;
+    var dk=new Date(x.t).toDateString();days[dk]=1});
+  var best=0,bestK=null;Object.keys(per).forEach(function(k){if(per[k]>best||(per[k]===best&&+k>+bestK)){best=per[k];bestK=k}});
+  var top=Object.keys(pr).sort(function(a,b){return pr[b]-pr[a]}).slice(0,3);
+  var tile=function(v,l,c){return '<div class="tile'+(c?' '+c:'')+'"><b>'+v+'</b><span>'+l+'</span></div>'};
+  h+='<section class="dcs"><h2>'+nm+'<span class="note" style="margin:0;text-transform:none;letter-spacing:0;font:500 13px var(--body)">Since '+new Date(L[0].t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})+'</span></h2>';
+  h+='<div class="mstg">'+tile(num(L.length),'Lifetime loads','big')+tile(num(g),'Gallons (ticket)')+tile(msDur(tc?tm/tc:0),'Average load time')+tile(msDur(fast),'Fastest load')+tile(lb?Math.round(ot/lb*100)+'%':'–','On time'+(lb?' ('+ot+' of '+lb+')':''))+'</div></section>';
+  h+='<section class="dcs"><h2>Recent</h2><ul class="mstl"><li><span>This shift</span><b>'+sh+'</b></li><li><span>Last 7 days</span><b>'+w+'</b></li><li><span>This month</span><b>'+mn+'</b></li><li><span>Days worked</span><b>'+Object.keys(days).length+'</b></li><li><span>Best shift</span><b>'+best+' load'+(best===1?'':'s')+'<small class="note" style="font:500 13px var(--body);margin-left:6px">'+hsShName(String(bestK))+'</small></b></li></ul></section>';
+  h+='<section class="dcs"><h2>Top products</h2><ul class="mstl">'+top.map(function(n){return '<li><span>'+esc(n)+'</span><b>'+pr[n]+'</b></li>'}).join("")+'</ul></section>';
+  h+='<p class="note">Counts loads you finished as the loader. Load time leaves out pauses and loads under 5 minutes. Stats started with the last 7 days of History when this page was added.</p>';
+  box.innerHTML=h;msBind()}
+function msBind(){var s2=$("ms_who");if(s2)s2.onchange=function(){MS_WHO=this.value;renderMs()}}
 /* ---- App feedback (v99): a short survey at the bottom of the menu. Anyone can send one (with their
    name or without); leads see the results on the same page and can delete a response.
    _fb = {r:{fID:{t, n (name or ""), e (easy 1-5), h (helps 1-5), u ("Load Log|Water timer|..."),
