@@ -1284,6 +1284,10 @@ html.tvon,html.tvon body{overflow:hidden}
     <label class="f" style="margin-top:12px">Or change one trailer</label>
     <div class="dcadd" style="margin-top:0"><input id="trl_k" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Trailer #"><input id="trl_w" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Light weight (lb)"><button type="button" id="trl_one">Save</button></div>
     <p id="trl_err" class="note" hidden></p>
+    <h2>Backup</h2>
+    <p class="note" style="margin:0 0 6px">Save everything to a file on this phone or computer: loads on the board and in History, the crew list, schedule, handoffs, checklists, railcars, yard notes, recipes, trailers, training and feedback. History only keeps 7 days, so download one at least once a week. PINs are left out of the file.</p>
+    <p class="note" id="bk_info" style="margin:0 0 10px;font-weight:600;color:var(--ink)"></p>
+    <div class="acts"><button type="button" class="go" id="bk_all">Download backup</button><button type="button" id="bk_csv">Loads spreadsheet</button></div>
     </div>
     <p id="ld_part" class="note" hidden>You have paperwork access. The crew list, PINs and permissions are for leads.</p>
     <div class="tools" style="margin-top:12px"><button id="ld_lockbtn" class="small" type="button">Lock panel</button></div>
@@ -3676,7 +3680,7 @@ function showView(k){
   var v=VIEWS[k];if(!v)return;if(k==="tr"&&!canTrain())return;
   if(curView==="lead"&&k!=="lead")lockLead();
   curView=k;
-  if(k==="lead"){leadGate();renderRoster()}
+  if(k==="lead"){leadGate();renderRoster();bkInfo()}
   if(k==="help")$("hp_lead").hidden=!canManage();
   if(k==="sched")setTimeout(renderSched,0);
   if(k==="ho")setTimeout(renderHO,0);
@@ -4776,8 +4780,9 @@ function renderDsp(){var box=$("dspv");if(!box)return;var can2=dspCan();$("dspba
   rows.forEach(function(o){var k=dspShKey(o);if(k!==cur){flush();cur=k}grp.push(o)});flush();
   $("dsp_body").innerHTML=h}
 var DSP_LAST=[];
+function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):""]}
 function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by"]];
-  DSP_LAST.forEach(function(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);r.push([(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):""])});
+  DSP_LAST.forEach(function(o){r.push(dspRow(o))});
   var t=r.map(function(x){return x.map(function(v){return String(v).replace(/[\t\n]/g," ")}).join("\t")}).join("\n");
   var ok=function(){toast("Copied "+DSP_LAST.length+" load"+(DSP_LAST.length===1?"":"s")+". Paste into a spreadsheet or email.")};
   try{navigator.clipboard.writeText(t).then(ok,function(){dspCopyOld(t);ok()})}catch(e){dspCopyOld(t);ok()}}
@@ -4787,6 +4792,44 @@ $("dsp_sh").onchange=function(){DSP_SEL=this.value;renderDsp()};
 $("dsp_q").oninput=renderDsp;
 $("dsp_cp").onclick=dspCopy;
 setInterval(function(){if(dspOn()&&curView==="log"&&document.activeElement!==$("dsp_q"))renderDsp()},30000);
+/* ---- Backup download (v106): a lead saves the whole crew database to a file (JSON), or the loads on
+   the board and in History as a CSV for Excel. Read only: nothing is written to Firebase. Built from
+   LAST_REAL (the live data, even during the Demo Board). PIN hashes and who's online are left out.
+   The last download time is kept per phone in tcw-backup. */
+var BK_KEY="tcw-backup";
+function bkCan(){return isLead()||leadOpen||canManage()}
+function bkStamp(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())}
+function bkData(){var out={};(LAST_REAL||[]).forEach(function(o){if(!o||!o.id||o.id===PRES_ID)return;var x=JSON.parse(JSON.stringify(o));var id=x.id;delete x.id;
+    if(id===ROSTER_ID&&x.pins){var h={};Object.keys(x.pins).forEach(function(k){if(x.pins[k])h[k]=true});x.pins=h}
+    if(id===MGMT_ID)Object.keys(x).forEach(function(k){if(x[k]&&typeof x[k]==="object")delete x[k].p});
+    out[id]=x});return out}
+function bkRows(){var seen={},out=[];(LAST_REAL||[]).forEach(function(o){if(o&&o.prod!==undefined){seen[o.id]=1;out.push(o)}});
+  var h=null;(LAST_REAL||[]).forEach(function(o){if(o&&o.id===HIST_ID)h=o});
+  if(h)Object.keys(h).forEach(function(k){var o=h[k];if(k!=="id"&&o&&typeof o==="object"&&!seen[k]){var x=Object.assign({},o);x.id=k;out.push(x)}});
+  out.sort(function(a,b){return (b.endAt||b.clearedAt||b.startAt||0)-(a.endAt||a.clearedAt||a.startAt||0)});return out}
+function bkSave(name,text,type){var blob=new Blob([text],{type:type});
+  var dl=function(){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000)};
+  /* On phones the share sheet lets them pick Files, Drive or email; elsewhere it's a normal download */
+  try{var f=new File([blob],name,{type:type});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){
+      return navigator.share({files:[f],title:name}).then(function(){return true},function(e){if(e&&e.name==="AbortError")return false;dl();return true})}}catch(e){}
+  dl();return Promise.resolve(true)}
+function bkDone(what){try{localStorage.setItem(BK_KEY,String(Date.now()))}catch(e){}bkInfo();toast(what)}
+function bkAll(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew data. Try again in a moment.");return}
+  var data=bkData(),n=bkRows().length;
+  var file={app:"Tarquin Coolpro Loader Hub",savedAt:new Date().toISOString(),savedBy:(ME&&ME.name)||"",loads:n,pinsLeftOut:true,data:data};
+  bkSave("loader-hub-backup-"+bkStamp()+".json",JSON.stringify(file,null,1),"application/json").then(function(ok){if(ok)bkDone("Backup saved: "+n+" load"+(n===1?"":"s")+" plus crew, schedule and the rest.")})}
+function bkCell(v){var t=String(v==null?"":v).replace(/[\r\n\t]+/g," ");if(/^[=+@]/.test(t))t="'"+t;return /[",]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+function bkCsv(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew data. Try again in a moment.");return}
+  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Where"]];
+  rows.forEach(function(o){var x=dspRow(o);x.push(o.clearedAt?"History":"Board");r.push(x)});
+  var t="﻿"+r.map(function(x){return x.map(bkCell).join(",")}).join("\r\n");
+  bkSave("loader-hub-loads-"+bkStamp()+".csv",t,"text/csv").then(function(ok){if(ok)bkDone("Saved "+rows.length+" load"+(rows.length===1?"":"s")+" to a spreadsheet file.")})}
+function bkInfo(){var b=$("bk_info");if(!b)return;var t=0;try{t=+localStorage.getItem(BK_KEY)||0}catch(e){}
+  if(!t){b.textContent="No backup downloaded on this device yet.";b.style.color="var(--bad)";return}
+  var d=Math.floor((Date.now()-t)/864e5);b.textContent="Last backup on this device: "+new Date(t).toLocaleDateString()+" "+T(t)+(d>=1?" ("+d+" day"+(d===1?"":"s")+" ago)":"");b.style.color=d>=6?"var(--bad)":"var(--ink)"}
+$("bk_all").onclick=bkAll;
+$("bk_csv").onclick=bkCsv;
 /* ---- App feedback (v99): a short survey at the bottom of the menu. Anyone can send one (with their
    name or without); leads see the results on the same page and can delete a response.
    _fb = {r:{fID:{t, n (name or ""), e (easy 1-5), h (helps 1-5), u ("Load Log|Water timer|..."),

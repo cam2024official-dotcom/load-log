@@ -73,3 +73,5 @@ Shop TV board (v92): a read-only, full-screen board for the office desktop (`tvO
 Dispatcher view (v94): `perm("dsp")` shows a switch at the top of the Load Log (`renderDsp`, remembered per phone in `tcw-dispatch`). When on, `#app.dspon` hides the board and shows one read-only table of every load on the board and in History, by shift, with LW, HW, gallons loaded (`dspNet`), acid and water, plus Copy for spreadsheet.
 
 Changes to `_chat`, `_handoff`, `_presence` and `_hist` skip the board rebuild. `update` with `null` deletes a key.
+
+Backup download (v106): Lead Panel → Backup (leads only). **Download backup** saves every fixed key and load from `LAST_REAL` as JSON (`bkData`), leaving out `_presence`, roster PIN hashes (kept as `true`) and `_mgmt` PIN hashes. **Loads spreadsheet** saves the board plus History as CSV, with the same columns as Dispatcher view's Copy for spreadsheet (`dspRow`). Nothing is written to Firebase; the last download time is kept per phone in `tcw-backup` and shows red after 6 days. There's no restore yet.
