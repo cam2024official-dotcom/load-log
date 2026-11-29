@@ -928,6 +928,13 @@ html.tvon,html.tvon body{overflow:hidden}
 .trlh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border:2px solid var(--warn);border-left-width:6px;border-radius:4px;background:var(--warnbg)}
 .trlh p{margin:0;flex:1;min-width:200px;font-size:14px}
 #trl_paste{width:100%}
+/* Add a missed load to History (v104) */
+.haf h2{margin:0 0 4px}
+.hatm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.haf input,.haf select{min-width:0;max-width:100%}
+.hachk{display:flex;align-items:flex-end;padding-bottom:8px}
+.hsadd{border-color:#315a8f!important;color:#315a8f!important}
+#ha_btn{margin-bottom:10px}
 /* Training tracker (v101) */
 .trc>summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:inherit;letter-spacing:0;text-transform:none}
 .trc.solo{opacity:.85}
@@ -1422,6 +1429,32 @@ html.tvon,html.tvon body{overflow:hidden}
   <div id="rpv_wrap"><div id="rpv_sheet"></div></div>
 </div>
 <main id="v-hist" hidden><div class="wrap hist">
+  <button type="button" id="ha_btn" class="add" hidden>Add a missed load</button>
+  <div id="ha_f" class="panel haf" hidden>
+    <h2>Add a missed load</h2>
+    <p class="note" style="margin:0 0 8px">For a load that was done but never logged. It goes straight into History for that day (last 7 days), and the Shift Report counts it.</p>
+    <div class="g2">
+      <div class="full"><label class="f" for="ha_date">Day</label><input id="ha_date" type="date"></div>
+      <div class="full hatm"><div><label class="f" for="ha_st">Start</label><input id="ha_st" type="time"></div><div><label class="f" for="ha_en">End</label><input id="ha_en" type="time"></div></div>
+      <div class="full"><label class="f" for="ha_name">Trailer or customer</label><input id="ha_name" type="text" autocomplete="off" placeholder="Trailer number or customer"></div>
+      <div class="full"><label class="f" for="ha_prod">Product</label><select id="ha_prod"></select></div>
+      <div class="full" id="ha_j2w" hidden><label class="chk j2chk"><input id="ha_j2" type="checkbox"> J2 load (original CableShield batch)</label></div>
+      <div><label class="f" for="ha_gal">Ticket gallons</label><input id="ha_gal" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label class="f" for="ha_ld">Loader</label><input id="ha_ld" type="text" list="crewlist" autocomplete="off"></div>
+      <div><label class="f" for="ha_tk">Ticket #</label><input id="ha_tk" type="text" autocomplete="off"></div>
+      <div><label class="f" for="ha_bl">BOL #</label><input id="ha_bl" type="text" autocomplete="off"></div>
+      <div><label class="f" for="ha_state">Delivering to</label><select id="ha_state"><option value="TX">Texas</option><option value="NM">New Mexico</option></select></div>
+      <div class="hachk"><label class="chk"><input id="ha_tp" type="checkbox"> Third party driver</label></div>
+      <div><label class="f" for="ha_lw">Light weight (lb)</label><input id="ha_lw" type="number" inputmode="numeric" min="0" step="any"></div>
+      <div><label class="f" for="ha_hw">Heavy weight (lb)</label><input id="ha_hw" type="number" inputmode="numeric" min="0" step="any"></div>
+      <div><label class="f" for="ha_ac">Acid loaded (gal)</label><input id="ha_ac" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label class="f" for="ha_wa">Water loaded (gal)</label><input id="ha_wa" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="full"><button type="button" class="small" id="ha_fig">Figure acid and water from the scale weights</button></div>
+      <div class="full"><label class="f" for="ha_nt">Notes</label><input id="ha_nt" type="text" autocomplete="off" placeholder="Optional"></div>
+    </div>
+    <p id="ha_err" class="note" style="color:var(--bad)" hidden></p>
+    <div class="acts"><button type="button" class="go" id="ha_ok">Add to History</button><button type="button" id="ha_c">Cancel</button></div>
+  </div>
   <div class="hsbar"><input id="hs_q" type="search" autocomplete="off" placeholder="Search trailer, ticket, BOL, loader or product" aria-label="Search history"><select id="hs_day" aria-label="Shift"></select></div>
   <div id="hs_body"></div>
   <p class="note">Loads moved here by Clear finished orders are kept for 7 days, then drop off by themselves.</p>
@@ -1664,6 +1697,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <ol>
       <li><span class="kb">Clear finished orders</span> moves finished loads to <b>History</b> instead of deleting them. They're kept for 7 days.</li>
       <li>Open the menu and tap <span class="kb">History</span> (same people who can see the Shift Report). Loads are grouped by shift (day shift 6 AM to 6 PM, night shift 6 PM to 6 AM, filed under the day it started), with the number of loads and gallons for each. Search by trailer, ticket, BOL, loader or product, or pick a shift. Tap a load to see everything about it.</li>
+      <li>Missed logging a load on an earlier day? Leads tap <span class="kb">Add a missed load</span> at the top of History. Pick the day (last 7 days), the end time, trailer, product and gallons, plus anything else you have: ticket, BOL, loader, scale weights, acid and water. <span class="kb">Figure acid and water from the scale weights</span> uses the same math as the end-of-load window. It shows in History with an <b>ADDED LATER</b> tag, and the Shift Report counts it.</li>
       <li>Cleared one by mistake? Open it and tap <span class="kb">Put back on the board</span> (anyone with Paperwork access).</li>
       <li><span class="kb">Remove</span> on a load still deletes it for good, since that's for mistakes.</li>
     </ol>
@@ -4903,6 +4937,37 @@ $("trl_one").onclick=function(){if(!canManage()||!DL||!can()){trlErr("Only leads
   var k=$("trl_k").value.replace(/[^0-9A-Za-z-]/g,""),w=Math.round(parseFloat(String($("trl_w").value).replace(/[^0-9.]/g,""))||0);if(!k){$("trl_k").focus();return}
   var l=JSON.parse(JSON.stringify(TRL)),e=l[k]||{};if(w>0)e.w=w;else delete e.w;l[k]=e;
   enqueue(TRL_ID,function(){return DL.set(TRL_ID,{u:Date.now(),by:ME?ME.name:"",src:TRL_META.u?TRL_META.src:"Built-in list, edited",l:l})});$("trl_k").value="";$("trl_w").value="";trlErr("Trailer "+k+(w>0?" set to "+num(w)+" lb.":" now has no light weight."),true)};
+/* ---- Add a missed load to History (v104). Leads (canManage) fill in a load that already happened
+   on an earlier day; it's written straight into _hist with addedAt / addedBy, so History, the Shift
+   Report and the Dispatcher view count it. Dates are limited to the last 7 days (History's window). ---- */
+function haOpen(){var f=$("ha_f");if(!f)return;f.hidden=false;$("ha_btn").hidden=true;
+  var t=new Date(),min=new Date(t.getFullYear(),t.getMonth(),t.getDate()-6);
+  $("ha_date").max=ymd(t.getTime());$("ha_date").min=ymd(min.getTime());if(!$("ha_date").value)$("ha_date").value=ymd(t.getTime()-864e5);
+  haJ2();$("ha_err").hidden=true;try{$("ha_date").focus()}catch(e){}}
+function haClose(){$("ha_f").hidden=true;$("ha_btn").hidden=!(canManage()&&can());$("ha_err").hidden=true}
+function haReset(){["ha_name","ha_gal","ha_tk","ha_bl","ha_ld","ha_lw","ha_hw","ha_ac","ha_wa","ha_nt","ha_st","ha_en"].forEach(function(k){$(k).value=""});$("ha_tp").checked=false;$("ha_j2").checked=false;$("ha_state").value="TX"}
+function haJ2(){$("ha_j2w").hidden=!J2OF[$("ha_prod").value]}
+function haProd(){var v=$("ha_prod").value;return j2Key(v,J2OF[v]&&$("ha_j2").checked)}
+function haErr(t){$("ha_err").textContent=t;$("ha_err").hidden=!t}
+function haAt(dateStr,time){var p=dateStr.split("-"),q=String(time).split(":");return new Date(+p[0],+p[1]-1,+p[2],+q[0]||0,+q[1]||0).getTime()}
+function haFig(){var pr=haProd(),L=parseFloat($("ha_lw").value),H=parseFloat($("ha_hw").value),tg=parseFloat($("ha_gal").value)||0,w=wtFor(pr,{});
+  if(!(L>0)||!(H>L)){haErr("Enter the light weight and a heavier heavy weight first.");return}if(!w){haErr("This product has no weight on file; enter acid and water by hand.");return}
+  var s=finSplit(pr,(H-L)/w.w,tg);if(!s){haErr("Couldn't figure the split for that product. Enter acid and water by hand.");return}
+  if(s.acid!=null)$("ha_ac").value=Math.round(s.acid);if(s.water!=null)$("ha_wa").value=Math.round(s.water);haErr("")}
+function haSave(){if(!canManage()||!DL||!can()){haErr(can()?"Only leads can add loads to History.":"Not connected. Try again when you have a signal.");return}
+  var d=$("ha_date").value,name=$("ha_name").value.trim(),en=$("ha_en").value,st=$("ha_st").value;
+  if(!d){haErr("Pick the day the load was done.");return}if(!name){haErr("Enter the trailer or customer.");$("ha_name").focus();return}if(!en){haErr("Enter the time the load ended.");$("ha_en").focus();return}
+  var endAt=haAt(d,en),startAt=st?haAt(d,st):null,now=Date.now();if(startAt&&endAt<startAt)endAt+=864e5;
+  if(endAt>now){haErr("That end time is in the future.");return}if(now-endAt>HIST_KEEP-36e5){haErr("History only keeps the last 7 days, so a load from that day would drop off right away.");return}
+  var n=function(id){var v=parseFloat($(id).value);return v>0?v:null},rec={prod:haProd(),name:name,gal:n("ha_gal")||0,ticket:$("ha_tk").value.trim(),bol:$("ha_bl").value.trim(),loader:canonName($("ha_ld").value),state:$("ha_state").value==="NM"?"NM":"TX",onSheet:true,
+    startAt:startAt,endAt:endAt,createdAt:startAt||endAt,clearedAt:now,clearedBy:ME?ME.name:"",addedAt:now,addedBy:ME?ME.name:""};
+  if($("ha_tp").checked)rec.tp=true;var lw=n("ha_lw"),hw=n("ha_hw");if(lw)rec.lightWt=lw;if(hw)rec.heavyWt=hw;
+  var ac=$("ha_ac").value.trim(),wa=$("ha_wa").value.trim();if(ac!=="")rec.acidGal=parseFloat(ac)||0;if(wa!=="")rec.waterGal=parseFloat(wa)||0;
+  var nt=$("ha_nt").value.trim();if(nt)rec.notes=nt;if(cxOf(rec.prod))rec.cname="Custom blend";
+  Object.keys(rec).forEach(function(k){if(rec[k]==null)delete rec[k]});
+  var id="m"+now.toString(36)+Math.random().toString(36).slice(2,5),p={};p[id]=rec;upd(HIST_ID,p);
+  toast(name+" added to History for "+new Date(endAt).toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})+".");haReset();haClose()}
+$("ha_btn").onclick=haOpen;$("ha_c").onclick=function(){haReset();haClose()};$("ha_ok").onclick=haSave;$("ha_fig").onclick=haFig;$("ha_prod").onchange=haJ2;
 var HIST_ID="_hist",HIST={},HIST_KEEP=7*864e5,histPruned={};
 function setHist(o){
   var m={},old={},now=Date.now();
@@ -4919,7 +4984,7 @@ var HS_OPEN={};
 function hsShKey(o){return String(curShift(o.endAt||o.clearedAt).start)}
 function hsShName(k,long){var c=curShift(+k+60000);return (c.s==="D"?"Day":"Night")+" shift · "+new Date(c.start).toLocaleDateString([],long?{weekday:"long",month:"short",day:"numeric"}:{weekday:"short",month:"numeric",day:"numeric"})+(long?' <small>'+T(c.start)+' – '+T(c.end)+'</small>':'')}
 function renderHist(){
-  if(curView!=="hist")return;
+  if(curView!=="hist")return;if($("ha_f").hidden)$("ha_btn").hidden=!(canManage()&&can());if(!$("ha_prod").options.length)$("ha_prod").innerHTML=PRODUCTS.filter(function(p){return !isJ2(p[0])}).map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>'}).join("");
   var all=Object.keys(HIST).map(function(k){return HIST[k]}).sort(function(a,b){return (b.endAt||b.clearedAt)-(a.endAt||a.clearedAt)});
   var days={};all.forEach(function(o){var k=hsShKey(o);days[k]=(days[k]||0)+1});
   var sel=$("hs_day").value,dk=Object.keys(days).sort(function(a,b){return b-a});
@@ -4935,10 +5000,10 @@ function renderHist(){
     if(k!==cur){cur=k;h+='<h2 class="hssh">'+hsShName(k,true)+'<span>'+gs[k].n+' load'+(gs[k].n===1?'':'s')+(gs[k].g?' · '+num(gs[k].g)+' gal':'')+'</span></h2>'}
     var row=function(l,v){return v!=null&&v!==""?'<tr><td>'+l+'</td><td>'+v+'</td></tr>':''};
     var hl=heelOf(o),chem=halHas(o)?esc(halText(o)):"";
-    h+='<details class="hsr" data-hid="'+esc(o.id)+'"'+(HS_OPEN[o.id]?' open':'')+'><summary><span class="hsn">'+esc(o.name||"Unnamed order")+'</span><span class="hst">'+T(o.endAt||o.clearedAt)+'</span><span class="hsm">'+(o.gal?num(o.gal)+' gal ':'')+esc(prodName(o))+' · '+esc(canonName(o.loader)||"No loader")+(o.ticket?' · Ticket '+esc(o.ticket):'')+'</span><span class="hsf">'+rpFlags(o)+'</span></summary>'+
+    h+='<details class="hsr" data-hid="'+esc(o.id)+'"'+(HS_OPEN[o.id]?' open':'')+'><summary><span class="hsn">'+esc(o.name||"Unnamed order")+'</span><span class="hst">'+T(o.endAt||o.clearedAt)+'</span><span class="hsm">'+(o.gal?num(o.gal)+' gal ':'')+esc(prodName(o))+' · '+esc(canonName(o.loader)||"No loader")+(o.ticket?' · Ticket '+esc(o.ticket):'')+'</span><span class="hsf">'+rpFlags(o)+(o.addedAt?'<span class="rpf hsadd">ADDED LATER</span>':'')+'</span></summary>'+
       '<table class="rpt">'+row("Ticket",esc(o.ticket||""))+row("BOL",esc(o.bol||""))+row("Delivering to",esc(stLabel(o)))+row("Started",o.startAt?T(o.startAt):"")+row("Ended",o.endAt?T(o.endAt):"")+row("Load time",o.startAt&&o.endAt?hm(loadMs(o)):"")+row("Paused",pzN(o)?esc(pzSum(o).replace(/^paused /,""))+(pzWhys(o)?' · '+esc(pzWhys(o)):''):"")+
       row("Acid loaded",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal)+' gal':"")+row("Water loaded",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal)+' gal':"")+row("Light weight",o.lightWt?num(o.lightWt)+' lb':"")+row("Heavy weight",o.heavyWt?num(o.heavyWt)+' lb':"")+
-      row("Heel",hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):"")+row("Halliburton chems",chem)+row("Notes",o.notes?esc(o.notes):"")+row("Cleared",o.clearedAt?rpDT(o.clearedAt)+(o.clearedBy?' by '+esc(o.clearedBy):''):"")+'</table>'+
+      row("Heel",hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):"")+row("Halliburton chems",chem)+row("Notes",o.notes?esc(o.notes):"")+(o.addedAt?row("Added later",rpDT(o.addedAt)+(o.addedBy?' by '+esc(o.addedBy):'')):row("Cleared",o.clearedAt?rpDT(o.clearedAt)+(o.clearedBy?' by '+esc(o.clearedBy):''):""))+'</table>'+
       (canRestore?'<div class="acts"><button type="button" data-hsback="'+esc(o.id)+'">Put back on the board</button></div>':'')+'</details>'});
   $("hs_body").innerHTML=h;
 }
