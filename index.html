@@ -801,19 +801,33 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .lgmsg{min-height:44px;margin:12px 0 0;text-align:center;font:700 20px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase}
 .lgmsg.bad{color:var(--bad)}.lgmsg.ok{color:var(--acc)}
 .lgmap{border-radius:8px;overflow:hidden;margin:0 0 10px;touch-action:manipulation}.lgmap svg{display:block;width:100%;height:auto}
-.lgasp{fill:#5a626c}.lglane{fill:none;stroke:#e3c04a;stroke-width:1.5;stroke-dasharray:8 6;opacity:.7}
-.lgbld{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.lglot{fill:none;stroke:#e9edf2;stroke-width:1.2;stroke-dasharray:5 4}
-.lgscl{fill:#7d8792;stroke:#1d232a;stroke-width:1.5}.lgtrk{fill:#eef1f4;stroke:#1d232a}.lgwin{fill:#7fb2dc}.lgtrl{fill:#c9d1da;stroke:#1d232a}
+.lgbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 6px;margin:0 0 6px;border-bottom:1px solid var(--line)}.lgbar .lgmsg{min-height:22px;margin:2px 0 0;font-size:16px;text-align:left}
+.lgasp{fill:#5a626c}.lggrass{fill:#5f8a4a}.lglane{fill:none;stroke:#e3c04a;stroke-width:1.5;stroke-dasharray:8 6;opacity:.75}.lgarrow{fill:none;stroke:#f2f4f6;stroke-width:2;opacity:.55}
+.lgpole{fill:#f3d36b;stroke:#1d232a}
+.lgbld{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.lgroof{fill:#8b96a3;stroke:#1d232a}.lgwin2{fill:#9cc4e6;stroke:#1d232a;stroke-width:.6}.lgdoor{fill:#7a5a3a;stroke:#1d232a}
+.lglot{fill:none;stroke:#e9edf2;stroke-width:1.2;stroke-dasharray:5 4}.lgberm{fill:#6b7480;stroke:#e9edf2;stroke-width:1.2}
+.lgtrk{fill:#eef1f4;stroke:#1d232a}.lgwin{fill:#7fb2dc}.lgfw{fill:#b9c2cc}.lgtire{fill:#1d232a}
+.lgtank{fill:#d5dbe2;stroke:#1d232a;stroke-width:1.2}.lgtr2{fill:#d5dbe2}.lgwalk{stroke:#9aa5b1;stroke-width:3;stroke-dasharray:3 2}.lgdome{fill:#aab4bf;stroke:#1d232a;stroke-width:1}
+.lgplate{fill:#f6f7f8;stroke:#1d232a}.lgb{font-weight:700}
+.lgtk3{fill:#c9d1da;stroke:#1d232a;stroke-width:1.2}.lgtk3i{fill:none;stroke:#8b96a3;stroke-width:1}.lgca{fill:#e4c25a}.lgcw2{fill:#8fc0e8}.lgcc{fill:#e08a80}
+.lgscl{fill:#7d8792;stroke:#1d232a;stroke-width:1.5}.lgsj{stroke:#5a626c;stroke-width:1}.lgled{fill:#10261a}.lgledt{font:700 8px ui-monospace,monospace;fill:#5df28c;text-anchor:middle}
+.lgpad{fill:#68717c;stroke:#e9edf2;stroke-width:1}.lgcw{stroke:none}.lgcwo{fill:none;stroke:#1d232a;stroke-width:1.2}.lggrate{stroke:#3a4048;stroke-width:1}
+.lgstair{fill:#9aa5b1;stroke:#1d232a;stroke-width:1}.lgarm{stroke:#e8b21a;stroke-width:3}.lgnoz{fill:#1d232a}
 .lgred{fill:#c8312a}.lgrt{font:700 7px var(--body);fill:#fff;text-anchor:middle}
-.lgtx{font:700 12px var(--display);letter-spacing:.08em;fill:var(--ink);text-anchor:middle}.lgts{font:600 9px var(--body);fill:var(--mute);text-anchor:middle}.lgdk{fill:#1d232a}
+.lgtx{font:700 11px var(--display);letter-spacing:.08em;fill:var(--ink);text-anchor:middle}.lgts{font:600 9px var(--body);fill:var(--mute);text-anchor:middle}.lgdk{fill:#1d232a}.lgw2{fill:#f2f4f6}.lgacc{fill:var(--acc);font-weight:700}
+.lgtxs{font-size:9px;letter-spacing:.04em}.lgw3{fill:#d7dde4}
 .lgtl{font:700 9px var(--display);letter-spacing:.12em;fill:#e9edf2;text-anchor:middle}
 .lgpl{cursor:pointer}.lgnxt{stroke:var(--acc)!important;stroke-width:3!important;stroke-dasharray:none!important;animation:lgpu 1s ease-in-out infinite alternate}
 @keyframes lgpu{from{stroke-opacity:1}to{stroke-opacity:.35}}
-.lgme{fill:var(--acc);stroke:#fff;stroke-width:2}.lgeye{fill:#fff}.lgcab{fill:var(--acc);stroke:#fff;stroke-width:1.5}
-.lgp{padding-top:10px}.lgnx{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font:700 17px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 8px}
+.lggarm{transition:transform .6s}
+.lghalo{fill:var(--acc);opacity:.25}.lgme{fill:var(--acc);stroke:#fff;stroke-width:2}.lghat{fill:#fff}.lgcab{fill:var(--acc);stroke:#fff;stroke-width:1.5}
+.lgp{padding-top:10px}.lgnx{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font:700 17px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase}
 .lglb{font-size:14px;color:var(--mute);white-space:nowrap}.lglb.bad,.lglb.bad b{color:var(--bad)}
-.lgtk2{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 10px;border:1px dashed var(--line);border-radius:6px;font-size:14px;margin:0 0 10px}.lgtk2>b{width:100%;font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase}
-.lghk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lghk button{min-height:56px}.lghk button.on{border-color:var(--acc);color:var(--acc)}
+.lgtk2{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 10px;border:1px dashed var(--line);border-radius:6px;font-size:14px;margin:0 0 10px}.lgtk2>b{width:100%;font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase}.lgreal{font:600 11px var(--body);letter-spacing:0;text-transform:none;color:var(--mute)}
+.lgtk.one,.lgb.one{grid-template-columns:1fr}.lgb3{grid-template-columns:1fr 1fr 1fr}.lgb3 button{min-height:64px;font-size:17px}
+.lgside{border:1px solid var(--line);border-radius:6px;background:var(--bg);margin:0 0 4px}.lgside svg{display:block;width:100%;height:auto}
+.lggr{stroke:var(--mute);stroke-width:2}.lgfr{fill:#3a4048}.lgwh{fill:#1d232a}.lghub{fill:#9aa5b1}.lgdo{fill:#aab4bf;stroke:#1d232a}.lgdt{fill:var(--acc);stroke:#1d232a}
+.lgcwp{fill:#7d8792;stroke:var(--ink)}.lgrail{fill:none;stroke:var(--ink);stroke-width:1.5}.lgpost{stroke:var(--ink);stroke-width:3}.lgarmS{stroke:#e8b21a;stroke-width:4}.lgnozS{fill:var(--ink)}.lgguide{stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
 .lgsteps{margin:0 0 6px;padding-left:20px;line-height:1.5}
 /* My Stats (v107) */
 .mstg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 4px}
@@ -4881,115 +4895,185 @@ function bkInfo(){var b=$("bk_info");if(!b)return;var t=0;try{t=+localStorage.ge
   var d=Math.floor((Date.now()-t)/864e5);b.textContent="Last backup on this device: "+new Date(t).toLocaleDateString()+" "+T(t)+(d>=1?" ("+d+" day"+(d===1?"":"s")+" ago)":"");b.style.color=d>=6?"var(--bad)":"var(--ink)"}
 $("bk_all").onclick=bkAll;
 $("bk_csv").onclick=bkCsv;
-/* ---- Load Out (v108): a top-down point-and-click yard game for Christian (and the Admin login,
-   canDemo()). Tap a place and the loader walks (or drives) there: grab the ticket at Dispatch, take a
-   truck (not the red-tagged one), hook the trailer on the ticket, scale in, pull up to the right station,
-   hook up in order, fill acid and water to the lines, scale out and leave through the gate. Wrong truck,
-   trailer, station, hookup step or a spill is a strike; three strikes ends the shift. Nothing is saved
-   to Firebase: the best score stays on this phone (tcw-lg-best). */
+/* ---- Load Out (v108, reworked in v109): a top-down point-and-click yard game for Christian (and the
+   Admin login, canDemo()). Loads come from the real board and History (product, gallons, trailer, ticket)
+   with the trailer's system LW and compartments from the trailer list (TRL); with too few real loads it
+   makes up loads from the trailer list. Ticket at Dispatch → truck (not the red tag) → trailer on the
+   ticket → scale in → stations: HCl fills acid at the Acid station and water at the Water station
+   (either order), 36% acid only the Acid station, CableShield both at the CableShield station → at each
+   station, line the dome up under the catwalk's loading arm and set the brakes → fill → scale out → gate.
+   Wrong picks, a missed dome or a 3% spill are strikes; three ends the shift. Nothing is saved to
+   Firebase: the best score stays on this phone (tcw-lg-best). */
 var LG_KEY="tcw-lg-best",LG=null,LG_RAF=0;
-var LG_PROD=[["15% HCl",15/36,1],["20% HCl",20/36,1],["10% HCl",10/36,1],["CableShield 100%",.392,2],["7.5% HCl",7.5/36,1],["CableShield 33%",.131,2]];
-var LG_HK=["Chock the wheels","Ground cable","Connect the hose","Open the valve"];
-var LG_PT={disp:[69,84],scale:[168,225],st1:[224,160],st2:[224,270],gate:[180,384],t0:[185,44],t1:[245,44],t2:[305,44],r0:[120,147],r1:[120,199],r2:[120,251],r3:[120,303]};
-var LG_NEXT={ticket:"Grab a ticket at Dispatch",truck:"Grab a truck",trailer:"Hook up the trailer on the ticket",scalein:"Scale in",station:"Pull up to the right station",hook:"Hook up, in the right order",fill:"Fill acid and water to the lines",scaleout:"Scale out",gate:"Head out the gate",done:"Load out!"};
+var LG_ST={sa:["Acid station","acid"],sw:["Water station","water"],sc:["CableShield station","cs"]};
+var LG_PT={disp:[74,104],scale:[184,250],sa:[246,178],sw:[246,298],sc:[246,418],gate:[186,548],t0:[184,62],t1:[244,62],t2:[304,62],r0:[136,160],r1:[136,214],r2:[136,268],r3:[136,322],r4:[136,376]};
+var LG_NEXT={ticket:"Grab a ticket at Dispatch",truck:"Grab a truck",trailer:"Hook up the trailer on the ticket",scalein:"Scale in",station:"Pull up to a station",lineup:"Line the dome up with the arm",fill:"Fill to the line",scaleout:"Scale out",gate:"Head out the gate",done:"Load out!"};
 function lgBest(){try{return +localStorage.getItem(LG_KEY)||0}catch(e){return 0}}
-function lgStop(){if(LG){LG.run=false;LG.hold=null}cancelAnimationFrame(LG_RAF)}
+function lgStop(){if(LG){LG.run=false;LG.hold=null;LG.dir=0}cancelAnimationFrame(LG_RAF)}
 function lgHome(){lgStop();var b=lgBest();
-  $("lg_body").innerHTML='<section class="dcs"><h2>Load Out</h2><p style="margin:0 0 10px">Run a load start to finish. Tap a spot in the yard and your loader goes there.</p>'+
-  '<ol class="lgsteps"><li>Grab a ticket at <b>Dispatch</b></li><li>Grab a <b>truck</b> (skip the red tag)</li><li>Hook up the <b>trailer</b> on the ticket</li><li><b>Scale</b> in</li><li>Pull up to the right <b>station</b>: HCl at Station 1, CableShield at Station 2</li><li>Hook up in order, then fill acid and water to the lines</li><li>Scale out and leave through the <b>gate</b></li></ol>'+
-  '<p class="note">Wrong truck, trailer, station, hookup step or a spill is a strike. Three strikes ends the shift. Beat the leave-by time for bonus points.</p>'+
+  $("lg_body").innerHTML='<section class="dcs"><h2>Load Out</h2><p style="margin:0 0 10px">Run real loads from the board and History, start to finish. Tap a spot in the yard and your loader goes there.</p>'+
+  '<ol class="lgsteps"><li>Grab a ticket at <b>Dispatch</b></li><li>Grab a <b>truck</b> (skip the red tag)</li><li>Hook up the <b>trailer</b> on the ticket</li><li><b>Scale</b> in</li><li>HCl: acid at the <b>Acid station</b>, water at the <b>Water station</b>. CableShield: the <b>CableShield station</b></li><li>Line the dome up under the loading arm, set the brakes, fill to the line</li><li>Scale out and leave through the <b>gate</b></li></ol>'+
+  '<p class="note">Wrong truck, trailer or station, a missed dome or a spill is a strike. Three strikes ends the shift. Beat the leave-by for bonus points.</p>'+
   '<div class="acts" style="margin-top:12px"><button type="button" class="go" id="lg_go">Start shift</button></div>'+(b?'<p class="note">Best on this phone: <b>'+num(b)+'</b></p>':'')+'</section>';
   $("lg_go").onclick=lgStart}
-function lgStart(){LG={sc:0,st:0,n:0,run:true};lgLoad();cancelAnimationFrame(LG_RAF);LG.last=performance.now();LG_RAF=requestAnimationFrame(lgTick)}
+function lgStart(){LG={sc:0,st:0,n:0,run:true,pool:lgPool(),used:{}};lgLoad();cancelAnimationFrame(LG_RAF);LG.last=performance.now();LG_RAF=requestAnimationFrame(lgTick)}
 function lgRand(a){return a[Math.floor(Math.random()*a.length)]}
-function lgLoad(){var g=LG;g.n++;var pr=LG_PROD[Math.floor(Math.random()*Math.min(LG_PROD.length,3+g.n))];
-  var tot=Math.round((3000+Math.random()*(1500+g.n*250))/50)*50,ta=Math.round(tot*pr[1]),tr=[],red=Math.floor(Math.random()*3);
-  while(tr.length<4){var x=String(700+Math.floor(Math.random()*240));if(tr.indexOf(x)<0)tr.push(x)}
-  g.o={n:pr[0],st:pr[2],tot:tot,ta:ta,tw:tot-ta,tr:lgRand(tr),tk:String(40000+Math.floor(Math.random()*9999))};
-  g.trs=tr;g.red=red;g.gone={};g.step="ticket";g.mode="walk";g.x=LG_PT.disp[0];g.y=LG_PT.disp[1];g.ang=90;g.go=null;g.a=0;g.w=0;g.hk=0;g.hkO=LG_HK.slice().sort(function(){return Math.random()-.5});
-  g.seen=null;g.lim=Math.max(55,95-g.n*5);g.left=g.lim;g.msg="";g.cls="";g.lw=0;g.err=0;
-  g.ma=Math.max(g.o.ta*1.25,g.o.ta+200);g.mw=Math.max(g.o.tw*1.25,g.o.tw+200);
+function lgComp(k){var t=TRL[k],m=/^(\d)/.exec(String(t&&t.c||""));return m?Math.max(1,Math.min(3,+m[1])):1}
+function lgTrls(){return Object.keys(TRL).filter(function(k){var t=TRL[k];return t&&t.w>0&&t.g>0&&/Compartment/.test(String(t.c||""))})}
+function lgOkProd(p){return p==="acid"||!!DIL[p]||!!CSB[p]}
+/* Real loads first: done loads on the board and in History with a product the game knows */
+function lgPool(){var out=[],seen={};
+  (LAST_REAL||[]).forEach(function(o){if(!o)return;
+    var add=function(x,id){if(seen[id]||!x||!lgOkProd(String(x.prod))||!(parseFloat(x.gal)>=500&&parseFloat(x.gal)<=9000))return;seen[id]=1;out.push({prod:String(x.prod),gal:Math.round(parseFloat(x.gal)),tr:trlKey(x.name),tk:String(x.ticket||"").trim(),real:1})};
+    if(o.id===HIST_ID)Object.keys(o).forEach(function(k){if(k!=="id"&&o[k]&&typeof o[k]==="object")add(o[k],k)});else if(o.prod!==undefined)add(o,o.id)});
+  return out}
+function lgPick(){var g=LG,tl=lgTrls(),c=null;
+  var fresh=g.pool.filter(function(x,i){return !g.used[i]});if(!fresh.length&&g.pool.length){g.used={};fresh=g.pool}
+  if(g.pool.length>=3&&fresh.length){c=lgRand(fresh);g.used[g.pool.indexOf(c)]=1;c=Object.assign({},c)}
+  else{var tr=lgRand(tl),pr=lgRand(["15","15","15","10","20","7.5","cs100","cs33","acid"]);c={prod:pr,gal:Math.round((TRL[tr].g-Math.random()*800)/50)*50,tr:tr,tk:"",real:0}}
+  if(!c.tr||!TRL[c.tr]||!(TRL[c.tr].w>0))c.tr=lgRand(tl);
+  return c}
+function lgLoad(){var g=LG;g.n++;var c=lgPick(),sp=splitOf(c.prod,c.gal)||{acid:c.gal,parts:[]},wa=0;
+  (sp.parts||[]).forEach(function(p){if(p[0]==="Water")wa+=p[1]});
+  var ta=Math.round(sp.acid||0),tw=Math.round(wa),need=c.prod==="acid"?["sa"]:CSB[c.prod]?["sc"]:["sa","sw"];
+  var others=lgTrls().filter(function(k){return k!==c.tr}).sort(function(){return Math.random()-.5}).slice(0,4);
+  var trs=others.concat([c.tr]).sort(function(){return Math.random()-.5}),red=Math.floor(Math.random()*3),wt=null;
+  try{wt=wtFor(c.prod,{prod:c.prod,gal:c.gal})}catch(e){}
+  g.o={prod:c.prod,n:pname(c.prod),gal:c.gal,ta:ta,tw:tw,tr:c.tr,tk:c.tk||String(40000+Math.floor(Math.random()*9999)),real:c.real,need:need,comp:lgComp(c.tr),lw:TRL[c.tr].w,lb:(wt&&wt.w)||9.6};
+  g.trs=trs;g.red=red;g.gone={};g.fin={};g.step="ticket";g.mode="walk";g.x=LG_PT.disp[0];g.y=LG_PT.disp[1];g.ang=90;g.go=null;g.a=0;g.w=0;g.err=0;g.lu=0;g.cur=null;g.seen=null;g.hw=0;g.lwS=0;
+  g.lim=Math.max(70,120-g.n*6);g.left=g.lim;g.msg="";g.cls="";
+  g.ma=Math.max(ta*1.25,ta+200);g.mw=Math.max(tw*1.25,tw+200);
   $("lg_body").innerHTML='<div class="lghd"><span>Load '+g.n+'</span><span>Score <b id="lg_sc">'+num(g.sc)+'</b></span><span class="lgst" id="lg_st"></span></div>'+
-    '<div class="lgmap"><svg viewBox="0 0 360 440" id="lg_svg" role="img" aria-label="Yard map">'+lgMap()+'<g id="lg_pl"></g></svg></div>'+
-    '<section class="dcs lgp"><div class="lgnx"><span id="lg_nx"></span><span class="lglb">Leave by <b id="lg_lb"></b></span></div><div id="lg_tkt"></div><div id="lg_sub"></div><p class="lgmsg" id="lg_msg"></p>'+
+    '<div class="lgbar"><div class="lgnx"><span id="lg_nx"></span><span class="lglb">Leave by <b id="lg_lb"></b></span></div><p class="lgmsg" id="lg_msg"></p></div>'+
+    '<div class="lgmap"><svg viewBox="0 0 360 600" id="lg_svg" role="img" aria-label="Yard map">'+lgMap()+'<g id="lg_pl"></g></svg></div>'+
+    '<section class="dcs lgp"><div id="lg_tkt"></div><div id="lg_sub"></div><p class="lgmsg" id="lg_msg2"></p>'+
     '<div class="acts" style="margin-top:8px"><button type="button" class="small" id="lg_quit">Quit</button></div></section>';
   $("lg_svg").onclick=function(e){var t=e.target.closest("[data-lg]");if(t)lgTap(t.getAttribute("data-lg"))};
-  $("lg_quit").onclick=lgHome;lgPl();lgPanel()}
-function lgMap(){var g=LG,h='<rect x="0" y="0" width="360" height="440" rx="8" class="lgasp"/>';
-  h+='<path d="M136 96 H350 M136 96 V372 M136 372 H350" class="lglane"/>';
-  var bld=function(id,x,y,w,ht,t1,t2){return '<g data-lg="'+id+'" class="lgpl"><rect id="lgb_'+id+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+ht+'" rx="3" class="lgbld"/><text x="'+(x+w/2)+'" y="'+(y+ht/2+(t2?-2:4))+'" class="lgtx">'+t1+'</text>'+(t2?'<text x="'+(x+w/2)+'" y="'+(y+ht/2+13)+'" class="lgts">'+t2+'</text>':'')+'</g>'};
-  h+=bld("disp",14,14,110,56,"DISPATCH","Tickets");
-  h+='<rect id="lgb_trucks" x="150" y="12" width="198" height="64" rx="3" class="lglot"/><text x="249" y="90" class="lgtl">TRUCKS</text>';
-  [0,1,2].forEach(function(i){var x=165+i*60;h+='<g data-lg="t'+i+'" class="lgpl" id="lg_t'+i+'"><rect x="'+x+'" y="22" width="40" height="44" rx="4" class="lgtrk"/><rect x="'+(x+5)+'" y="26" width="30" height="12" rx="2" class="lgwin"/><text x="'+(x+20)+'" y="56" class="lgts lgdk">'+(i+1)+'</text>'+(i===g.red?'<rect x="'+(x+2)+'" y="40" width="36" height="9" class="lgred"/><text x="'+(x+20)+'" y="47.5" class="lgrt">RED TAG</text>':'')+'</g>'});
-  h+='<rect id="lgb_trailers" x="12" y="104" width="100" height="236" rx="3" class="lglot"/><text x="62" y="354" class="lgtl">TRAILERS</text>';
-  g.trs.forEach(function(n,i){var y=130+i*52;h+='<g data-lg="r'+i+'" class="lgpl" id="lg_r'+i+'"><rect x="20" y="'+y+'" width="84" height="34" rx="3" class="lgtrl"/><text x="62" y="'+(y+22)+'" class="lgtx lgdk">'+n+'</text></g>'});
-  h+='<g data-lg="scale" class="lgpl"><rect id="lgb_scale" x="146" y="150" width="44" height="150" rx="2" class="lgscl"/><text x="168" y="229" class="lgtx" transform="rotate(-90 168 225)">SCALE</text></g>';
-  h+=bld("st1",236,120,110,80,"STATION 1","Acid · Water");
-  h+=bld("st2",236,230,110,80,"STATION 2","CableShield");
-  h+=bld("gate",130,394,100,34,"GATE","");
+  $("lg_quit").onclick=lgHome;lgPl();lgPanel();window.scrollTo(0,0)}
+/* Top-down tanker: body with domes, cab at the front (+x) */
+function lgTanker(x,y,w,n,cls){var h='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="26" rx="12" class="lgtank '+(cls||"")+'"/><line x1="'+(x+8)+'" y1="'+(y+13)+'" x2="'+(x+w-8)+'" y2="'+(y+13)+'" class="lgwalk"/>';
+  for(var i=0;i<n;i++){var dx=x+w*(i+1)/(n+1);h+='<circle cx="'+dx+'" cy="'+(y+13)+'" r="5" class="lgdome"/>'}return h}
+function lgMap(){var g=LG,h='<defs><pattern id="lgcw" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" class="lggrate"/></pattern><pattern id="lgstr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#e8b21a"/><rect x="5" width="5" height="10" fill="#1d232a"/></pattern></defs>';
+  h+='<rect x="0" y="0" width="360" height="600" rx="8" class="lgasp"/>';
+  h+='<rect x="0" y="0" width="360" height="6" class="lggrass"/><rect x="0" y="594" width="360" height="6" class="lggrass"/><rect x="0" y="0" width="5" height="600" class="lggrass"/><rect x="355" y="0" width="5" height="600" class="lggrass"/>';
+  h+='<path d="M150 118 H352 M150 118 V512 M150 512 H352 M228 118 V512" class="lglane"/>';
+  h+='<path d="M200 330 l0 -14 m-5 5 l5 -5 l5 5 M200 470 l0 -14 m-5 5 l5 -5 l5 5" class="lgarrow"/>';
+  [[146,112],[146,516],[354,112],[354,516]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" class="lgpole"/>'});
+  /* Dispatch office */
+  h+='<g data-lg="disp" class="lgpl"><rect id="lgb_disp" x="14" y="14" width="120" height="76" rx="3" class="lgbld"/><rect x="20" y="20" width="108" height="10" class="lgroof"/>'+
+    [24,48,96,112].map(function(x){return '<rect x="'+x+'" y="36" width="12" height="9" class="lgwin2"/>'}).join("")+'<rect x="66" y="66" width="16" height="24" class="lgdoor"/>'+
+    '<text x="74" y="58" class="lgtx">DISPATCH</text></g>';
+  /* Truck lot */
+  h+='<rect id="lgb_trucks" x="160" y="12" width="188" height="92" rx="3" class="lglot"/><text x="254" y="102" class="lgtl">TRUCKS</text>';
+  [0,1,2].forEach(function(i){var x=166+i*60;h+='<g data-lg="t'+i+'" class="lgpl" id="lg_t'+i+'">'+
+    '<rect x="'+(x+5)+'" y="20" width="26" height="12" rx="4" class="lgtrk"/><rect x="'+(x+3)+'" y="30" width="30" height="40" rx="3" class="lgtrk"/><rect x="'+(x+7)+'" y="23" width="22" height="7" rx="2" class="lgwin"/><rect x="'+(x+7)+'" y="62" width="22" height="6" class="lgfw"/>'+
+    '<rect x="'+(x)+'" y="34" width="4" height="9" class="lgtire"/><rect x="'+(x+32)+'" y="34" width="4" height="9" class="lgtire"/><rect x="'+(x)+'" y="56" width="4" height="10" class="lgtire"/><rect x="'+(x+32)+'" y="56" width="4" height="10" class="lgtire"/>'+
+    '<text x="'+(x+18)+'" y="51" class="lgts lgdk">'+(i+1)+'</text>'+(i===g.red?'<rect x="'+(x+1)+'" y="73" width="34" height="11" rx="2" class="lgred"/><text x="'+(x+18)+'" y="81.5" class="lgrt">RED TAG</text>':'')+'</g>'});
+  /* Trailer lot */
+  h+='<rect id="lgb_trailers" x="12" y="130" width="116" height="282" rx="3" class="lglot"/><text x="70" y="426" class="lgtl">TRAILERS</text>';
+  g.trs.forEach(function(k,i){var y=147+i*54;h+='<g data-lg="r'+i+'" class="lgpl" id="lg_r'+i+'">'+lgTanker(20,y,100,lgComp(k))+'<rect x="44" y="'+(y+30)+'" width="52" height="14" rx="2" class="lgplate"/><text x="70" y="'+(y+41)+'" class="lgts lgdk lgb">'+esc(k)+'</text></g>'});
+  /* Tank farm (scenery) */
+  h+='<rect x="12" y="440" width="116" height="110" rx="3" class="lgberm"/><text x="70" y="564" class="lgtl">TANK FARM</text>';
+  [[40,472,"36%"],[96,472,"36%"],[40,520,"H2O"],[96,520,"CS"]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" class="lgtk3"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="13" class="lgtk3i"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
+  /* Scale + scale house */
+  h+='<g data-lg="scale" class="lgpl"><rect id="lgb_scale" x="162" y="160" width="44" height="180" rx="2" class="lgscl"/>'+[190,220,250,280,310].map(function(y){return '<line x1="162" y1="'+y+'" x2="206" y2="'+y+'" class="lgsj"/>'}).join("")+
+    '<text x="184" y="254" class="lgtx lgw2" transform="rotate(-90 184 250)">SCALE</text></g>';
+  h+='<rect x="168" y="352" width="34" height="26" rx="2" class="lgbld"/><rect x="171" y="356" width="28" height="11" rx="1" class="lgled"/><text x="185" y="364.5" class="lgledt" id="lg_led">'+(g.lwS?num(g.lwS):"0")+'</text><text x="185" y="375" class="lgts">SCALE</text>';
+  /* Stations: catwalk with grating, stairs and a loading arm */
+  var stn=function(id,y,t1,t2,c){return '<g data-lg="'+id+'" class="lgpl"><rect id="lgb_'+id+'" x="236" y="'+y+'" width="114" height="96" rx="3" class="lgpad"/>'+
+    '<rect x="256" y="'+(y+8)+'" width="16" height="80" class="lgcw" fill="url(#lgcw)"/><rect x="256" y="'+(y+8)+'" width="16" height="80" class="lgcwo"/>'+
+    '<path d="M272 '+(y+74)+' h12 v14 h-12 M272 '+(y+79)+' h12 M272 '+(y+84)+' h12" class="lgstair"/>'+
+    '<line x1="256" y1="'+(y+46)+'" x2="246" y2="'+(y+46)+'" class="lgarm"/><circle cx="245" cy="'+(y+46)+'" r="3" class="lgnoz"/>'+
+    '<circle cx="318" cy="'+(y+30)+'" r="16" class="lgtk3 '+c+'"/><circle cx="318" cy="'+(y+30)+'" r="9" class="lgtk3i"/><text x="318" y="'+(y+64)+'" class="lgtx lgw2'+(t1.length>8?' lgtxs':'')+'">'+t1+'</text><text x="318" y="'+(y+76)+'" class="lgts lgw3">'+t2+'</text></g>'};
+  h+=stn("sa",130,"ACID","36% HCl","lgca")+stn("sw",250,"WATER","","lgcw2")+stn("sc",370,"CABLESHIELD","","lgcc");
+  /* Gate with guard shack and arm */
+  h+='<g data-lg="gate" class="lgpl"><rect id="lgb_gate" x="150" y="560" width="96" height="30" rx="3" class="lgbld"/><text x="198" y="580" class="lgtx">GATE</text></g><rect x="252" y="562" width="22" height="26" rx="2" class="lgroof"/><rect x="188" y="552" width="64" height="5" fill="url(#lgstr)" class="lggarm" id="lg_garm"/>';
   return h}
 function lgPl(){var g=LG,el=$("lg_pl");if(!el)return;
   if(el.getAttribute("data-m")!==g.mode){el.setAttribute("data-m",g.mode);
-    el.innerHTML=g.mode==="walk"?'<circle r="7" class="lgme"/><circle r="2.5" cx="3" class="lgeye"/>':
-      (g.mode==="rig"?'<rect x="-44" y="-7" width="34" height="14" rx="2" class="lgtrl"/>':'')+'<rect x="-9" y="-8" width="18" height="16" rx="3" class="lgcab"/><rect x="4" y="-6" width="4" height="12" class="lgwin"/>'}
+    el.innerHTML=g.mode==="walk"?'<circle r="9" class="lghalo"/><circle r="6.5" class="lgme"/><path d="M-3 -6.5 a3.5 3.5 0 0 1 7 0" class="lghat"/>':
+      (g.mode==="rig"?lgTanker(-62,-13,52,g.o.comp,"lgtr2"):'')+'<rect x="-10" y="-11" width="22" height="22" rx="3" class="lgcab"/><rect x="5" y="-8" width="5" height="16" rx="1" class="lgwin"/><rect x="-10" y="-13" width="9" height="3" class="lgtire"/><rect x="-10" y="10" width="9" height="3" class="lgtire"/>'}
   el.setAttribute("transform","translate("+g.x.toFixed(1)+" "+g.y.toFixed(1)+") rotate("+g.ang.toFixed(0)+")")}
-function lgHi(){var g=LG,m={ticket:["disp"],truck:["trucks"],trailer:["trailers"],scalein:["scale"],scaleout:["scale"],station:["st1","st2"],gate:["gate"]}[g.step]||[];
-  ["disp","trucks","trailers","scale","st1","st2","gate"].forEach(function(k){var e=$("lgb_"+k);if(e)e.classList.toggle("lgnxt",m.indexOf(k)>=0)})}
-function lgSay(t,c){LG.msg=t;LG.cls=c||"";var m=$("lg_msg");if(m){m.textContent=t;m.className="lgmsg "+(c||"")}}
-function lgStrike(t){var g=LG;g.st++;lgSay(t+(g.st>=3?"":" Strike "+g.st+"."),"bad");lgTop();if(g.st>=3){g.step="over";setTimeout(function(){if(LG===g&&curView==="lg")lgOver()},1800)}}
-function lgTap(id){var g=LG;if(!g||!g.run||g.step==="over"||g.step==="done")return;if(g.step==="hook"||g.step==="fill"){lgSay("Finish at the station first.");return}
+function lgHi(){var g=LG,m={ticket:["disp"],truck:["trucks"],trailer:["trailers"],scalein:["scale"],scaleout:["scale"],gate:["gate"]}[g.step]||[];
+  if(g.step==="station")m=["sa","sw","sc"];
+  ["disp","trucks","trailers","scale","sa","sw","sc","gate"].forEach(function(k){var e=$("lgb_"+k);if(e)e.classList.toggle("lgnxt",m.indexOf(k)>=0)})}
+function lgSay(t,c){LG.msg=t;LG.cls=c||"";["lg_msg","lg_msg2"].forEach(function(i){var m=$(i);if(m){m.textContent=t;m.className="lgmsg "+(c||"")}})}
+function lgStrike(t){var g=LG;g.st++;lgSay(t+(g.st>=3?"":" Strike "+g.st+"."),"bad");lgTop();if(g.st>=3){g.step="over";g.hold=null;g.dir=0;setTimeout(function(){if(LG===g&&curView==="lg")lgOver()},1800)}}
+function lgTap(id){var g=LG;if(!g||!g.run||g.step==="over"||g.step==="done")return;if(g.step==="lineup"||g.step==="fill"){lgSay("Finish at the "+LG_ST[g.cur][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+" first.");return}
   var pt=LG_PT[id];if(!pt)return;g.go={id:id,x:pt[0],y:pt[1]}}
+function lgLeft(){var g=LG;return g.o.need.filter(function(k){return !g.fin[k]})}
 function lgArrive(id){var g=LG,o=g.o,s=g.step;
   if(id==="disp"){if(s==="ticket"){g.step="truck";lgSay("Ticket "+o.tk+". Trailer "+o.tr+".","ok")}else lgSay("You already have the ticket.")}
   else if(id.charAt(0)==="t"){var i=+id.charAt(1);
     if(s==="ticket")lgSay("Grab a ticket at Dispatch first.");
     else if(s!=="truck")lgSay("You already have a truck.");
-    else if(i===g.red){lgStrike("That truck is red-tagged!")}
-    else{g.step="trailer";g.mode="truck";g.gone[id]=1;lgSay("Truck "+(i+1)+". Go hook up trailer "+o.tr+".","ok")}}
+    else if(i===g.red)lgStrike("That truck is red-tagged!");
+    else{g.step="trailer";g.mode="truck";g.gone[id]=1;lgSay("Truck "+(i+1)+". Go get trailer "+o.tr+".","ok")}}
   else if(id.charAt(0)==="r"){var j=+id.charAt(1);
     if(s==="ticket"||s==="truck")lgSay(s==="ticket"?"Grab a ticket first.":"You need a truck to pull it.");
     else if(s!=="trailer")lgSay("You already have a trailer.");
     else if(g.trs[j]!==o.tr)lgStrike("Wrong trailer! The ticket says "+o.tr+".");
     else{g.step="scalein";g.mode="rig";g.gone[id]=1;lgSay("Trailer "+o.tr+" hooked up. Scale in.","ok")}}
   else if(id==="scale"){
-    if(s==="scalein"){g.lw=28000+Math.round(Math.random()*60)*100;g.step="station";lgSay("Light weight "+num(g.lw)+" lb. Pull up to the right station.","ok")}
-    else if(s==="scaleout"){var net=g.a+g.w;g.hw=g.lw+Math.round(net*9.3/10)*10;g.step="gate";lgSay("Heavy weight "+num(g.hw)+" lb. "+num(net)+" gal on. Head out the gate.","ok")}
-    else lgSay(g.lw?"Not ready to scale out yet.":"Hook up a trailer first.")}
-  else if(id==="st1"||id==="st2"){var k=id==="st1"?1:2;
+    if(s==="scalein"){g.lwS=o.lw+Math.round((Math.random()-.5)*6)*20;g.step="station";lgLed(g.lwS);
+      var sn=o.need.map(function(k){return LG_ST[k][0]}).join(" and ");lgSay("Light weight "+num(g.lwS)+" lb. On to the "+sn.replace(/(^| )([AW])/g,function(m,a,c){return a+c.toLowerCase()})+".","ok")}
+    else if(s==="scaleout"){var net=g.a+g.w;g.hw=g.lwS+Math.round(net*o.lb/20)*20;lgLed(g.hw);g.step="gate";lgSay("Heavy weight "+num(g.hw)+" lb, "+num(net)+" gal on. Head out the gate.","ok")}
+    else lgSay(g.lwS?"Not ready to scale out yet.":"Hook up a trailer first.")}
+  else if(LG_ST[id]){
     if(s!=="station")lgSay(s==="scaleout"||s==="gate"?"This load's already filled.":"Not ready to load yet.");
-    else if(k!==o.st)lgStrike("Wrong station! "+o.n+" loads at Station "+o.st+".");
-    else{g.step="hook";g.hk=0;lgSay("At Station "+k+". Hook up.","ok")}}
+    else if(o.need.indexOf(id)<0)lgStrike("Wrong station! "+o.n+(id==="sw"&&o.prod==="acid"?" is straight acid, no water.":" doesn't load at the "+LG_ST[id][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+"."));
+    else if(g.fin[id])lgSay("Already loaded here. "+lgLeft().map(function(k){return LG_ST[k][0]}).join(", ")+" next.");
+    else{g.cur=id;g.step="lineup";g.tgt=Math.floor(Math.random()*o.comp);var x0=lgDomeX(g.tgt);var off=(Math.random()<.5?-1:1)*(45+Math.random()*55);if(180+off<40||180+off>320)off=-off;g.pos=180+off-x0;g.vel=0;g.dir=0;
+      lgSay("At the "+LG_ST[id][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+". Line up dome "+(g.tgt+1)+".","ok")}}
   else if(id==="gate"){if(s==="gate")lgFinish();else lgSay("The load isn't done yet.")}
   lgPanel();lgPl()}
+function lgLed(v){var e=$("lg_led");if(e)e.textContent=num(v)}
+function lgDomeX(i){var n=LG.o.comp;return 50+210*(i+1)/(n+1)}
 function lgPanel(){var g=LG,o=g.o;if(!$("lg_nx"))return;lgTop();lgHi();
-  $("lg_nx").textContent=LG_NEXT[g.step]||"";
-  $("lg_tkt").innerHTML=g.step==="ticket"?'':'<div class="lgtk2"><b>Ticket '+o.tk+'</b><span>Trailer <b>'+o.tr+'</b></span><span>'+num(o.tot)+' gal '+esc(o.n)+'</span><span>Acid <b>'+num(o.ta)+'</b> · Water <b>'+num(o.tw)+'</b></span>'+(g.lw?'<span>LW <b>'+num(g.lw)+'</b>'+(g.hw?' · HW <b>'+num(g.hw)+'</b>':'')+'</span>':'')+'</div>';
+  var nx=LG_NEXT[g.step]||"";if(g.step==="station")nx=lgLeft().map(function(k){return LG_ST[k][0]}).join(" + ");if(g.step==="fill")nx="Fill "+(g.cur==="sa"?"acid":g.cur==="sw"?"water":"acid and water")+" to the line";
+  $("lg_nx").textContent=nx;
+  $("lg_tkt").innerHTML=g.step==="ticket"?'<p class="note" style="margin:0 0 6px">Your ticket shows up here once you grab it at Dispatch.</p>':'<div class="lgtk2"><b>Ticket '+esc(o.tk)+(o.real?' <small class="lgreal">from History</small>':'')+'</b><span>Trailer <b>'+esc(o.tr)+'</b> · '+o.comp+' comp</span><span>'+num(o.gal)+' gal '+esc(o.n)+'</span>'+
+    (o.need.indexOf("sa")>=0||o.need.indexOf("sc")>=0?'<span>Acid <b>'+num(o.ta)+'</b></span>':'')+(o.tw?'<span>Water <b>'+num(o.tw)+'</b></span>':'')+(g.lwS?'<span>LW <b>'+num(g.lwS)+'</b>'+(g.hw?' · HW <b>'+num(g.hw)+'</b>':'')+'</span>':'')+'</div>';
   var sb=$("lg_sub");
-  if(g.step==="hook"){sb.innerHTML='<div class="lghk">'+g.hkO.map(function(t){var dn=LG_HK.indexOf(t)<g.hk;return '<button type="button" data-hk="'+esc(t)+'"'+(dn?' class="on" disabled':'')+'>'+(dn?'✓ ':'')+esc(t)+'</button>'}).join("")+'</div>';
-    sb.querySelectorAll("[data-hk]").forEach(function(b){b.onclick=function(){lgHook(b.getAttribute("data-hk"))}})}
-  else if(g.step==="fill"){sb.innerHTML='<div class="lgtk"><div><div class="lgg a"><i id="lg_fa" style="height:0"></i><u style="bottom:'+(o.ta/g.ma*100)+'%"></u><em id="lg_va">0</em></div><div class="lgl"><span>Acid</span><span>'+num(o.ta)+'</span></div></div>'+
-      '<div><div class="lgg w"><i id="lg_fw" style="height:0"></i><u style="bottom:'+(o.tw/g.mw*100)+'%"></u><em id="lg_vw">0</em></div><div class="lgl"><span>Water</span><span>'+num(o.tw)+'</span></div></div></div>'+
-      '<div class="lgb"><button type="button" id="lg_ba">Acid</button><button type="button" id="lg_bw">Water</button></div><div class="acts" style="margin-top:10px"><button type="button" class="go" id="lg_done">Done filling</button></div>';
-    [["lg_ba","a"],["lg_bw","w"]].forEach(function(x){var b=$(x[0]);
-      b.onpointerdown=function(e){e.preventDefault();if(g.step!=="fill")return;try{b.setPointerCapture(e.pointerId)}catch(_){}g.hold=x[1];g.ramp=0;b.classList.add("on")};
-      var up=function(){if(g.hold===x[1])g.hold=null;b.classList.remove("on")};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;b.oncontextmenu=function(e){e.preventDefault()}});
+  if(g.step==="lineup"){var n=o.comp,doms="";for(var i=0;i<n;i++){var x=lgDomeX(i);doms+='<rect x="'+(x-9)+'" y="40" width="18" height="8" rx="2" class="'+(i===g.tgt?"lgdt":"lgdo")+'"/><text x="'+x+'" y="37" class="lgts '+(i===g.tgt?"lgacc":"")+'">'+(i+1)+'</text>'}
+    sb.innerHTML='<p class="note" style="margin:0 0 6px">Inch the truck until dome <b>'+(g.tgt+1)+'</b> sits right under the loading arm, then set the brakes. It rolls a bit after you let go.</p>'+
+      '<div class="lgside"><svg viewBox="0 0 360 132" aria-label="Side view at the station"><line x1="0" y1="122" x2="360" y2="122" class="lggr"/>'+
+      '<path d="M220 17 l40 105 M226 32 h10 M232 48 h10 M238 64 h10 M244 80 h10 M250 96 h10" class="lgrail"/><line x1="216" y1="17" x2="216" y2="122" class="lgpost"/><line x1="154" y1="17" x2="154" y2="122" class="lgpost"/>'+
+      '<g id="lg_rig">'+'<rect x="50" y="48" width="212" height="46" rx="22" class="lgtank"/>'+doms+'<rect x="262" y="58" width="44" height="40" rx="4" class="lgcab"/><rect x="290" y="62" width="14" height="14" rx="2" class="lgwin"/><rect x="40" y="94" width="230" height="6" class="lgfr"/>'+
+      [80,104,288].map(function(x){return '<circle cx="'+x+'" cy="110" r="11" class="lgwh"/><circle cx="'+x+'" cy="110" r="4" class="lghub"/>'}).join("")+'</g>'+
+      '<rect x="150" y="10" width="70" height="7" class="lgcwp"/><path d="M150 10 v-8 M220 10 v-8 M150 2 h70" class="lgrail"/>'+
+      '<line x1="180" y1="17" x2="180" y2="30" class="lgarmS"/><path d="M174 30 h12 l-3 8 h-6 z" class="lgnozS"/><line x1="180" y1="38" x2="180" y2="122" class="lgguide"/></svg></div>'+
+      '<div class="lgb lgb3"><button type="button" id="lg_bk">◀ Back</button><button type="button" class="go" id="lg_brk">Set brakes</button><button type="button" id="lg_fw">Forward ▶</button></div>';
+    [["lg_bk",-1],["lg_fw",1]].forEach(function(x){lgHoldBtn($(x[0]),function(){g.dir=x[1]},function(){if(g.dir===x[1])g.dir=0})});
+    $("lg_brk").onclick=lgBrake;lgRig()}
+  else if(g.step==="fill"){var sa=g.cur!=="sw",sw=g.cur!=="sa"&&o.tw>0,gauge=function(k,t,m,lab){return '<div><div class="lgg '+k+'"><i id="lg_f'+k+'" style="height:0"></i><u style="bottom:'+(t/m*100)+'%"></u><em id="lg_v'+k+'">0</em></div><div class="lgl"><span>'+lab+'</span><span>'+num(t)+'</span></div></div>'};
+    sb.innerHTML='<div class="lgtk'+(sa&&sw?'':' one')+'">'+(sa?gauge("a",o.ta,g.ma,"Acid"):'')+(sw?gauge("w",o.tw,g.mw,"Water"):'')+'</div>'+
+      '<div class="lgb'+(sa&&sw?'':' one')+'">'+(sa?'<button type="button" id="lg_ba">Acid</button>':'')+(sw?'<button type="button" id="lg_bw">Water</button>':'')+'</div><div class="acts" style="margin-top:10px"><button type="button" class="go" id="lg_done">Done filling</button></div>';
+    [["lg_ba","a"],["lg_bw","w"]].forEach(function(x){var b=$(x[0]);if(!b)return;lgHoldBtn(b,function(){if(g.step==="fill"){g.hold=x[1];g.ramp=0}},function(){if(g.hold===x[1])g.hold=null})});
     $("lg_done").onclick=lgFillDone;lgGauge()}
   else if(g.step==="done"){sb.innerHTML=g.res||"";window.scrollTo(0,0);var nb=$("lg_next");if(nb)nb.onclick=function(){if(LG===g)lgLoad()}}
   else sb.innerHTML="";
-  if((g.step==="hook"||g.step==="fill")&&g.seen!==g.step){g.seen=g.step;setTimeout(function(){var p2=document.querySelector(".lgp");if(p2&&p2.scrollIntoView)p2.scrollIntoView({behavior:"smooth",block:"start"})},50)}}
+  if((g.step==="lineup"||g.step==="fill")&&g.seen!==g.step+g.cur){g.seen=g.step+g.cur;setTimeout(function(){var p2=document.querySelector(".lgp");if(p2&&p2.scrollIntoView)p2.scrollIntoView({behavior:"smooth",block:"start"})},50)}}
+function lgHoldBtn(b,dn,up){if(!b)return;
+  b.onpointerdown=function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");dn()};
+  var u=function(){b.classList.remove("on");up()};b.onpointerup=u;b.onpointercancel=u;b.onlostpointercapture=u;b.oncontextmenu=function(e){e.preventDefault()}}
 function lgTop(){var g=LG;if(!$("lg_sc"))return;$("lg_sc").textContent=num(g.sc);$("lg_st").textContent="✕".repeat(Math.min(3,g.st))+"·".repeat(Math.max(0,3-g.st))}
-function lgHook(t){var g=LG;if(g.step!=="hook")return;
-  if(t===LG_HK[g.hk]){g.hk++;if(g.hk>=LG_HK.length){g.step="fill";g.a=0;g.w=0;lgSay("Hooked up. Fill it right.","ok")}else lgSay("✓ "+t,"ok");lgPanel()}
-  else{var why=g.hk===0?"Chock the wheels first.":"Not yet: "+LG_HK[g.hk].toLowerCase()+" comes next.";lgStrike("Safety! "+why);if(g.step!=="over")lgPanel()}}
-function lgGauge(){var g=LG;if(!$("lg_fa"))return;$("lg_fa").style.height=Math.min(100,g.a/g.ma*100)+"%";$("lg_fw").style.height=Math.min(100,g.w/g.mw*100)+"%";$("lg_va").textContent=num(g.a);$("lg_vw").textContent=num(g.w)}
-function lgFillDone(){var g=LG,o=g.o;if(g.step!=="fill")return;g.hold=null;
-  if(g.a<o.ta*.9||g.w<o.tw*.9){lgSay("Not full yet. Fill both sides to the lines.");return}
-  g.err=Math.max(Math.abs(g.a-o.ta)/o.ta,Math.abs(g.w-o.tw)/o.tw);g.step="scaleout";
-  lgSay((g.err<=.01?"Perfect fill! ":g.err<=.03?"Good fill. ":"Close enough. ")+"Unhooked. Scale out.","ok");lgPanel()}
+function lgRig(){var g=LG,e=$("lg_rig");if(e)e.setAttribute("transform","translate("+g.pos.toFixed(1)+" 0)")}
+function lgBrake(){var g=LG;if(g.step!=="lineup")return;g.dir=0;g.vel=0;var off=Math.abs(lgDomeX(g.tgt)+g.pos-180);
+  if(off>12){lgStrike("Missed the dome! Line it up again.");return}
+  var pts=off<=3?150:off<=7?75:25;g.lu+=pts;g.step="fill";lgSay((off<=3?"Dead on! ":"Lined up. ")+"+"+pts+". Fill it.","ok");lgPanel()}
+function lgGauge(){var g=LG;var fa=$("lg_fa"),fw=$("lg_fw");if(fa){fa.style.height=Math.min(100,g.a/g.ma*100)+"%";$("lg_va").textContent=num(g.a)}if(fw){fw.style.height=Math.min(100,g.w/g.mw*100)+"%";$("lg_vw").textContent=num(g.w)}}
+function lgFillDone(){var g=LG,o=g.o;if(g.step!=="fill")return;g.hold=null;var sa=g.cur!=="sw",sw=g.cur!=="sa"&&o.tw>0;
+  if((sa&&g.a<o.ta*.9)||(sw&&g.w<o.tw*.9)){lgSay("Not full yet. Fill to the line.");return}
+  if(sa)g.err=Math.max(g.err,Math.abs(g.a-o.ta)/o.ta);if(sw)g.err=Math.max(g.err,Math.abs(g.w-o.tw)/o.tw);
+  g.fin[g.cur]=1;var left=lgLeft(),nm=LG_ST[g.cur][0];g.cur=null;
+  if(left.length){g.step="station";lgSay(nm+" done. Pull up to the "+LG_ST[left[0]][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+".","ok")}
+  else{g.step="scaleout";lgSay((g.err<=.01?"Perfect fill! ":g.err<=.03?"Good fill. ":"Close enough. ")+"Domes closed. Scale out.","ok")}
+  lgPanel()}
 function lgFinish(){var g=LG,acc=Math.round(Math.max(0,1000*(1-g.err*10))),pf=g.err<=.01;if(pf)acc*=2;
-  var tb=Math.round(Math.max(0,g.left)*10),pts=250+acc+tb;g.sc+=pts;g.step="done";g.go=null;
-  g.res='<ul class="mstl"><li><span>Load out</span><b>+250</b></li><li><span>'+(pf?'Perfect fill (×2)':'Fill accuracy')+'</span><b>+'+num(acc)+'</b></li><li><span>'+(g.left>0?'Beat the leave-by':'Missed the leave-by')+'</span><b>+'+num(tb)+'</b></li></ul><div class="acts" style="margin-top:10px"><button type="button" class="go" id="lg_next">Next ticket</button></div>';
-  lgSay("Boom! Load out. +"+num(pts),"ok")}
+  var tb=Math.round(Math.max(0,g.left)*10),pts=250+acc+g.lu+tb;g.sc+=pts;g.step="done";g.go=null;g.gate=1;
+  g.res='<ul class="mstl"><li><span>Load out</span><b>+250</b></li><li><span>'+(pf?'Perfect fill (×2)':'Fill accuracy')+'</span><b>+'+num(acc)+'</b></li><li><span>Lining up</span><b>+'+num(g.lu)+'</b></li><li><span>'+(g.left>0?'Beat the leave-by':'Missed the leave-by')+'</span><b>+'+num(tb)+'</b></li></ul><div class="acts" style="margin-top:10px"><button type="button" class="go" id="lg_next">Next ticket</button></div>';
+  lgSay("Boom! Load out. +"+num(pts),"ok");var ga=$("lg_garm");if(ga)ga.setAttribute("transform","rotate(-70 188 554)")}
 function lgTick(t){var g=LG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min(.05,(t-g.last)/1000);g.last=t;
   if(g.step!=="done"&&g.step!=="over"&&g.step!=="ticket")g.left-=dt;
   var lb=$("lg_lb");if(lb){lb.textContent=g.left>0?Math.ceil(g.left)+" s":"late";lb.parentNode.classList.toggle("bad",g.left<=10)}
@@ -4997,9 +5081,12 @@ function lgTick(t){var g=LG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
     if(d>0.5)g.ang=Math.atan2(dy,dx)*180/Math.PI;
     if(d<=sp){g.x=g.go.x;g.y=g.go.y;var id=g.go.id;g.go=null;lgPl();lgArrive(id)}else{g.x+=dx/d*sp;g.y+=dy/d*sp;lgPl()}}
   Object.keys(g.gone).forEach(function(k){var e=$("lg_"+k);if(e)e.style.display="none"});
+  if(g.step==="lineup"){if(g.dir){g.vel+=g.dir*90*dt;if(Math.abs(g.vel)>70)g.vel=70*g.dir}else{var f=60*dt;g.vel=Math.abs(g.vel)<=f?0:g.vel-f*Math.sign(g.vel)}
+    g.pos+=g.vel*dt;var x0=lgDomeX(g.tgt);if(x0+g.pos<20){g.pos=20-x0;g.vel=0}if(x0+g.pos>340){g.pos=340-x0;g.vel=0}lgRig()}
   if(g.step==="fill"&&g.hold){g.ramp+=dt;var rate=(60+Math.min(1,g.ramp/1.6)*(700+g.n*40))*dt;if(g.hold==="a")g.a+=rate;else g.w+=rate;
-    if(g.a>g.o.ta*1.03+5||g.w>g.o.tw*1.03+5){var side=g.a>g.o.ta*1.03+5?"a":"w";g.hold=null;if(side==="a")g.a=Math.round(g.o.ta*1.03);else g.w=Math.round(g.o.tw*1.03);
-      ["lg_ba","lg_bw"].forEach(function(i){var b=$(i);if(b)b.classList.remove("on")});lgStrike("Spill! Too much "+(side==="a"?"acid":"water")+".")}
+    var oa=g.a>g.o.ta*1.03+5,ow=g.o.tw>0&&g.w>g.o.tw*1.03+5;
+    if(oa||ow){g.hold=null;if(oa)g.a=Math.round(g.o.ta*1.03);else g.w=Math.round(g.o.tw*1.03);
+      ["lg_ba","lg_bw"].forEach(function(i){var b=$(i);if(b)b.classList.remove("on")});lgStrike("Spill! Too much "+(oa?"acid":"water")+".")}
     lgGauge()}
   LG_RAF=requestAnimationFrame(lgTick)}
 function lgOver(){var g=LG;g.run=false;var b=lgBest(),nb=g.sc>b;if(nb){try{localStorage.setItem(LG_KEY,String(g.sc))}catch(e){}}
