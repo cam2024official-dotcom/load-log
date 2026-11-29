@@ -835,7 +835,7 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .lghamw{pointer-events:none}.lghh{fill:#7a5a3a;stroke:#1d232a}.lghd{fill:#3a4048;stroke:#1d232a}.lghami{transform-origin:0 36px;transform:translate(14px,-40px) rotate(30deg)}.lghami.hit{animation:lgsw .22s ease-out}
 @keyframes lgsw{0%{transform:translate(14px,-40px) rotate(-40deg)}60%{transform:translate(14px,-40px) rotate(30deg)}100%{transform:translate(14px,-40px) rotate(20deg)}}
 #lg_cnsvg{touch-action:none}.lgvp{fill:#5a626c;stroke:#1d232a;stroke-width:1.5}.lgcpl{fill:#c9d1da;stroke:#1d232a;stroke-width:2}.lgcpli{fill:#3a4048}
-.lglev{cursor:pointer;transform-origin:294px 52px;transition:transform .4s}.lglev.open{transform:rotate(-80deg)}.lglevh{fill:#e8b21a;stroke:#1d232a}.lglev.ready .lglevh{stroke:var(--acc);stroke-width:3;animation:lgpu .7s ease-in-out infinite alternate}.lglevc{fill:#1d232a}
+.lglev{cursor:pointer;transition:transform .4s}.lglev.open{transform:rotate(-80deg)}.lglevh{fill:#e8b21a;stroke:#1d232a}.lglev.ready .lglevh{stroke:var(--acc);stroke-width:3;animation:lgpu .7s ease-in-out infinite alternate}.lglevc{fill:#1d232a}
 .lghose{fill:none;stroke-width:7;stroke-linecap:round}.lghose.air{stroke:#1d232a}.lgln.a{stroke:#d39b1c}.lgln.w{stroke:#3a86c8}.lgln.c{stroke:#c8574c}
 .lghend{cursor:grab}.lghend.on{cursor:grabbing}.lghea{fill:#e9edf2;stroke:#1d232a;stroke-width:2}.lghel{stroke:#1d232a;stroke-width:2}.lghel.a{fill:#e4c25a}.lghel.w{fill:#8fc0e8}.lghel.c{fill:#e08a80}
 .lghiss{fill:none;stroke:#e9edf2;stroke-width:2;stroke-linecap:round;animation:lgpu .3s infinite alternate}
@@ -4910,19 +4910,21 @@ $("bk_csv").onclick=bkCsv;
    with the trailer's system LW and compartments from the trailer list (TRL); with too few real loads it
    makes up loads from the trailer list. Ticket at Dispatch → truck (not the red tag) → trailer on the
    ticket → scale in → stations: HCl fills acid at the Acid station and water at the Water station
-   (either order), 36% acid only the Acid station, CableShield both at the CableShield station → at each
-   station, line the dome up under the catwalk's loading arm and set the brakes → fill → scale out → gate.
-   Wrong picks, a missed dome or a 3% spill are strikes; three ends the shift. Nothing is saved to
-   Firebase: the best score stays on this phone (tcw-lg-best). */
+   (either order), 36% acid only the Acid station (CableShield isn't in the game). Each load is a dome
+   load (line the dome up under the catwalk arm, set the brakes, bang the bolts off the lid) or a
+   connections load (air hose on either connection and vented first, then the line on the other one)
+   → fill → scale out → gate. Wrong picks, a missed dome, the line before the air is vented or a 3% spill
+   are strikes; three ends the shift. Nothing is saved to Firebase: the best score stays on this phone
+   (tcw-lg-best). */
 var LG_KEY="tcw-lg-best",LG=null,LG_RAF=0;
-var LG_ST={sa:["Acid station","acid"],sw:["Water station","water"],sc:["CableShield station","cs"]};
-var LG_PT={disp:[74,104],scale:[184,250],sa:[246,178],sw:[246,298],sc:[246,418],gate:[186,548],t0:[184,62],t1:[244,62],t2:[304,62],r0:[136,160],r1:[136,214],r2:[136,268],r3:[136,322],r4:[136,376]};
+var LG_ST={sa:["Acid station","acid"],sw:["Water station","water"]};
+var LG_PT={disp:[74,104],scale:[184,250],sa:[246,198],sw:[246,358],gate:[186,548],t0:[184,62],t1:[244,62],t2:[304,62],r0:[136,160],r1:[136,214],r2:[136,268],r3:[136,322],r4:[136,376]};
 var LG_NEXT={ticket:"Grab a ticket at Dispatch",truck:"Grab a truck",trailer:"Hook up the trailer on the ticket",scalein:"Scale in",station:"Pull up to a station",lineup:"Line the dome up with the arm",dome:"Bang the bolts off the dome lid",conn:"Air hose on, vent, then the line",fill:"Fill to the line",scaleout:"Scale out",gate:"Head out the gate",done:"Load out!"};
 function lgBest(){try{return +localStorage.getItem(LG_KEY)||0}catch(e){return 0}}
 function lgStop(){if(LG){LG.run=false;LG.hold=null;LG.dir=0}cancelAnimationFrame(LG_RAF)}
 function lgHome(){lgStop();var b=lgBest();
   $("lg_body").innerHTML='<section class="dcs"><h2>Load Out</h2><p style="margin:0 0 10px">Run real loads from the board and History, start to finish. Tap a spot in the yard and your loader goes there.</p>'+
-  '<ol class="lgsteps"><li>Grab a ticket at <b>Dispatch</b></li><li>Grab a <b>truck</b> (skip the red tag)</li><li>Hook up the <b>trailer</b> on the ticket</li><li><b>Scale</b> in</li><li>HCl: acid at the <b>Acid station</b>, water at the <b>Water station</b>. CableShield: the <b>CableShield station</b></li><li>Line the dome up under the loading arm, set the brakes, fill to the line</li><li>Scale out and leave through the <b>gate</b></li></ol>'+
+  '<ol class="lgsteps"><li>Grab a ticket at <b>Dispatch</b></li><li>Grab a <b>truck</b> (skip the red tag)</li><li>Hook up the <b>trailer</b> on the ticket</li><li><b>Scale</b> in</li><li>Acid at the <b>Acid station</b>, water at the <b>Water station</b> (straight 36% skips water)</li><li>Dome loads: line the dome up under the arm, set the brakes, bang the bolts off the lid. Connections: air hose on and vented first, then the line</li><li>Scale out and leave through the <b>gate</b></li></ol>'+
   '<p class="note">Wrong truck, trailer or station, a missed dome or a spill is a strike. Three strikes ends the shift. Beat the leave-by for bonus points.</p>'+
   '<div class="acts" style="margin-top:12px"><button type="button" class="go" id="lg_go">Start shift</button></div>'+(b?'<p class="note">Best on this phone: <b>'+num(b)+'</b></p>':'')+'</section>';
   $("lg_go").onclick=lgStart}
@@ -4930,7 +4932,7 @@ function lgStart(){LG={sc:0,st:0,n:0,run:true,pool:lgPool(),used:{}};lgLoad();ca
 function lgRand(a){return a[Math.floor(Math.random()*a.length)]}
 function lgComp(k){var t=TRL[k],m=/^(\d)/.exec(String(t&&t.c||""));return m?Math.max(1,Math.min(3,+m[1])):1}
 function lgTrls(){return Object.keys(TRL).filter(function(k){var t=TRL[k];return t&&t.w>0&&t.g>0&&/Compartment/.test(String(t.c||""))})}
-function lgOkProd(p){return p==="acid"||!!DIL[p]||!!CSB[p]}
+function lgOkProd(p){return p==="acid"||!!DIL[p]}
 /* Real loads first: done loads on the board and in History with a product the game knows */
 function lgPool(){var out=[],seen={};
   (LAST_REAL||[]).forEach(function(o){if(!o)return;
@@ -4940,12 +4942,12 @@ function lgPool(){var out=[],seen={};
 function lgPick(){var g=LG,tl=lgTrls(),c=null;
   var fresh=g.pool.filter(function(x,i){return !g.used[i]});if(!fresh.length&&g.pool.length){g.used={};fresh=g.pool}
   if(g.pool.length>=3&&fresh.length){c=lgRand(fresh);g.used[g.pool.indexOf(c)]=1;c=Object.assign({},c)}
-  else{var tr=lgRand(tl),pr=lgRand(["15","15","15","10","20","7.5","cs100","cs33","acid"]);c={prod:pr,gal:Math.round((TRL[tr].g-Math.random()*800)/50)*50,tr:tr,tk:"",real:0}}
+  else{var tr=lgRand(tl),pr=lgRand(["15","15","15","10","20","7.5","28","acid"]);c={prod:pr,gal:Math.round((TRL[tr].g-Math.random()*800)/50)*50,tr:tr,tk:"",real:0}}
   if(!c.tr||!TRL[c.tr]||!(TRL[c.tr].w>0))c.tr=lgRand(tl);
   return c}
 function lgLoad(){var g=LG;g.n++;var c=lgPick(),sp=splitOf(c.prod,c.gal)||{acid:c.gal,parts:[]},wa=0;
   (sp.parts||[]).forEach(function(p){if(p[0]==="Water")wa+=p[1]});
-  var ta=Math.round(sp.acid||0),tw=Math.round(wa),need=c.prod==="acid"?["sa"]:CSB[c.prod]?["sc"]:["sa","sw"];
+  var ta=Math.round(sp.acid||0),tw=Math.round(wa),need=c.prod==="acid"?["sa"]:["sa","sw"];
   var others=lgTrls().filter(function(k){return k!==c.tr}).sort(function(){return Math.random()-.5}).slice(0,4);
   var trs=others.concat([c.tr]).sort(function(){return Math.random()-.5}),red=Math.floor(Math.random()*3),wt=null;
   try{wt=wtFor(c.prod,{prod:c.prod,gal:c.gal})}catch(e){}
@@ -4984,7 +4986,7 @@ function lgMap(){var g=LG,h='<defs><pattern id="lgcw" width="6" height="6" patte
   g.trs.forEach(function(k,i){var y=147+i*54;h+='<g data-lg="r'+i+'" class="lgpl" id="lg_r'+i+'">'+lgTanker(20,y,100,lgComp(k))+'<rect x="44" y="'+(y+30)+'" width="52" height="14" rx="2" class="lgplate"/><text x="70" y="'+(y+41)+'" class="lgts lgdk lgb">'+esc(k)+'</text></g>'});
   /* Tank farm (scenery) */
   h+='<rect x="12" y="440" width="116" height="110" rx="3" class="lgberm"/><text x="70" y="564" class="lgtl">TANK FARM</text>';
-  [[40,472,"36%"],[96,472,"36%"],[40,520,"H2O"],[96,520,"CS"]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" class="lgtk3"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="13" class="lgtk3i"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
+  [[40,472,"36%"],[96,472,"36%"],[40,520,"H2O"],[96,520,"H2O"]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" class="lgtk3"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="13" class="lgtk3i"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
   /* Scale + scale house */
   h+='<g data-lg="scale" class="lgpl"><rect id="lgb_scale" x="162" y="160" width="44" height="180" rx="2" class="lgscl"/>'+[190,220,250,280,310].map(function(y){return '<line x1="162" y1="'+y+'" x2="206" y2="'+y+'" class="lgsj"/>'}).join("")+
     '<text x="184" y="254" class="lgtx lgw2" transform="rotate(-90 184 250)">SCALE</text></g>';
@@ -4995,7 +4997,7 @@ function lgMap(){var g=LG,h='<defs><pattern id="lgcw" width="6" height="6" patte
     '<path d="M272 '+(y+74)+' h12 v14 h-12 M272 '+(y+79)+' h12 M272 '+(y+84)+' h12" class="lgstair"/>'+
     '<line x1="256" y1="'+(y+46)+'" x2="246" y2="'+(y+46)+'" class="lgarm"/><circle cx="245" cy="'+(y+46)+'" r="3" class="lgnoz"/>'+
     '<circle cx="318" cy="'+(y+30)+'" r="16" class="lgtk3 '+c+'"/><circle cx="318" cy="'+(y+30)+'" r="9" class="lgtk3i"/><text x="318" y="'+(y+64)+'" class="lgtx lgw2'+(t1.length>8?' lgtxs':'')+'">'+t1+'</text><text x="318" y="'+(y+76)+'" class="lgts lgw3">'+t2+'</text></g>'};
-  h+=stn("sa",130,"ACID","36% HCl","lgca")+stn("sw",250,"WATER","","lgcw2")+stn("sc",370,"CABLESHIELD","","lgcc");
+  h+=stn("sa",150,"ACID","36% HCl","lgca")+stn("sw",310,"WATER","","lgcw2");
   /* Gate with guard shack and arm */
   h+='<g data-lg="gate" class="lgpl"><rect id="lgb_gate" x="150" y="560" width="96" height="30" rx="3" class="lgbld"/><text x="198" y="580" class="lgtx">GATE</text></g><rect x="252" y="562" width="22" height="26" rx="2" class="lgroof"/><rect x="188" y="552" width="64" height="5" fill="url(#lgstr)" class="lggarm" id="lg_garm"/>';
   return h}
@@ -5005,8 +5007,8 @@ function lgPl(){var g=LG,el=$("lg_pl");if(!el)return;
       (g.mode==="rig"?lgTanker(-62,-13,52,g.o.comp,"lgtr2"):'')+'<rect x="-10" y="-11" width="22" height="22" rx="3" class="lgcab"/><rect x="5" y="-8" width="5" height="16" rx="1" class="lgwin"/><rect x="-10" y="-13" width="9" height="3" class="lgtire"/><rect x="-10" y="10" width="9" height="3" class="lgtire"/>'}
   el.setAttribute("transform","translate("+g.x.toFixed(1)+" "+g.y.toFixed(1)+") rotate("+g.ang.toFixed(0)+")")}
 function lgHi(){var g=LG,m={ticket:["disp"],truck:["trucks"],trailer:["trailers"],scalein:["scale"],scaleout:["scale"],gate:["gate"]}[g.step]||[];
-  if(g.step==="station")m=["sa","sw","sc"];
-  ["disp","trucks","trailers","scale","sa","sw","sc","gate"].forEach(function(k){var e=$("lgb_"+k);if(e)e.classList.toggle("lgnxt",m.indexOf(k)>=0)})}
+  if(g.step==="station")m=["sa","sw"];
+  ["disp","trucks","trailers","scale","sa","sw","gate"].forEach(function(k){var e=$("lgb_"+k);if(e)e.classList.toggle("lgnxt",m.indexOf(k)>=0)})}
 function lgSay(t,c){LG.msg=t;LG.cls=c||"";["lg_msg","lg_msg2"].forEach(function(i){var m=$(i);if(m){m.textContent=t;m.className="lgmsg "+(c||"")}})}
 function lgStrike(t){var g=LG;g.st++;lgSay(t+(g.st>=3?"":" Strike "+g.st+"."),"bad");lgTop();if(g.st>=3){g.step="over";g.hold=null;g.dir=0;setTimeout(function(){if(LG===g&&curView==="lg")lgOver()},1800)}}
 function lgTap(id){var g=LG;if(!g||!g.run||g.step==="over"||g.step==="done")return;if(/^(lineup|fill|dome|conn|opening|hooked)$/.test(g.step)){lgSay("Finish at the "+LG_ST[g.cur][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+" first.");return}
@@ -5033,7 +5035,7 @@ function lgArrive(id){var g=LG,o=g.o,s=g.step;
     if(s!=="station")lgSay(s==="scaleout"||s==="gate"?"This load's already filled.":"Not ready to load yet.");
     else if(o.need.indexOf(id)<0)lgStrike("Wrong station! "+o.n+(id==="sw"&&o.prod==="acid"?" is straight acid, no water.":" doesn't load at the "+LG_ST[id][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+"."));
     else if(g.fin[id])lgSay("Already loaded here. "+lgLeft().map(function(k){return LG_ST[k][0]}).join(", ")+" next.");
-    else if(o.hk==="conn"){g.cur=id;g.step="conn";g.cn={air:0,vent:0,line:0,venting:0};lgSay("At the "+LG_ST[id][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+". Hook up the air hose.","ok")}
+    else if(o.hk==="conn"){g.cur=id;g.step="conn";g.cn={ac:-1,lc:-1,vent:0,venting:0};lgSay("At the "+LG_ST[id][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+". Hook up the air hose.","ok")}
     else{g.cur=id;g.step="lineup";g.tgt=Math.floor(Math.random()*o.comp);var x0=lgDomeX(g.tgt);var off=(Math.random()<.5?-1:1)*(45+Math.random()*55);if(180+off<40||180+off>320)off=-off;g.pos=180+off-x0;g.vel=0;g.dir=0;
       lgSay("At the "+LG_ST[id][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+". Line up dome "+(g.tgt+1)+".","ok")}}
   else if(id==="gate"){if(s==="gate")lgFinish();else lgSay("The load isn't done yet.")}
@@ -5041,10 +5043,10 @@ function lgArrive(id){var g=LG,o=g.o,s=g.step;
 function lgLed(v){var e=$("lg_led");if(e)e.textContent=num(v)}
 function lgDomeX(i){var n=LG.o.comp;return 50+210*(i+1)/(n+1)}
 function lgPanel(){var g=LG,o=g.o;if(!$("lg_nx"))return;lgTop();lgHi();
-  var nx=LG_NEXT[g.step]||"";if(g.step==="station")nx=lgLeft().map(function(k){return LG_ST[k][0]}).join(" + ");if(g.step==="fill")nx="Fill "+(g.cur==="sa"?"acid":g.cur==="sw"?"water":"acid and water")+" to the line";
+  var nx=LG_NEXT[g.step]||"";if(g.step==="station")nx=lgLeft().map(function(k){return LG_ST[k][0]}).join(" + ");if(g.step==="fill")nx="Fill "+(g.cur==="sw"?"water":"acid")+" to the line";
   $("lg_nx").textContent=nx;
   $("lg_tkt").innerHTML=g.step==="ticket"?'<p class="note" style="margin:0 0 6px">Your ticket shows up here once you grab it at Dispatch.</p>':'<div class="lgtk2"><b>Ticket '+esc(o.tk)+(o.real?' <small class="lgreal">from History</small>':'')+'</b><span>Trailer <b>'+esc(o.tr)+'</b> · '+o.comp+' comp · '+(o.hk==="conn"?'connections':'dome')+'</span><span>'+num(o.gal)+' gal '+esc(o.n)+'</span>'+
-    (o.need.indexOf("sa")>=0||o.need.indexOf("sc")>=0?'<span>Acid <b>'+num(o.ta)+'</b></span>':'')+(o.tw?'<span>Water <b>'+num(o.tw)+'</b></span>':'')+(g.lwS?'<span>LW <b>'+num(g.lwS)+'</b>'+(g.hw?' · HW <b>'+num(g.hw)+'</b>':'')+'</span>':'')+'</div>';
+    (o.need.indexOf("sa")>=0?'<span>Acid <b>'+num(o.ta)+'</b></span>':'')+(o.tw?'<span>Water <b>'+num(o.tw)+'</b></span>':'')+(g.lwS?'<span>LW <b>'+num(g.lwS)+'</b>'+(g.hw?' · HW <b>'+num(g.hw)+'</b>':'')+'</span>':'')+'</div>';
   var sb=$("lg_sub");
   if(g.step==="lineup"){var n=o.comp,doms="";for(var i=0;i<n;i++){var x=lgDomeX(i);doms+='<rect x="'+(x-9)+'" y="40" width="18" height="8" rx="2" class="'+(i===g.tgt?"lgdt":"lgdo")+'"/><text x="'+x+'" y="37" class="lgts '+(i===g.tgt?"lgacc":"")+'">'+(i+1)+'</text>'}
     sb.innerHTML='<p class="note" style="margin:0 0 6px">Inch the truck until dome <b>'+(g.tgt+1)+'</b> sits right under the loading arm, then set the brakes. It rolls a bit after you let go.</p>'+
@@ -5064,17 +5066,16 @@ function lgPanel(){var g=LG,o=g.o;if(!$("lg_nx"))return;lgTop();lgHi();
       '<circle cx="120" cy="100" r="88" class="lgdrim"/><circle cx="120" cy="100" r="66" class="lglid" id="lg_lid"/><circle cx="120" cy="100" r="50" class="lglidr"/><rect x="104" y="20" width="32" height="12" rx="3" class="lghinge"/><text x="120" y="105" class="lgts lgdk lgb" id="lg_lidt">DOME '+(g.tgt+1)+'</text>'+bl+
       '<g id="lg_ham" class="lghamw" style="display:none"><g class="lghami"><rect x="-3" y="-4" width="6" height="40" rx="2" class="lghh"/><rect x="-13" y="-14" width="26" height="12" rx="2" class="lghd"/></g></g></svg></div>';
     $("lg_domesvg").onpointerdown=function(e){var d=e.target.closest("[data-dog]");if(d)lgBang(+d.getAttribute("data-dog"));else if(e.target.id==="lg_lid"||e.target.id==="lg_lidt")lgSay("Clang! Hit the bolts, not the lid.")}}
-  else if(g.step==="conn"){var lc=g.cur==="sw"?"lgln w":g.cur==="sc"?"lgln c":"lgln a",lnm=g.cur==="sw"?"Water line":g.cur==="sc"?"Product line":"Acid line";
-    sb.innerHTML='<p class="note" style="margin:0 0 6px">Drag the <b>air hose</b> onto the vent, tap the valve to vent, then drag the <b>'+lnm.toLowerCase()+'</b> onto the product connection.</p><div class="lgside"><svg viewBox="0 0 340 210" id="lg_cnsvg" aria-label="Trailer connections">'+
-      '<rect x="236" y="8" width="100" height="194" rx="8" class="lgvp"/><text x="286" y="122" class="lgts lgw3 lgb">TRAILER</text>'+
-      '<g id="lg_vent"><circle cx="270" cy="62" r="15" class="lgcpl"/><circle cx="270" cy="62" r="7" class="lgcpli"/><text x="270" y="92" class="lgts lgw3">VENT / AIR</text>'+
-      '<g id="lg_lev" class="lglev'+(g.cn.vent?' open':g.cn.air?' ready':'')+'" data-vent="1"><rect x="292" y="48" width="30" height="9" rx="3" class="lglevh"/><circle cx="294" cy="52" r="6" class="lglevc"/></g></g>'+
-      '<g><circle cx="270" cy="152" r="18" class="lgcpl"/><circle cx="270" cy="152" r="9" class="lgcpli"/><text x="270" y="186" class="lgts lgw3">PRODUCT</text></g>'+
+  else if(g.step==="conn"){var wl=g.cur==="sw",lc=wl?"lgln w":"lgln a",lnm=wl?"water line":"acid line",cp="";
+    LG_CP.forEach(function(q,i){var ac=g.cn.ac===i;cp+='<g><circle cx="'+q[0]+'" cy="'+q[1]+'" r="17" class="lgcpl"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" class="lgcpli"/><text x="'+q[0]+'" y="'+(q[1]+32)+'" class="lgts lgw3">CONNECTION '+(i+1)+'</text>'+
+      '<g id="lg_lev'+i+'" class="lglev'+(ac&&g.cn.vent?' open':ac&&!g.cn.venting?' ready':'')+'" data-vent="'+i+'" style="transform-origin:'+(q[0]+24)+'px '+(q[1]-10)+'px"><rect x="'+(q[0]+22)+'" y="'+(q[1]-14)+'" width="30" height="9" rx="3" class="lglevh"/><circle cx="'+(q[0]+24)+'" cy="'+(q[1]-10)+'" r="6" class="lglevc"/></g></g>'});
+    sb.innerHTML='<p class="note" style="margin:0 0 6px">Drag the <b>air hose</b> onto either connection, tap its valve to vent, then drag the <b>'+lnm+'</b> onto the other one.</p><div class="lgside"><svg viewBox="0 0 340 210" id="lg_cnsvg" aria-label="Trailer connections">'+
+      '<rect x="236" y="8" width="100" height="194" rx="8" class="lgvp"/><text x="286" y="198" class="lgts lgw3 lgb">TRAILER</text>'+cp+
       '<path id="lg_hpa" class="lghose air"/><path id="lg_hpl" class="lghose '+lc+'"/>'+
       '<g id="lg_hea" class="lghend" data-hose="air"><circle r="13" class="lghea"/><text y="4" class="lgts lgdk lgb">AIR</text></g>'+
-      '<g id="lg_hel" class="lghend" data-hose="line"><circle r="15" class="lghel '+lc+'"/><text y="4" class="lgts lgdk lgb">'+(g.cur==="sw"?"H2O":g.cur==="sc"?"CS":"HCl")+'</text></g>'+
-      '<g id="lg_hiss" style="display:none"><path d="M292 40 q8 -10 0 -20 M300 44 q10 -12 2 -26 M308 48 q12 -14 4 -32" class="lghiss"/></g></svg></div>';
-    if(!g.cn.pa)g.cn.pa=[60,50];if(!g.cn.pl)g.cn.pl=[60,150];if(g.cn.air)g.cn.pa=[270,62];if(g.cn.line)g.cn.pl=[270,152];lgHoses();lgConnBind()}
+      '<g id="lg_hel" class="lghend" data-hose="line"><circle r="15" class="lghel '+lc+'"/><text y="4" class="lgts lgdk lgb">'+(wl?"H2O":"HCl")+'</text></g>'+
+      '<g id="lg_hiss" style="display:none"><path d="M0 -12 q8 -10 0 -20 M8 -8 q10 -12 2 -26 M16 -4 q12 -14 4 -32" class="lghiss"/></g></svg></div>';
+    if(!g.cn.pa)g.cn.pa=[60,50];if(!g.cn.pl)g.cn.pl=[60,150];if(g.cn.ac>=0)g.cn.pa=LG_CP[g.cn.ac].slice();if(g.cn.lc>=0)g.cn.pl=LG_CP[g.cn.lc].slice();lgHoses();lgConnBind()}
   else if(g.step==="fill"){var sa=g.cur!=="sw",sw=g.cur!=="sa"&&o.tw>0,gauge=function(k,t,m,lab){return '<div><div class="lgg '+k+'"><i id="lg_f'+k+'" style="height:0"></i><u style="bottom:'+(t/m*100)+'%"></u><em id="lg_v'+k+'">0</em></div><div class="lgl"><span>'+lab+'</span><span>'+num(t)+'</span></div></div>'};
     sb.innerHTML='<div class="lgtk'+(sa&&sw?'':' one')+'">'+(sa?gauge("a",o.ta,g.ma,"Acid"):'')+(sw?gauge("w",o.tw,g.mw,"Water"):'')+'</div>'+
       '<div class="lgb'+(sa&&sw?'':' one')+'">'+(sa?'<button type="button" id="lg_ba">Acid</button>':'')+(sw?'<button type="button" id="lg_bw">Water</button>':'')+'</div><div class="acts" style="margin-top:10px"><button type="button" class="go" id="lg_done">Done filling</button></div>';
@@ -5101,20 +5102,25 @@ function lgSvgPt(svg,e){var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.client
 function lgHoses(){var c=LG.cn;if(!c)return;var pa=c.pa,pl=c.pl,hp=function(a,y0){return "M-10 "+y0+" Q "+((a[0]-10)/2)+" "+(Math.max(y0,a[1])+40)+" "+a[0]+" "+a[1]};
   var e1=$("lg_hpa"),e2=$("lg_hpl"),h1=$("lg_hea"),h2=$("lg_hel");if(!e1)return;e1.setAttribute("d",hp(pa,40));e2.setAttribute("d",hp(pl,160));
   h1.setAttribute("transform","translate("+pa[0].toFixed(1)+" "+pa[1].toFixed(1)+")");h2.setAttribute("transform","translate("+pl[0].toFixed(1)+" "+pl[1].toFixed(1)+")")}
+var LG_CP=[[270,62],[270,148]];
 function lgConnBind(){var g=LG,svg=$("lg_cnsvg");if(!svg)return;var drag=null;
   svg.onpointerdown=function(e){if(g.step!=="conn")return;var lv=e.target.closest("[data-vent]");
-    if(lv){if(!g.cn.air)lgSay("Hook up the air hose first.");else if(g.cn.vent||g.cn.venting)lgSay(g.cn.vent?"Already vented.":"Venting…");else{g.cn.venting=1;lv.classList.remove("ready");lv.classList.add("open");$("lg_hiss").style.display="";lgSay("Venting… psssst","ok");
-      setTimeout(function(){if(LG!==g||g.step!=="conn")return;g.cn.venting=0;g.cn.vent=1;var hs=$("lg_hiss");if(hs)hs.style.display="none";lgSay("Vented. Now the "+(g.cur==="sw"?"water":g.cur==="sc"?"product":"acid")+" line.","ok")},1400)}return}
-    var h=e.target.closest("[data-hose]");if(!h)return;var k=h.getAttribute("data-hose");if((k==="air"&&g.cn.air)||(k==="line"&&g.cn.line))return;
+    if(lv){var i=+lv.getAttribute("data-vent");
+      if(g.cn.ac<0)lgSay("Hook up the air hose first.");else if(i!==g.cn.ac)lgSay("Vent the one with the air hose on it.");
+      else if(g.cn.vent||g.cn.venting)lgSay(g.cn.vent?"Already vented.":"Venting…");
+      else{g.cn.venting=1;lv.classList.remove("ready");lv.classList.add("open");var hs=$("lg_hiss"),q=LG_CP[i];hs.setAttribute("transform","translate("+(q[0]+26)+" "+(q[1]-14)+")");hs.style.display="";lgSay("Venting… psssst","ok");
+        setTimeout(function(){if(LG!==g||g.step!=="conn")return;g.cn.venting=0;g.cn.vent=1;var h2=$("lg_hiss");if(h2)h2.style.display="none";lgSay("Vented. Now the "+(g.cur==="sw"?"water":"acid")+" line on the other connection.","ok")},1400)}return}
+    var h=e.target.closest("[data-hose]");if(!h)return;var k=h.getAttribute("data-hose");if((k==="air"&&g.cn.ac>=0)||(k==="line"&&g.cn.lc>=0))return;
     e.preventDefault();drag=k;try{svg.setPointerCapture(e.pointerId)}catch(_){}h.classList.add("on")};
   svg.onpointermove=function(e){if(!drag)return;var q=lgSvgPt(svg,e);q[0]=Math.max(10,Math.min(330,q[0]));q[1]=Math.max(10,Math.min(200,q[1]));if(drag==="air")g.cn.pa=q;else g.cn.pl=q;lgHoses()};
   var drop=function(){if(!drag)return;var k=drag;drag=null;["lg_hea","lg_hel"].forEach(function(i){var x=$(i);if(x)x.classList.remove("on")});if(g.step!=="conn")return;
-    var q=k==="air"?g.cn.pa:g.cn.pl,near=function(x,y){return Math.abs(q[0]-x)<26&&Math.abs(q[1]-y)<26},home=function(){if(k==="air")g.cn.pa=[60,50];else g.cn.pl=[60,150];lgHoses()};
-    if(near(270,62)){if(k==="air"){g.cn.air=1;g.cn.pa=[270,62];lgHoses();var lv2=$("lg_lev");if(lv2)lv2.classList.add("ready");lgSay("Air hose on. Tap the valve to vent.","ok")}else{home();lgStrike("That's the vent! The line goes on the product connection.")}}
-    else if(near(270,152)){if(k==="air"){home();lgStrike("Air hose on the product connection!")}
-      else if(!g.cn.vent){home();lgStrike("Vent it first! Air on and vented before the line.")}
-      else{g.cn.line=1;g.cn.pl=[270,152];lgHoses();g.step="hooked";lgSay("Line's on. Fill it.","ok");setTimeout(function(){if(LG===g&&g.step==="hooked"){g.step="fill";lgPanel()}},600)}}
-    else home()};
+    var q=k==="air"?g.cn.pa:g.cn.pl,home=function(){if(k==="air")g.cn.pa=[60,50];else g.cn.pl=[60,150];lgHoses()},at=-1;
+    LG_CP.forEach(function(c,i){if(Math.abs(q[0]-c[0])<26&&Math.abs(q[1]-c[1])<26)at=i});
+    if(at<0){home();return}
+    if(k==="air"){g.cn.ac=at;g.cn.pa=LG_CP[at].slice();lgHoses();var lv2=$("lg_lev"+at);if(lv2)lv2.classList.add("ready");lgSay("Air hose on. Tap its valve to vent.","ok");return}
+    if(at===g.cn.ac){home();lgSay("The air hose is on that one. Use the other connection.");return}
+    if(g.cn.ac<0||!g.cn.vent){home();lgStrike(g.cn.ac<0?"Air line first! Hook up the air and vent before the line.":"Vent it first! Open the air before the line goes on.");return}
+    g.cn.lc=at;g.cn.pl=LG_CP[at].slice();lgHoses();g.step="hooked";lgSay("Line's on. Fill it.","ok");setTimeout(function(){if(LG===g&&g.step==="hooked"){g.step="fill";lgPanel()}},600)};
   svg.onpointerup=drop;svg.onpointercancel=drop}
 function lgGauge(){var g=LG;var fa=$("lg_fa"),fw=$("lg_fw");if(fa){fa.style.height=Math.min(100,g.a/g.ma*100)+"%";$("lg_va").textContent=num(g.a)}if(fw){fw.style.height=Math.min(100,g.w/g.mw*100)+"%";$("lg_vw").textContent=num(g.w)}}
 function lgFillDone(){var g=LG,o=g.o;if(g.step!=="fill")return;g.hold=null;var sa=g.cur!=="sw",sw=g.cur!=="sa"&&o.tw>0;
