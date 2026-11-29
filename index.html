@@ -1431,8 +1431,8 @@ html.tvon,html.tvon body{overflow:hidden}
 <main id="v-hist" hidden><div class="wrap hist">
   <button type="button" id="ha_btn" class="add" hidden>Add a missed load</button>
   <div id="ha_f" class="panel haf" hidden>
-    <h2>Add a missed load</h2>
-    <p class="note" style="margin:0 0 8px">For a load that was done but never logged. It goes straight into History for that day (last 7 days), and the Shift Report counts it.</p>
+    <h2 id="ha_h">Add a missed load</h2>
+    <p class="note" id="ha_lead" style="margin:0 0 8px">For a load that was done but never logged. It goes straight into History for that day (last 7 days), and the Shift Report counts it.</p>
     <div class="g2">
       <div class="full"><label class="f" for="ha_date">Day</label><input id="ha_date" type="date"></div>
       <div class="full hatm"><div><label class="f" for="ha_st">Start</label><input id="ha_st" type="time"></div><div><label class="f" for="ha_en">End</label><input id="ha_en" type="time"></div></div>
@@ -1640,6 +1640,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>He's got some personality too: say hi, thank him, ask how he's doing or ask for a joke. He answers like a yard hand who's been around a while, but the numbers always come straight from the charts.</li>
       <li>Tap the microphone to say your question instead of typing. It uses your phone's voice typing, which usually needs a signal. "How do I…" questions are answered from this Help page. The chat stays while the app is open and clears when you close it.</li>
       <li>Name the product in the question, like "of 20%", "CableShield 100%" or a saved recipe name. Answers use the same charts and weights as the rest of the app and work without a signal.</li>
+      <li>Ask about trailers on the trailer list: "what's the SLW for 707", "how many compartments does 512 have", "how much 15% fits on 512". When a load on the board has no scale-in yet, "how much fits on 707" uses the system light weight.</li>
     </ol>
   </details>
   <details><summary>Shift handoff</summary>
@@ -1698,6 +1699,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <li><span class="kb">Clear finished orders</span> moves finished loads to <b>History</b> instead of deleting them. They're kept for 7 days.</li>
       <li>Open the menu and tap <span class="kb">History</span> (same people who can see the Shift Report). Loads are grouped by shift (day shift 6 AM to 6 PM, night shift 6 PM to 6 AM, filed under the day it started), with the number of loads and gallons for each. Search by trailer, ticket, BOL, loader or product, or pick a shift. Tap a load to see everything about it.</li>
       <li>Missed logging a load on an earlier day? Leads tap <span class="kb">Add a missed load</span> at the top of History. Pick the day (last 7 days), the end time, trailer, product and gallons, plus anything else you have: ticket, BOL, loader, scale weights, acid and water. <span class="kb">Figure acid and water from the scale weights</span> uses the same math as the end-of-load window. It shows in History with an <b>ADDED LATER</b> tag, and the Shift Report counts it.</li>
+      <li>Need to fix one? Open a load in History and tap <span class="kb">Edit</span> (leads). The same form opens with its details; change what's wrong and tap <span class="kb">Save changes</span>. Heels, Halliburton chems and pauses stay as they were. The load then shows who edited it and when.</li>
       <li>Cleared one by mistake? Open it and tap <span class="kb">Put back on the board</span> (anyone with Paperwork access).</li>
       <li><span class="kb">Remove</span> on a load still deletes it for good, since that's for mistakes.</li>
     </ol>
@@ -3695,7 +3697,7 @@ function showView(k){
 /* Ask box: answers typed questions with the app's own charts, weights and board data.
    No AI and no network: it picks the numbers and product out of the question and runs the
    same functions the rest of the app uses (splitOf, wtFor, wtLim, heelOf...). */
-var ASK_EX=["Gallons loaded from LW 32000 to HW 58000 of 32%","Acid and water for a 3250 gal load of 20%","Heel if LW is 35800 but system light weight is 32800, 15%","How much 15% fits with a light weight of 33000 NM","How much does 5000 gal of 28% weigh","How much fits on trailer 707","What does trailer 707 need","Set lw 34000 on trailer 707","BOL 88120 on trailer 707","Note on 707: top off only","Add trailer 512, 5000 gal 15%, ticket 19131, 300 gal 20% heel","What's late","Who's on tonight","When do I work next","What did 707 load last time","How many loads yesterday","How many Y007 totes"];
+var ASK_EX=["Gallons loaded from LW 32000 to HW 58000 of 32%","Acid and water for a 3250 gal load of 20%","Heel if LW is 35800 but system light weight is 32800, 15%","How much 15% fits with a light weight of 33000 NM","How much does 5000 gal of 28% weigh","How much fits on trailer 707","What's the SLW for 707","How much 15% fits on 512","What does trailer 707 need","Set lw 34000 on trailer 707","BOL 88120 on trailer 707","Note on 707: top off only","Add trailer 512, 5000 gal 15%, ticket 19131, 300 gal 20% heel","What's late","Who's on tonight","When do I work next","What did 707 load last time","How many loads yesterday","How many Y007 totes"];
 var ASK_PRODS={"36":"acid","32":"32","28":"28","20":"20","15":"15","10":"10","7.5":"7.5","5":"5"};
 function askEx(){$("ask_ex").innerHTML=ASK_EX.map(function(t){return '<button type="button" data-ask="'+esc(t)+'">'+esc(t)+'</button>'}).join("")}
 /* Product named in the question: a saved recipe, CableShield, or an HCl strength */
@@ -3856,7 +3858,9 @@ function askLoadSub(q){
   return null}
 function askLoadAns(o,sub,ov){
   ov=ov||{};var o2=Object.assign({},o);if(ov.st)o2.state=ov.st;
-  var L=ov.lw!=null?ov.lw:(parseFloat(o.lightWt)||null),nm=esc(o.name||"This load"),og=parseFloat(o2.gal)||0,wi=wtFor(o2.prod,o2);
+  var tS=trlOf(o2);if(ov.sys==null&&tS&&tS.w)ov.sys=tS.w;
+  var L=ov.lw!=null?ov.lw:(parseFloat(o.lightWt)||null),Lsys=false;if(!L&&sub==="fit"&&tS&&tS.w){L=tS.w;Lsys=true}
+  var nm=esc(o.name||"This load"),og=parseFloat(o2.gal)||0,wi=wtFor(o2.prod,o2);
   var head='<p class="asn"><b>'+nm+'</b> · '+(og?num(og)+' gal ':'')+esc(prodName(o2))+' · '+(o2.state==="TP"?"Third party driver":stLabel(o2))+(halHas(o2)?' · Halliburton chems':'')+(heelOf(o2)?' · heel':'')+'</p>';
   var ctx={kind:"load",id:o.id,sub:sub,lw:ov.lw,hw:ov.hw,sys:ov.sys,st:ov.st};
   var nbox=o.notes?'<div class="ntb"><p class="ntl">Special instructions</p><p class="nt">'+esc(o.notes)+'</p></div>':'',go='<div class="acts"><button type="button" data-askgo="'+esc(o.id)+'">Open on the Load Log</button></div>';
@@ -3872,7 +3876,7 @@ function askLoadAns(o,sub,ov){
     if(!wi)return {miss:1,h:"No product weight",d:head+'<p class="asn">Set the product weight per gallon on the load first.</p>'};
     var c=wtCut(o2,L),hl=heelOf(o2),add=Math.max(0,og-(hl?hl.gal:0)),pw=L+(add+halGal(o2))*wi.w,lim=wtLim(o2);
     var h=c?'Cut to '+gf(c.total)+' <small>gal · full ticket would be '+num(pw)+' lb</small>':num(pw)+' <small>lb projected · '+(pw>lim.m?'OVER '+num(lim.m):pw>lim.t?'over the '+num(lim.t)+' target':'fits')+'</small>';
-    return {ctx:ctx,h:h,d:head+needsHtml(o2,L)+'<div class="nmc">'+nmOut(o2,L)+'</div>'+(ov.lw!=null&&String(ov.lw)!==String(o.lightWt)?'<p class="asw">Uses '+num(L)+' lb from your question. Enter it in Weight check on the load to save it.</p>':'<p class="asw">Uses the light weight saved on the load ('+num(L)+' lb).</p>')};
+    return {ctx:ctx,h:h,d:head+needsHtml(o2,L)+'<div class="nmc">'+nmOut(o2,L)+'</div>'+(Lsys?'<p class="asw">No scale-in saved yet, so this uses the system LW for trailer '+esc(tS.k)+' ('+num(L)+' lb). Check again after scale-in.</p>':ov.lw!=null&&String(ov.lw)!==String(o.lightWt)?'<p class="asw">Uses '+num(L)+' lb from your question. Enter it in Weight check on the load to save it.</p>':'<p class="asw">Uses the light weight saved on the load ('+num(L)+' lb).</p>')};
   }
   if(sub==="needs"){
     var c2=L?wtCut(o2,L):null;
@@ -3899,6 +3903,25 @@ function askLoadAns(o,sub,ov){
   }
   return null;
 }
+/* Trailers (v105): system light weight, compartments, gallons and status from the trailer list,
+   and "how much fits" on a trailer that isn't on the board, using its system LW. */
+function askTrlKey(q){var re=/(^|[^0-9])([0-9]{3,4})(?![0-9])/g,m,first=null;while((m=re.exec(q))){if(!first)first=m[2];if(TRL[m[2]])return {k:m[2]}}return first?{miss:first}:null}
+function askTrlCard(k){var t=TRL[k],r=function(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'};
+  return '<table>'+r("System LW",t.w?'<b>'+num(t.w)+' lb</b>':'Not on file')+r("Holds",t.g?num(t.g)+' gal':'–')+r("Compartments",t.c?esc(t.c):'–')+r("Chems",t.ch?esc(t.ch):'–')+r("Status",t.s?esc(t.s):'–')+(t.nt?r("Note",esc(t.nt)):'')+'</table><p class="asw">From the trailer list ('+esc(TRL_META.src)+(TRL_META.u?', saved '+new Date(TRL_META.u).toLocaleDateString([],{month:"short",day:"numeric"}):'')+'). Status changes; check with dispatch.</p>'}
+function askTrl(q){
+  if(!/\b(slw|system (light ?weight|lw|weight)|empty weight|weigh(s)? empty|empty|tare|light ?weight of|compartments?|capacity|hold|chems? (rule|allowed)|status of)\b/.test(q))return null;
+  if(/\b(fit|fits)\b/.test(q))return null;
+  var f=askTrlKey(q);if(!f)return null;
+  if(f.miss)return {h:'Not on the trailer list',d:'<p class="asn">Trailer '+esc(f.miss)+' isn\'t on the trailer list. A lead can add it in the Lead Panel under Trailer light weights.</p>'};
+  var t=TRL[f.k];ASK_LAST={kind:"trl",k:f.k};
+  return {h:t.w?num(t.w)+' <small>lb system LW · trailer '+esc(f.k)+'</small>':'Trailer '+esc(f.k)+' <small>· no light weight on file</small>',d:askTrlCard(f.k)}}
+function askTrlFit(q){if(!/\b(fit|fits|how much (can|will) (go|fit)|room)\b/.test(q))return null;var f=askTrlKey(q);if(!f||!f.k)return null;var t=TRL[f.k];
+  if(!t.w)return {h:'No light weight on file',d:'<p class="asn">Trailer '+esc(f.k)+' has no system light weight on the list, so I can\'t figure what fits. Give me the scale-in, like "how much 15% fits with lw 34000".</p>'};
+  var p=askProd(q.replace(f.k," "));if(!p)return {miss:1,needP:1,h:'Which product?',d:'<p class="asn">Say the product, like "how much 15% fits on '+esc(f.k)+'".</p>'};
+  var st=askSt(q)||"TX",o={prod:p.key,state:st==="TP"?"TX":st,tp:st==="TP"},w=wtFor(p.key,o),lim=wtLim(o);if(!w)return {h:'No product weight',d:'<p class="asn">That product has no weight on file.</p>'};
+  var g=Math.floor((lim.t-t.w)/w.w),cap=t.g&&g>t.g;
+  ASK_LAST={kind:"fit",p:p,lw:t.w};
+  return {h:gf(cap?t.g:g)+' <small>gal of '+esc(askPn(p))+' on trailer '+esc(f.k)+'</small>',d:'<p class="asn">System LW '+num(t.w)+' lb · '+stLabel(o)+' · aim '+num(lim.t)+' lb at '+w.w+' lb/gal: about <b>'+gf(g)+' gal</b> fits by weight'+(cap?', but the trailer only holds <b>'+num(t.g)+' gal</b>':'')+'.</p><p class="asw">Uses the system LW from the trailer list. The real scale-in can differ (fuel, driver, a heel), so check Weight check after scale-in.</p>'}}
 function askLoad(q){
   var f=askTgt(q);if(!f||!f.o)return null;
   var sub=askLoadSub(q.replace(f.ref," "));
@@ -4302,7 +4325,9 @@ function askAnswer(raw){
   r=askFollow(q);if(r)return r;
   r=askSched(q);if(r)return r;
   r=askHist(q);if(r)return r;
+  r=askTrl(q);if(r)return r;
   r=askLoad(q);if(r)return r;
+  r=askTrlFit(q);if(r)return r;
   r=askNotes(q);if(r)return r;
   r=askTime(q);if(r)return r;
   r=askTurn(q);if(r)return r;
@@ -4940,11 +4965,24 @@ $("trl_one").onclick=function(){if(!canManage()||!DL||!can()){trlErr("Only leads
 /* ---- Add a missed load to History (v104). Leads (canManage) fill in a load that already happened
    on an earlier day; it's written straight into _hist with addedAt / addedBy, so History, the Shift
    Report and the Dispatcher view count it. Dates are limited to the last 7 days (History's window). ---- */
-function haOpen(){var f=$("ha_f");if(!f)return;f.hidden=false;$("ha_btn").hidden=true;
+/* Edit (v105): the same form, filled from a History load. HA_EDIT = that load's key; saving changes
+   only the fields the form shows (heel, Halliburton chems, pauses and the rest stay as they were). */
+var HA_EDIT=null;
+function haOpen(editId){var f=$("ha_f");if(!f)return;var o=editId?HIST[editId]:null;if(editId&&!o)return;
+  HA_EDIT=o?editId:null;f.hidden=false;$("ha_btn").hidden=true;
   var t=new Date(),min=new Date(t.getFullYear(),t.getMonth(),t.getDate()-6);
-  $("ha_date").max=ymd(t.getTime());$("ha_date").min=ymd(min.getTime());if(!$("ha_date").value)$("ha_date").value=ymd(t.getTime()-864e5);
-  haJ2();$("ha_err").hidden=true;try{$("ha_date").focus()}catch(e){}}
-function haClose(){$("ha_f").hidden=true;$("ha_btn").hidden=!(canManage()&&can());$("ha_err").hidden=true}
+  $("ha_date").max=ymd(t.getTime());$("ha_date").min=ymd(min.getTime());
+  var po=$("ha_prod").querySelector("option[data-cx]");if(po)po.remove();
+  $("ha_h").textContent=o?"Edit "+(o.name||"load"):"Add a missed load";$("ha_ok").textContent=o?"Save changes":"Add to History";$("ha_lead").hidden=!!o;
+  if(o){var et=+o.endAt||+o.clearedAt;$("ha_date").value=ymd(+o.startAt||et);
+    $("ha_st").value=tval(o.startAt);$("ha_en").value=tval(et);$("ha_name").value=o.name||"";
+    if(cxOf(o.prod)){var op=document.createElement("option");op.value=o.prod;op.textContent=o.cname||"Custom blend";op.setAttribute("data-cx","1");$("ha_prod").insertBefore(op,$("ha_prod").firstChild)}
+    $("ha_prod").value=j2Base(o.prod);$("ha_j2").checked=isJ2(o.prod);
+    var v=function(id,x){$(id).value=x==null?"":x};v("ha_gal",o.gal||"");v("ha_ld",o.loader);v("ha_tk",o.ticket);v("ha_bl",o.bol);$("ha_state").value=o.state==="NM"?"NM":"TX";$("ha_tp").checked=!!isTP(o);
+    v("ha_lw",o.lightWt);v("ha_hw",o.heavyWt);v("ha_ac",o.acidGal);v("ha_wa",o.waterGal);v("ha_nt",o.notes)}
+  else if(!$("ha_date").value)$("ha_date").value=ymd(t.getTime()-864e5);
+  haJ2();$("ha_err").hidden=true;f.scrollIntoView({block:"start"});try{$(o?"ha_name":"ha_date").focus({preventScroll:true})}catch(e){}}
+function haClose(){HA_EDIT=null;$("ha_f").hidden=true;$("ha_btn").hidden=!(canManage()&&can());$("ha_err").hidden=true}
 function haReset(){["ha_name","ha_gal","ha_tk","ha_bl","ha_ld","ha_lw","ha_hw","ha_ac","ha_wa","ha_nt","ha_st","ha_en"].forEach(function(k){$(k).value=""});$("ha_tp").checked=false;$("ha_j2").checked=false;$("ha_state").value="TX"}
 function haJ2(){$("ha_j2w").hidden=!J2OF[$("ha_prod").value]}
 function haProd(){var v=$("ha_prod").value;return j2Key(v,J2OF[v]&&$("ha_j2").checked)}
@@ -4965,9 +5003,17 @@ function haSave(){if(!canManage()||!DL||!can()){haErr(can()?"Only leads can add 
   var ac=$("ha_ac").value.trim(),wa=$("ha_wa").value.trim();if(ac!=="")rec.acidGal=parseFloat(ac)||0;if(wa!=="")rec.waterGal=parseFloat(wa)||0;
   var nt=$("ha_nt").value.trim();if(nt)rec.notes=nt;if(cxOf(rec.prod))rec.cname="Custom blend";
   Object.keys(rec).forEach(function(k){if(rec[k]==null)delete rec[k]});
+  if(HA_EDIT){var ek=HA_EDIT,old=HIST[ek];if(!old){haClose();return}var pe={};
+    ["prod","name","gal","ticket","bol","loader","state","startAt","endAt","lightWt","heavyWt","acidGal","waterGal","notes","tp"].forEach(function(f){var nv=rec[f]==null||rec[f]===""?null:rec[f];if(f==="tp"&&!nv)nv=null;var ov=old[f]==null||old[f]===""?null:old[f];if(f==="tp"&&!ov)ov=null;
+      /* The form only has minutes, so a saved time with seconds counts as unchanged within the same minute */
+      if((f==="startAt"||f==="endAt")&&nv!=null&&ov!=null&&Math.floor(nv/6e4)===Math.floor(ov/6e4))return;
+      if(JSON.stringify(nv)!==JSON.stringify(ov))pe[ek+"/"+f]=nv});
+    if(rec.prod!==old.prod&&!cxOf(rec.prod))pe[ek+"/cname"]=null;
+    if(!Object.keys(pe).length){haReset();haClose();toast("No changes.");return}
+    pe[ek+"/editedAt"]=now;pe[ek+"/editedBy"]=ME?ME.name:"";upd(HIST_ID,pe);toast((name||"Load")+" updated.");haReset();haClose();return}
   var id="m"+now.toString(36)+Math.random().toString(36).slice(2,5),p={};p[id]=rec;upd(HIST_ID,p);
   toast(name+" added to History for "+new Date(endAt).toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})+".");haReset();haClose()}
-$("ha_btn").onclick=haOpen;$("ha_c").onclick=function(){haReset();haClose()};$("ha_ok").onclick=haSave;$("ha_fig").onclick=haFig;$("ha_prod").onchange=haJ2;
+$("ha_btn").onclick=function(){haOpen()};$("ha_c").onclick=function(){haReset();haClose()};$("ha_ok").onclick=haSave;$("ha_fig").onclick=haFig;$("ha_prod").onchange=haJ2;
 var HIST_ID="_hist",HIST={},HIST_KEEP=7*864e5,histPruned={};
 function setHist(o){
   var m={},old={},now=Date.now();
@@ -5003,12 +5049,13 @@ function renderHist(){
     h+='<details class="hsr" data-hid="'+esc(o.id)+'"'+(HS_OPEN[o.id]?' open':'')+'><summary><span class="hsn">'+esc(o.name||"Unnamed order")+'</span><span class="hst">'+T(o.endAt||o.clearedAt)+'</span><span class="hsm">'+(o.gal?num(o.gal)+' gal ':'')+esc(prodName(o))+' · '+esc(canonName(o.loader)||"No loader")+(o.ticket?' · Ticket '+esc(o.ticket):'')+'</span><span class="hsf">'+rpFlags(o)+(o.addedAt?'<span class="rpf hsadd">ADDED LATER</span>':'')+'</span></summary>'+
       '<table class="rpt">'+row("Ticket",esc(o.ticket||""))+row("BOL",esc(o.bol||""))+row("Delivering to",esc(stLabel(o)))+row("Started",o.startAt?T(o.startAt):"")+row("Ended",o.endAt?T(o.endAt):"")+row("Load time",o.startAt&&o.endAt?hm(loadMs(o)):"")+row("Paused",pzN(o)?esc(pzSum(o).replace(/^paused /,""))+(pzWhys(o)?' · '+esc(pzWhys(o)):''):"")+
       row("Acid loaded",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal)+' gal':"")+row("Water loaded",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal)+' gal':"")+row("Light weight",o.lightWt?num(o.lightWt)+' lb':"")+row("Heavy weight",o.heavyWt?num(o.heavyWt)+' lb':"")+
-      row("Heel",hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):"")+row("Halliburton chems",chem)+row("Notes",o.notes?esc(o.notes):"")+(o.addedAt?row("Added later",rpDT(o.addedAt)+(o.addedBy?' by '+esc(o.addedBy):'')):row("Cleared",o.clearedAt?rpDT(o.clearedAt)+(o.clearedBy?' by '+esc(o.clearedBy):''):""))+'</table>'+
-      (canRestore?'<div class="acts"><button type="button" data-hsback="'+esc(o.id)+'">Put back on the board</button></div>':'')+'</details>'});
+      row("Heel",hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):"")+row("Halliburton chems",chem)+row("Notes",o.notes?esc(o.notes):"")+(o.editedAt?row("Edited",rpDT(o.editedAt)+(o.editedBy?' by '+esc(o.editedBy):'')):'')+(o.addedAt?row("Added later",rpDT(o.addedAt)+(o.addedBy?' by '+esc(o.addedBy):'')):row("Cleared",o.clearedAt?rpDT(o.clearedAt)+(o.clearedBy?' by '+esc(o.clearedBy):''):""))+'</table>'+
+      ((canRestore||canManage()&&can())?'<div class="acts">'+(canManage()&&can()?'<button type="button" data-hsedit="'+esc(o.id)+'">Edit</button>':'')+(canRestore?'<button type="button" data-hsback="'+esc(o.id)+'">Put back on the board</button>':'')+'</div>':'')+'</details>'});
   $("hs_body").innerHTML=h;
 }
 $("hs_q").oninput=renderHist;$("hs_day").onchange=renderHist;
 $("hs_body").addEventListener("toggle",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-hid");if(k!=null){if(e.target.open)HS_OPEN[k]=1;else delete HS_OPEN[k]}},true);
+$("hs_body").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-hsedit]"):null;if(b)haOpen(b.getAttribute("data-hsedit"))});
 $("hs_body").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-hsback]"):null;if(!b)return;var k=b.getAttribute("data-hsback"),o=HIST[k];if(!o||!perm("paper")||!can())return;
   askPin("Put "+(o.name||"this load")+" back on the Load Log?","Put back",function(){var c=JSON.parse(JSON.stringify(o));delete c.id;delete c.clearedAt;delete c.clearedBy;var p={};p[k]=null;
     enqueue(k,function(){return DL.set(k,c)});enqueue(HIST_ID,function(){return DL.update(HIST_ID,p)});delete HIST[k];renderHist();toast((o.name||"Load")+" is back on the board.")},true)};
