@@ -1189,8 +1189,13 @@ html.tvon,html.tvon body{overflow:hidden}
 .ord.open .orl3{display:none}
 .qch{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* Heel in plain sight (v83): full-width Heel box under the ✎ boxes; solid when there is one */
-.qcb.qhl{grid-column:1/-1}
-.qcb.qhl:not(.on) b{font:600 15px var(--body);color:var(--mute)}
+.qcb.qhl:not(.on) b,.qcb.qnt:not(.on) b{font:600 15px var(--body);color:var(--mute)}
+.qcb.qnt.on{border:2px solid var(--note);background:var(--notebg)}.qcb.qnt.on b{font:600 15px var(--body);color:var(--noteink)}
+#qcm_ta{width:100%;font:inherit;font-size:16px}
+#qcm label[hidden],#qcm select[hidden],#qcm textarea[hidden],#qcm input[hidden]{display:none}
+.ntbb{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;min-height:0}
+/* Tighter load card (v114) */
+.obody .split{margin-top:8px}.obody .wck{margin-top:8px}.obody .tm2{margin-top:10px}.obody .ntb{margin-top:10px}.obody .qch{margin-top:8px}.obody .wtbtn,.obody .pzb{margin-top:8px}.obody .omore{margin-top:10px}
 .qcb.qhl.on{border:2px solid var(--ink);background:var(--card)}
 .heelt{background:var(--ink);color:var(--card);border-color:var(--ink)}
 #qcm_p{width:100%;margin-bottom:10px}#qcm_x{margin-top:10px;width:100%}
@@ -1381,6 +1386,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <p id="qcm_s" class="note" style="margin:4px 0 10px"></p>
   <label class="f" for="qcm_p" id="qcm_pl" hidden>Heel product</label><select id="qcm_p" hidden></select>
   <label class="f" for="qcm_in" id="qcm_il" hidden>Heel (gal)</label><input id="qcm_in" type="text" autocomplete="off">
+  <textarea id="qcm_ta" rows="3" maxlength="300" placeholder="e.g. Top off only, driver waits in the truck" hidden></textarea>
   <button id="qcm_x" type="button" class="small" hidden>No heel</button>
   <div class="lbq" id="qcm_q" data-for="qcm_in" hidden><button type="button" data-h="1">+1 h</button><button type="button" data-h="2">+2 h</button><button type="button" data-h="3">+3 h</button><button type="button" data-h="4">+4 h</button><button type="button" data-h="0">Clear</button></div>
   <div class="pinr"><button id="qcm_c" type="button">Cancel</button><button id="qcm_ok" class="go" type="button">Save</button></div>
@@ -1572,7 +1578,7 @@ html.tvon,html.tvon body{overflow:hidden}
     </ol>
   </details>
   <details><summary>Starting a load</summary>
-    <figure class="hx" aria-hidden="true" inert><div class="hxb"><div class="ord vc waiting open"><button type="button" class="orow" aria-expanded="true" style="--lc:#d9600f" tabindex="-1"><span class="lcb"></span><span class="orm"><span class="orl1"><span class="oname">Trailer 214</span><span class="chip">LBT 3:45 PM</span></span><span class="orl2"><span class="lp">Sam</span><span>5,000 gal 15% HCl</span><span>Ticket 4412</span><span class="rsx"></span></span></span><span class="chev" aria-hidden="true">›</span></button><div class="obody"><div class="qch"><button type="button" class="qcb" tabindex="-1"><small>Gallons ✎</small><b>5,000</b></button><button type="button" class="qcb" tabindex="-1"><small>Leave by ✎</small><b>3:45 PM</b></button><button type="button" class="qcb" tabindex="-1"><small>Ticket ✎</small><b>4412</b></button><button type="button" class="qcb" tabindex="-1"><small>BOL ✎</small><b>88120</b></button><button type="button" class="qcb qhl" tabindex="-1"><small>Heel ✎</small><b>No heel · tap to add</b></button></div><div class="split"><p class="sl">Needs</p><div class="sg"><div><span>Water</span><b>3,060 <small>gal</small></b></div><div><span>36% acid</span><b>1,940 <small>gal</small></b></div></div></div><details class="wck"><summary><span class="wst">Weight check</span><span class="wsm"><span class="wsn">Enter scale-in weight</span></span></summary></details><div class="tm2"><span class="tmr">Not started</span><button type="button" class="go" tabindex="-1" data-n="1">Start load</button></div><button type="button" class="wtbtn" tabindex="-1" data-n="2"><b>Start water timer · 35:48</b><small>3,060 gal ÷ 75 gpm − 5 min buffer</small></button><details class="wck omore"><summary><span class="wst">Details</span><span class="wsm"><span class="wsn">Sam · Texas · BOL 88120</span></span></summary></details></div></div></div><ol class="hxl"><li><i>1</i><span>Tap Start load. The timer starts</span></li><li><i>2</i><span>Loads that need water: tap the blue water timer when the water starts</span></li></ol></figure>
+    <figure class="hx" aria-hidden="true" inert><div class="hxb"><div class="ord vc waiting open"><button type="button" class="orow" aria-expanded="true" style="--lc:#d9600f" tabindex="-1"><span class="lcb"></span><span class="orm"><span class="orl1"><span class="oname">Trailer 214</span><span class="chip">LBT 3:45 PM</span></span><span class="orl2"><span class="lp">Sam</span><span>5,000 gal 15% HCl</span><span>Ticket 4412</span><span class="rsx"></span></span></span><span class="chev" aria-hidden="true">›</span></button><div class="obody"><div class="qch"><button type="button" class="qcb" tabindex="-1"><small>Gallons ✎</small><b>5,000</b></button><button type="button" class="qcb" tabindex="-1"><small>Leave by ✎</small><b>3:45 PM</b></button><button type="button" class="qcb" tabindex="-1"><small>Ticket ✎</small><b>4412</b></button><button type="button" class="qcb" tabindex="-1"><small>BOL ✎</small><b>88120</b></button><button type="button" class="qcb qhl" tabindex="-1"><small>Heel ✎</small><b>+ Add</b></button><button type="button" class="qcb qnt" tabindex="-1"><small>Note ✎</small><b>+ Add</b></button></div><div class="split"><p class="sl">Needs</p><div class="sg"><div><span>Water</span><b>3,060 <small>gal</small></b></div><div><span>36% acid</span><b>1,940 <small>gal</small></b></div></div></div><details class="wck"><summary><span class="wst">Weight check</span><span class="wsm"><span class="wsn">Enter scale-in weight</span></span></summary></details><div class="tm2"><span class="tmr">Not started</span><button type="button" class="go" tabindex="-1" data-n="1">Start load</button></div><button type="button" class="wtbtn" tabindex="-1" data-n="2"><b>Start water timer · 35:48</b><small>3,060 gal ÷ 75 gpm − 5 min buffer</small></button><details class="wck omore"><summary><span class="wst">Details</span><span class="wsm"><span class="wsn">Sam · Texas · BOL 88120</span></span></summary></details></div></div></div><ol class="hxl"><li><i>1</i><span>Tap Start load. The timer starts</span></li><li><i>2</i><span>Loads that need water: tap the blue water timer when the water starts</span></li></ol></figure>
     <ol>
       <li>Open the order and tap <span class="kb">Start load</span>. The timer starts.</li>
       <li>If no loader is named yet, your name is filled in. You can change it in the Loader box. Managers and dispatch logins are never filled in as the loader.</li>
@@ -1682,8 +1688,9 @@ html.tvon,html.tvon body{overflow:hidden}
     <ol>
       <li><span class="kb">Edit</span> and <span class="kb">Remove</span> are under <b>Details</b> at the bottom of the load, with the loader, Delivering to and On loadout sheet. Edit changes the trailer, product, gallons, times, ticket, BOL and Halliburton chems.</li>
       <li>To change just the gallons, leave-by, ticket or BOL, open the load and tap that box at the top (the ones with ✎). Type the new one and tap <span class="kb">Save</span>.</li>
-      <li>Trailer has a heel? Tap the wide <b>Heel ✎</b> box, pick the heel product, enter its gallons and tap <span class="kb">Save</span>. Needs and the weight check update right away. Tap <span class="kb">No heel</span> to take it off.</li>
+      <li>Trailer has a heel? Tap the <b>Heel ✎</b> box, pick the heel product, enter its gallons and tap <span class="kb">Save</span>. Needs and the weight check update right away. Tap <span class="kb">No heel</span> to take it off.</li>
       <li>A load with notes shows a blue <b>Note</b> line on the list and a blue <b>Special instructions</b> box at the top when you open it. Read it before you start loading.</li>
+      <li>To add or change a note, tap the <b>Note ✎</b> box next to Heel (or tap the Special instructions box), type it and tap <span class="kb">Save</span>. <span class="kb">Clear note</span> takes it off.</li>
       <li><span class="kb">Reopen</span> puts a finished load back to loading.</li>
     </ol>
   </details>
@@ -2120,14 +2127,15 @@ function viewCard(o){
     (o.state==="NM"?'<span class="nmt">NM</span>':'')+(isTP(o)?'<span class="tpt">3P</span>':'')+(isCS(o.prod)?'<span class="cst">'+(isJ2(o.prod)?'CS · J2':'CS')+'</span>':'')+(halHas(o)?'<span class="halt">HAL</span>':'')+(hl?'<span class="heelt">HEEL</span>':'')+(isPz(o)?'<span class="pzt">PAUSED</span>':'')+'<span class="wtc" id="wr-'+id+'" hidden></span><span class="rsx" id="rs-'+id+'"></span></span>'+
     (o.notes?'<span class="orl3"><b>Note</b>'+esc(o.notes)+'</span>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>';
   /* 0. Notes / special instructions first, in a box that can't be missed (v82) */
-  if(o.notes)b+='<div class="ntb"><p class="ntl">Special instructions</p><p class="nt">'+esc(o.notes)+'</p></div>';
+  if(o.notes)b+=w?'<button type="button" class="ntb ntbb" data-act="qc" data-q="notes" data-id="'+id+'"><p class="ntl">Special instructions ✎</p><p class="nt">'+esc(o.notes)+'</p></button>':'<div class="ntb"><p class="ntl">Special instructions</p><p class="nt">'+esc(o.notes)+'</p></div>';
   /* Tap to change gallons, leave-by, ticket or BOL without opening Edit (v80, BOL v82) */
   if(w)b+='<div class="qch"><button type="button" class="qcb" data-act="qc" data-q="gal" data-id="'+id+'"><small>Gallons ✎</small><b>'+(o.gal?num(o.gal):'–')+'</b></button>'+
     '<button type="button" class="qcb" data-act="qc" data-q="lbt" data-id="'+id+'"><small>Leave by ✎</small><b>'+(o.lbtAt?T(o.lbtAt):'–')+'</b></button>'+
     '<button type="button" class="qcb" data-act="qc" data-q="ticket" data-id="'+id+'"><small>Ticket ✎</small><b>'+(o.ticket?esc(o.ticket):'–')+'</b></button>'+
     '<button type="button" class="qcb" data-act="qc" data-q="bol" data-id="'+id+'"><small>BOL ✎</small><b>'+(o.bol?esc(o.bol):'–')+'</b></button>'+
-    /* Heel in plain sight (v83): tap to add, change or clear it without opening Edit */
-    '<button type="button" class="qcb qhl'+(hl?' on':'')+'" data-act="qc" data-q="heel" data-id="'+id+'"><small>Heel ✎</small><b>'+(hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):'No heel · tap to add')+'</b></button></div>';
+    /* Heel and Note side by side (v114): add or change either one without opening Edit */
+    '<button type="button" class="qcb qhl'+(hl?' on':'')+'" data-act="qc" data-q="heel" data-id="'+id+'"><small>Heel ✎</small><b>'+(hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):'+ Add')+'</b></button>'+
+    '<button type="button" class="qcb qnt'+(o.notes?' on':'')+'" data-act="qc" data-q="notes" data-id="'+id+'"><small>Note ✎</small><b>'+(o.notes?esc(o.notes):'+ Add')+'</b></button></div>';
   else if(hl)b+='<div class="qch"><div class="qcb qhl on"><small>Heel</small><b>'+gf(hl.gal)+' gal '+esc(pname(hl.prod))+'</b></div></div>';
   /* 1. What goes in the trailer */
   if(o.state==="NM")b+='<p class="nmb">NM'+(isTP(o)?' · third party driver':'')+' · Max '+num(NM_MAX)+' lb · Aim '+num(NM_TARGET)+'</p>';
@@ -2801,15 +2809,16 @@ function copyLoad(id){
 var QC=null;
 function qcOpen(id,q){
   var o=find(id);if(!o||!can())return;QC={id:id,q:q};var inp=$("qcm_in");
-  var hq=q==="heel",hl=heelOf(o);
-  $("qcm_t").textContent=q==="gal"?"Change gallons":q==="ticket"?"Change ticket":q==="bol"?"Change BOL":hq?(hl?"Change heel":"Add a heel"):"Change leave-by";
+  var hq=q==="heel",hl=heelOf(o),nq=q==="notes",ta=$("qcm_ta");
+  $("qcm_t").textContent=q==="gal"?"Change gallons":q==="ticket"?"Change ticket":q==="bol"?"Change BOL":hq?(hl?"Change heel":"Add a heel"):nq?(o.notes?"Change note":"Add a note"):"Change leave-by";
+  inp.hidden=nq;ta.hidden=!nq;$("qcm_x").textContent=nq?"Clear note":"No heel";
   $("qcm_s").textContent=(o.name||"Unnamed order")+" · "+(o.gal?num(o.gal)+" gal ":"")+prodName(o)+(hq?". Product left in the trailer comes off what the load needs.":"");
-  ["qcm_p","qcm_pl","qcm_il"].forEach(function(k){$(k).hidden=!hq});$("qcm_x").hidden=!(hq&&hl);
+  ["qcm_p","qcm_pl","qcm_il"].forEach(function(k){$(k).hidden=!hq});$("qcm_x").hidden=!((hq&&hl)||(nq&&o.notes));if(nq){ta.value=o.notes||"";$("qcm_s").textContent=(o.name||"Unnamed order")+" · shows at the top of the load card for everyone."}
   if(hq)$("qcm_p").innerHTML=heelOpts(hl?hl.prod:"20");
   inp.type=q==="lbt"?"time":(q==="gal"||hq)?"number":"text";inp.setAttribute("inputmode",(q==="gal"||hq)?"decimal":"text");if(q==="lbt")inp.removeAttribute("inputmode");
   inp.value=q==="gal"?(o.gal||""):q==="ticket"?(o.ticket||""):q==="bol"?(o.bol||""):hq?(hl?hl.gal:""):tval(o.lbtAt);
   $("qcm_q").hidden=q!=="lbt";$("qcm").hidden=false;
-  setTimeout(function(){inp.focus();if(q!=="lbt"&&inp.select)try{inp.select()}catch(e){}},40);
+  setTimeout(function(){if(nq){ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}return}inp.focus();if(q!=="lbt"&&inp.select)try{inp.select()}catch(e){}},40);
 }
 function qcClose(){$("qcm").hidden=true;QC=null}
 /* Add heel from the Possible heel box. Runs on pointerdown: typing the scale-in weight and then tapping
@@ -2825,6 +2834,7 @@ function qcSave(){
   if(QC.q==="gal"){var g=parseFloat(v);if(!(g>0)){toast("Enter the gallons.");return}if(g===(parseFloat(o.gal)||0)){qcClose();return}p.gal=g}
   else if(QC.q==="ticket"){var t=String(v).trim();if(t===(o.ticket||"")){qcClose();return}p.ticket=t}
   else if(QC.q==="bol"){var bl=String(v).trim();if(bl===(o.bol||"")){qcClose();return}p.bol=bl}
+  else if(QC.q==="notes"){var nt=String($("qcm_ta").value).trim();if(nt===String(o.notes||"").trim()){qcClose();return}p.notes=nt}
   else if(QC.q==="heel"){var hg=parseFloat(v),hp=$("qcm_p").value,ho=heelOf(o);
     if(hg>0){if(ho&&ho.gal===hg&&ho.prod===hp){qcClose();return}p.heelGal=hg;p.heelProd=hp}
     else{if(!ho){qcClose();return}p.heelGal=null;p.heelProd=null}}
@@ -2832,8 +2842,9 @@ function qcSave(){
   upd(QC.id,p);qcClose();toast("Saved");
 }
 $("qcm_c").onclick=qcClose;$("qcm_ok").onclick=qcSave;
-$("qcm_x").onclick=function(){if(!QC)return;var o=find(QC.id);if(o&&can()&&heelOf(o)){upd(QC.id,{heelGal:null,heelProd:null});toast("Heel removed")}qcClose()};
+$("qcm_x").onclick=function(){if(!QC)return;var o=find(QC.id);if(o&&can()){if(QC.q==="notes"){if(o.notes){upd(QC.id,{notes:""});toast("Note cleared")}}else if(heelOf(o)){upd(QC.id,{heelGal:null,heelProd:null});toast("Heel removed")}}qcClose()};
 $("qcm").onclick=function(e){if(e.target===this)qcClose()};
+$("qcm_ta").onkeydown=function(e){if(e.key==="Escape")qcClose();else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();qcSave()}};
 $("qcm_in").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();qcSave()}else if(e.key==="Escape")qcClose()};
 $("addbtn").onclick=function(){if($("addp").hidden){openAdd();$("a_name").focus()}else $("addp").hidden=true};
 $("a_x").onclick=function(){$("addp").hidden=true};
