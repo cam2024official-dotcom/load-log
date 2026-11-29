@@ -523,7 +523,7 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 .rsren input{flex:1;min-width:140px}
 .rsn i{flex:none;width:12px;height:12px;border-radius:50%}
 .rs li .sw{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:2px 0 6px}
-.rs li .sw button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:0;background:var(--c)}
+.rs li .sw button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 0 1px var(--line)}
 .rs li .sw button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
 /* Load weight window that opens on End load. Sits near the top on phones so the keyboard doesn't cover it. */
 .pinm.fin{align-items:start;padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 12px));overflow:auto}
@@ -2349,7 +2349,9 @@ function missing(o){
   return {acid:(p==="acid"||mix)&&blankAmt(o,"acidGal",$("ac-"+o.id)),water:mix&&blankAmt(o,"waterGal",$("wa-"+o.id))};
 }
 /* Loader colors. The lead picks one per roster name in the Lead Panel. */
-var LCOL=[["blue","#1d64d8","Blue"],["green","#1f8a3a","Green"],["orange","#d9600f","Orange"],["purple","#7b3fe4","Purple"],["red","#cf2e2e","Red"],["teal","#0f8287","Teal"],["pink","#c92a75","Pink"],["brown","#8b5a2b","Brown"],["slate","#4b5a6b","Slate"]];
+var LCOL=[["blue","#1d64d8","Blue"],["green","#1f8a3a","Green"],["orange","#d9600f","Orange"],["purple","#7b3fe4","Purple"],["red","#cf2e2e","Red"],["teal","#0f8287","Teal"],["pink","#c92a75","Pink"],["brown","#8b5a2b","Brown"],["slate","#4b5a6b","Slate"],
+  /* More colors (v115): all keep white name text readable */
+  ["navy","#1e3f8a","Navy"],["sky","#0b6fa4","Sky"],["indigo","#4338ca","Indigo"],["magenta","#a3239f","Magenta"],["maroon","#8e1b3a","Maroon"],["gold","#8a6a00","Gold"],["olive","#5b7a12","Olive"],["plum","#6b2d6b","Plum"],["charcoal","#2b333d","Charcoal"]];
 var DEFCOL="#8a97a8",RCOL={};
 function colOf(name){var t=RCOL[String(name||"").trim().toLowerCase()];for(var i=0;i<LCOL.length;i++)if(LCOL[i][0]===t)return LCOL[i][1];return DEFCOL}
 
