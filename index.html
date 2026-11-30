@@ -5052,7 +5052,7 @@ function igGo(r,st){r.wait=false;r.st=st;r.blk="";
   if(st==="fa"||st==="fw"){var a=st==="fa",n=a?IGS.sa:IGS.sw,bz=IG.busy[a?"a":"w"],k=-1;for(var q=0;q<n;q++)if(bz[q]==null){k=q;break}
     if(k<0){r.blk="Waiting for a "+(a?"acid":"water")+" station";r.st="wait:"+st;return}bz[k]=r.i;r.sta=k;var nd=(a?"SA":"SW")+k;r.legs=igRoute(r,nd);r.goAt=nd;return}
   if(st==="gate"){r.legs=igRoute(r,"X");r.goAt="X";return}}
-function igWork(r){r.dur=Math.max(.3,igWorkT(r,r.st));r.work=r.dur}
+function igWork(r){r.dur=Math.max(.3,igWorkT(r,r.st));r.work=r.dur;r.stuck=0}
 function igNextStage(st,o){return {tk:"hook",hook:"sin",sin:"fa",fa:o&&o.tw>0?"fw":"sout",fw:"sout",sout:"gate"}[st]}
 function igDone(r){var st=r.st;
   if(st==="hook"){r.mode="rig";r.tr={x:24,y:LG_TY[r.slot],a:0};igTrlShow(r.slot,false)}
@@ -5064,7 +5064,7 @@ function igArrive(r){if(r.goAt)r.at=r.goAt;igWork(r)}
 function igRespawn(r){r.mode="truck";r.tr=null;r.x=LG_TX[r.spot]+(r.i>=3?-12:0);r.y=50;r.ang=90;r.at="P"+r.spot;r.o=null;r.st="idle";igStart(r,"tk")}
 function igPickTrl(){var t=igTrls(),used={};IG.trl&&IG.trl.forEach(function(x){used[x]=1});var f=t.filter(function(x){return !used[x]});return (f.length?f:t)[Math.floor(Math.random()*(f.length?f:t).length)]||"700"}
 /* ---- you: tap to do the next step, tap to work faster ---- */
-function igYouTap(){var y=IG.rigs[0];if(!y)return;if(y.wait){igGo(y,y.next);igPanel(true);return}if(y.work>0&&!IGS.auto){y.work=Math.max(0,y.work-y.dur*.07);IG.taps++}}
+function igYouTap(){var y=IG.rigs[0];if(!y)return;if(y.wait){igGo(y,y.next);igPanel(true);return}if(y.work>0&&!IGS.auto){y.work=Math.max(.001,y.work-y.dur*.07);IG.taps++}}
 /* ---- per-frame ---- */
 function igTick(t){var g=IG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min(.05,(t-g.last)/1000);g.last=t;
   g.rigs.forEach(function(r){
@@ -5073,7 +5073,8 @@ function igTick(t){var g=IG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
       r.ang+=Math.max(-mt,Math.min(mt,df));var sp=(lg.rev?70:200)*dt*(Math.abs(df)>25?.3:1);if(d<=sp){r.x=lg.x;r.y=lg.y;r.legs.shift()}else{r.x+=dx/d*sp;r.y+=dy/d*sp}igFollow(r);
       if(!r.legs.length){if(r.st==="leave")igRespawn(r);else igArrive(r)}}
     else{if(r.mode==="rig"&&r.tr){var tdf=((r.ang-r.tr.a)%360+540)%360-180;if(Math.abs(tdf)>.3){r.tr.a+=tdf*Math.min(1,dt*2.5);var rr=r.ang*Math.PI/180,ta=r.tr.a*Math.PI/180,hx=r.x-Math.cos(rr)*9,hy=r.y-Math.sin(rr)*9;r.tr.x=hx-Math.cos(ta)*LG_TL;r.tr.y=hy-Math.sin(ta)*LG_TL}}
-      if(r.work>0){r.work-=dt*(r.you?1:igCrewSp());if(r.work<=0){r.work=0;igDone(r)}}}});
+      if(r.work>0){r.work-=dt*(r.you?1:igCrewSp());if(r.work<=0){r.work=0;igDone(r)}}
+      else if(!r.wait&&IG_STEP[r.st]&&r.dur>0){r.stuck=(r.stuck||0)+dt;if(r.stuck>1.5){r.stuck=0;r.dur=0;igDone(r)}}}});
   /* rush orders pop up at Dispatch now and then */
   var now=Date.now();if(!g.rush&&now>g.rushAt){g.rush=now+15000}if(g.rush&&now>g.rush){g.rush=0;g.rushAt=now+(90+Math.random()*90)*1000}
   igDraw();if(now-g.lastP>400){g.lastP=now;igPanel(false)}if(now-g.lastS>5000){g.lastS=now;igSave()}
