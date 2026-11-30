@@ -4975,7 +4975,7 @@ $("bk_csv").onclick=bkCsv;
    Trucks drive the yard roads (IG_N / IG_E, igPath); the trailer follows the hitch. Orders use real
    History loads only as a reference (products, gallon sizes, trailer numbers). Saved on this phone only
    (tcw-idle-v1); nothing goes to Firebase. Offline earnings when you come back (75%, up to 8 hours). */
-var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0;
+var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v119";
 var LG_TX=[190,250,310],LG_TY=[154,206,258,310,362],LG_TL=90;
 var IG_SAY=[162,222,282],IG_SWY=[352,412,472];
 var IG_N={A:[146,112],T0:[190,112],B:[226,112],T1:[250,112],C:[268,112],T2:[310,112],S:[226,250],D:[146,540],G:[186,540],E:[226,540],F:[268,540],X:[186,616]};
@@ -5050,7 +5050,7 @@ function igGo(r,st){r.wait=false;r.st=st;r.blk="";
     var L=igRoute(r,"R"+j);L.push({x:160,y:LG_TY[j]},{x:123,y:LG_TY[j],rev:1});r.legs=L;r.goAt="H"+j;return}
   if(st==="sin"||st==="sout"){r.legs=igRoute(r,"S");r.goAt="S";return}
   if(st==="fa"||st==="fw"){var a=st==="fa",n=a?IGS.sa:IGS.sw,bz=IG.busy[a?"a":"w"],k=-1;for(var q=0;q<n;q++)if(bz[q]==null){k=q;break}
-    if(k<0){r.blk="Waiting for a "+(a?"acid":"water")+" station";r.st="wait:"+st;return}bz[k]=r.i;r.sta=k;var nd=(a?"SA":"SW")+k;r.legs=igRoute(r,nd);r.goAt=nd;return}
+    if(k<0){var oc=bz.slice(0,n).map(function(x){return x!=null&&IG.rigs[x]?(IG.rigs[x].you?"you":IG.rigs[x].name.split(" ")[0]):null}).filter(Boolean);r.blk="Waiting for "+(oc.length===1?oc[0]+" to finish at the "+(a?"acid":"water")+" station":"a free "+(a?"acid":"water")+" station");r.st="wait:"+st;return}bz[k]=r.i;r.sta=k;var nd=(a?"SA":"SW")+k;r.legs=igRoute(r,nd);r.goAt=nd;return}
   if(st==="gate"){r.legs=igRoute(r,"X");r.goAt="X";return}}
 function igWork(r){r.dur=Math.max(.3,igWorkT(r,r.st));r.work=r.dur;r.stuck=0}
 function igNextStage(st,o){return {tk:"hook",hook:"sin",sin:"fa",fa:o&&o.tw>0?"fw":"sout",fw:"sout",sout:"gate"}[st]}
@@ -5167,7 +5167,7 @@ function igPanel(force){var g=IG,s=IGS;if(!g||!$("ig_cash"))return;
   var y=g.rigs[0],yb=$("ig_you");
   if(y&&yb){var lbl=y.wait?IG_STEP[y.next]:y.blk?y.blk:y.st==="leave"?"Heading out":y.legs.length?"Driving to: "+(IG_STEP[y.st]||"").toLowerCase():y.work>0?IG_STEP[y.st]:"Getting the next ticket";
     var o=y.o,line=o?(o.tr?'Trailer '+esc(o.tr)+' · ':'')+num(o.gal)+' gal '+esc(pname(o.prod))+' · '+igMoney(o.pay)+(o.rush?' <b class="igrsh">RUSH ×2</b>':''):'Next order coming up';
-    var btn=IGS.auto?'<p class="note" style="margin:6px 0 0">Your lead runs this truck now.</p>':y.wait?'<button type="button" class="go igbig" data-ig="you">'+esc(IG_STEP[y.next])+'</button>':y.work>0?'<button type="button" class="igbig igfast" data-ig="you">Tap to work faster</button>':'<button type="button" class="igbig" disabled>Driving…</button>';
+    var btn=IGS.auto?'<p class="note" style="margin:6px 0 0">Your lead runs this truck now.</p>':y.wait?'<button type="button" class="go igbig" data-ig="you">'+esc(IG_STEP[y.next])+'</button>':y.work>0?'<button type="button" class="igbig igfast" data-ig="you">Tap to work faster</button>':'<button type="button" class="igbig" disabled>'+(y.blk?'Waiting…':'Driving…')+'</button>';
     var sig2=lbl+line+btn;if(force||yb.getAttribute("data-s")!==sig2){yb.setAttribute("data-s",sig2);yb.innerHTML='<div class="igyh"><b>You</b><span>'+esc(lbl)+'</span></div><p class="igord">'+line+'</p>'+btn}}
   var cr=$("ig_crew");if(cr){var h=s.crew.length?g.rigs.filter(function(r){return !r.you}).map(function(r){var st=r.blk||(r.st==="leave"?"Heading out":r.legs.length?"Driving":IG_STEP[r.st]||"…");return '<div class="igcr"><b>'+esc(r.name)+'</b><span>'+esc(st)+(r.o?' · '+esc(pname(r.o.prod)):'')+'</span></div>'}).join(""):'<p class="note" style="margin:0">No crew yet. Hire your first loader under Crew.</p>';if(cr.innerHTML!==h)cr.innerHTML=h}
   var up=$("ig_ups");if(up){var sec="",h2="";IG_UP.forEach(function(u){if(u.req&&!u.req()&&igLv(u)===0)return;var l=igLv(u),mx=l>=u.max,c=Math.round(u.c(l)),nm=u.k==="hire"&&!mx?"Hire "+(igCrewNames()[0]||"a loader"):u.n;
@@ -5186,7 +5186,7 @@ function lgHome(){if(IG)IG.run=false;cancelAnimationFrame(IG_RAF);IGS=igLoadSave
     '<section class="dcs" id="ig_you"></section>'+
     '<section class="dcs"><h2>Crew</h2><div id="ig_crew"></div></section>'+
     '<section class="dcs"><h2>Upgrades</h2><div id="ig_ups"></div></section>'+
-    '<section class="dcs"><h2>Stats</h2><div id="ig_stats"></div><p class="note">Saved on this phone. Your crew keeps earning while you\'re away (up to 8 hours).</p><div class="acts"><button type="button" class="small" id="ig_reset">Start over</button></div></section>';
+    '<section class="dcs"><h2>Stats</h2><div id="ig_stats"></div><p class="note">Saved on this phone. Your crew keeps earning while you\'re away (up to 8 hours). App '+esc(IG_VER)+'</p><div class="acts"><button type="button" class="small" id="ig_reset">Start over</button></div></section>';
   igMapRender();igAddRig(ME&&!ME.admin?ME.name:"You",true);IGS.crew.forEach(function(n){igAddRig(n,false)});
   $("lg_body").onclick=function(e){var b=e.target.closest("[data-igb]");if(b){igBuy(b.getAttribute("data-igb"));return}
     var t=e.target.closest("[data-ig]");if(!t)return;var k=t.getAttribute("data-ig");
