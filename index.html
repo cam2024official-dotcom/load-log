@@ -829,6 +829,18 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .lggr{stroke:var(--mute);stroke-width:2}.lgfr{fill:#3a4048}.lgwh{fill:#1d232a}.lghub{fill:#9aa5b1}.lgdo{fill:#aab4bf;stroke:#1d232a}.lgdt{fill:var(--acc);stroke:#1d232a}
 .lgcwp{fill:#7d8792;stroke:var(--ink)}.lgrail{fill:none;stroke:var(--ink);stroke-width:1.5}.lgpost{stroke:var(--ink);stroke-width:3}.lgarmS{stroke:#e8b21a;stroke-width:4}.lgnozS{fill:var(--ink)}.lgguide{stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
 .lgsteps{margin:0 0 6px;padding-left:20px;line-height:1.5}
+/* Load Out yard (v116) */
+.lggnd{fill:#a99f88}.lgpeb{fill:#8a816c}.lgpeb2{fill:#c4bba5}.lgfence{fill:none;stroke:#e2ddd1;stroke-width:1.4;stroke-dasharray:2 4}
+:root[data-theme="dark"] .lggnd{fill:#5e5849}:root[data-theme="dark"] .lgpeb{fill:#4a4539}:root[data-theme="dark"] .lgpeb2{fill:#716a59}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lggnd{fill:#5e5849}:root:not([data-theme="light"]) .lgpeb{fill:#4a4539}:root:not([data-theme="light"]) .lgpeb2{fill:#716a59}}
+.lgroad{fill:#4b5159}.lgcl{fill:none;stroke:#e3c04a;stroke-width:1.2;stroke-dasharray:7 6;opacity:.85}.lgconc{fill:#c9ccce;opacity:.55}
+.lgrooft{fill:#aab3bd;stroke:#7d8792;stroke-width:.8}.lgacf{fill:#5a626c}.lgsignb{fill:#2b333d}.lgflagp{stroke:#5a626c;stroke-width:1.4}.lgflag{fill:var(--acc)}
+.lgwstop{fill:#e8b21a}.lgdk2{fill:#2b333d}:root[data-theme="dark"] .lgdk2{fill:#e9edf2}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgdk2{fill:#e9edf2}}
+.lgfrm{fill:#2b3138}.lgfw5{fill:#5a626c;stroke:#1d232a;stroke-width:.6}.lgroof2{fill:rgba(255,255,255,.28)}.lgtks2{stroke:#1d232a;stroke-width:1}.lgdomei{fill:#6b7480}
+.lgberm2{fill:rgba(255,255,255,.12);stroke:#d7dbe0;stroke-width:3}.lgtk4{stroke:#1d232a;stroke-width:1.2}.lgladr{fill:none;stroke:#3a4048;stroke-width:1.2;stroke-dasharray:1.5 1.5}.lgsock{fill:#f08a24}
+.lgsup{fill:#3a4048}.lgramp{fill:#5a626c}.lgscl2{stroke:#1d232a;stroke-width:1.5}
+.lgcanopy{fill:rgba(255,255,255,.1);stroke:#e9edf2;stroke-width:1;stroke-dasharray:4 3}.lgcwo{stroke:#1d232a;stroke-width:1}
+.lgbush{fill:#6f8a3c}.lgbush2{fill:#8aa34f}.lggatez{fill:rgba(255,255,255,.01);stroke:transparent;stroke-width:1}.lgstop{stroke:#f2f4f6;stroke-width:2.5}.lgvest{fill:#d6ff3a}
 .lgac{fill:#aab4bf;stroke:#1d232a;stroke-width:.6}.lgpipe{fill:none;stroke-width:3;stroke-linejoin:round}.lgpipe.a{stroke:#d39b1c}.lgpipe.w{stroke:#3a86c8}.lgrack{stroke:#2b3138;stroke-width:2}
 .lgcar{stroke:#1d232a;stroke-width:1}.lgstall{stroke:#e9edf2;stroke-width:1}.lgcoil{fill:none;stroke:#1d232a;stroke-width:1.6}.lgewb{fill:#2f8f4e;stroke:#1d232a;stroke-width:.8}.lgsk{fill:#e8b21a;stroke:#1d232a;stroke-width:.8}
 .lgnpc{pointer-events:none}.lgnb{fill:#3a6fb0;stroke:#fff;stroke-width:1.5}.lgnd{fill:#6b4f8a;stroke:#fff;stroke-width:1.5}.lgclip{fill:#e9edf2;stroke:#1d232a;stroke-width:.6}.lgdrv{fill:#3a2a20}
@@ -4948,7 +4960,16 @@ $("bk_csv").onclick=bkCsv;
    (tcw-lg-best). */
 var LG_KEY="tcw-lg-best",LG=null,LG_RAF=0;
 var LG_ST={sa:["Acid station","acid"],sw:["Water station","water"]};
-var LG_PT={disp:[74,104],scale:[184,250],sa:[246,198],sw:[246,358],gate:[186,548],t0:[184,62],t1:[244,62],t2:[304,62],r0:[136,160],r1:[136,214],r2:[136,268],r3:[136,322],r4:[136,376]};
+/* Yard geometry (v116): roads R1 (y 112), R2 (x 146), R3 scale lane (x 226), R5 station lane (x 268),
+   R4 (y 540) and the gate road (x 186). Trucks drive node to node along the roads (Dijkstra on LG_E). */
+var LG_TX=[190,250,310],LG_TY=[154,206,258,310,362],LG_TL=90;
+var LG_N={A:[146,112],T0:[190,112],B:[226,112],T1:[250,112],C:[268,112],T2:[310,112],S:[226,250],SA:[268,198],SW:[268,328],D:[146,540],G:[186,540],E:[226,540],F:[268,540],X:[186,616]};
+LG_TY.forEach(function(y,i){LG_N["R"+i]=[146,y]});
+var LG_E=[["A","T0"],["T0","B"],["B","T1"],["T1","C"],["C","T2"],["A","R0"],["R0","R1"],["R1","R2"],["R2","R3"],["R3","R4"],["R4","D"],["B","S"],["S","E"],["C","SA"],["SA","SW"],["SW","F"],["D","G"],["G","E"],["E","F"],["G","X"]];
+function lgPath(a,b){var adj={},dist={},prev={},q=Object.keys(LG_N);q.forEach(function(k){adj[k]=[];dist[k]=1e9});
+  LG_E.forEach(function(e){var p1=LG_N[e[0]],p2=LG_N[e[1]],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);adj[e[0]].push([e[1],d]);adj[e[1]].push([e[0],d])});
+  dist[a]=0;while(q.length){q.sort(function(x,y){return dist[x]-dist[y]});var u=q.shift();if(u===b)break;adj[u].forEach(function(v){var nd=dist[u]+v[1];if(nd<dist[v[0]]){dist[v[0]]=nd;prev[v[0]]=u}})}
+  var out=[b];while(out[0]!==a&&prev[out[0]])out.unshift(prev[out[0]]);return out}
 var LG_NEXT={ticket:"Grab a ticket at Dispatch",truck:"Grab a truck",trailer:"Hook up the trailer on the ticket",scalein:"Scale in",station:"Pull up to a station",lineup:"Line it up at the station",weigh:"Print the weight",dome:"Bang the bolts off the dome lid",conn:"Air hose on, vent, then the line",fill:"Fill to the line",scaleout:"Scale out",gate:"Head out the gate",done:"Load out!"};
 function lgBest(){try{return +localStorage.getItem(LG_KEY)||0}catch(e){return 0}}
 function lgStop(){if(LG){LG.run=false;LG.hold=null;LG.dir=0}cancelAnimationFrame(LG_RAF)}
@@ -4982,80 +5003,118 @@ function lgLoad(){var g=LG;g.n++;var c=lgPick(),sp=splitOf(c.prod,c.gal)||{acid:
   var trs=others.concat([c.tr]).sort(function(){return Math.random()-.5}),red=Math.floor(Math.random()*3),wt=null;
   try{wt=wtFor(c.prod,{prod:c.prod,gal:c.gal})}catch(e){}
   g.o={prod:c.prod,n:pname(c.prod),gal:c.gal,ta:ta,tw:tw,tr:c.tr,tk:c.tk||String(40000+Math.floor(Math.random()*9999)),real:c.real,need:need,hk:Math.random()<.4?"conn":"dome",comp:lgComp(c.tr),lw:TRL[c.tr].w,lb:(wt&&wt.w)||9.6};
-  g.trs=trs;g.red=red;g.gone={};g.fin={};g.step="ticket";g.mode="walk";g.x=LG_PT.disp[0];g.y=LG_PT.disp[1];g.ang=90;g.go=null;g.a=0;g.w=0;g.err=0;g.lu=0;g.cur=null;g.seen=null;g.hw=0;g.lwS=0;
-  g.lim=Math.max(70,120-g.n*6);g.left=g.lim;g.msg="";g.cls="";
+  g.trs=trs;g.red=red;g.gone={};g.fin={};g.step="ticket";g.mode="walk";g.x=74;g.y=93;g.ang=90;g.go=null;g.legs=[];g.at=null;g.goId=null;g.tr=null;g.a=0;g.w=0;g.err=0;g.lu=0;g.cur=null;g.seen=null;g.hw=0;g.lwS=0;
+  g.lim=Math.max(85,135-g.n*6);g.left=g.lim;g.msg="";g.cls="";
   g.ma=Math.max(ta*1.25,ta+200);g.mw=Math.max(tw*1.25,tw+200);
   $("lg_body").innerHTML='<div class="lghd"><span>Load '+g.n+'</span><span>Score <b id="lg_sc">'+num(g.sc)+'</b></span><span class="lgst" id="lg_st"></span></div>'+
     '<div class="lgbar"><div class="lgnx"><span id="lg_nx"></span><span class="lglb">Leave by <b id="lg_lb"></b></span></div><p class="lgmsg" id="lg_msg"></p></div>'+
-    '<div class="lgmap"><svg viewBox="0 0 360 600" id="lg_svg" role="img" aria-label="Yard map">'+lgMap()+'<g id="lg_pl" filter="url(#lgsh)"></g></svg></div>'+
+    '<div class="lgmap"><svg viewBox="0 0 360 640" id="lg_svg" role="img" aria-label="Yard map">'+lgMap()+'<g id="lg_trlg" filter="url(#lgsh)"></g><g id="lg_pl" filter="url(#lgsh)"></g></svg></div>'+
     '<section class="dcs lgp"><div id="lg_tkt"></div><div id="lg_sub"></div><p class="lgmsg" id="lg_msg2"></p>'+
     '<div class="acts" style="margin-top:8px"><button type="button" class="small" id="lg_quit">Quit</button></div></section>';
   $("lg_svg").onclick=function(e){var t=e.target.closest("[data-lg]");if(t)lgTap(t.getAttribute("data-lg"))};
   $("lg_quit").onclick=lgHome;lgPl();lgPanel();window.scrollTo(0,0)}
-/* Top-down tanker: body with domes, cab at the front (+x) */
-function lgTanker(x,y,w,n,cls){var h='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="26" rx="12" class="lgtank '+(cls||"")+'"/><line x1="'+(x+8)+'" y1="'+(y+13)+'" x2="'+(x+w-8)+'" y2="'+(y+13)+'" class="lgwalk"/>';
-  for(var i=0;i<n;i++){var dx=x+w*(i+1)/(n+1);h+='<circle cx="'+dx+'" cy="'+(y+13)+'" r="5" class="lgdome"/>'}return h}
-function lgMap(){var g=LG,h='<defs><pattern id="lgcw" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" class="lggrate"/></pattern><filter id="lgsh" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="2" dy="3" stdDeviation="1.4" flood-color="#000" flood-opacity=".35"/></filter><pattern id="lgstr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#e8b21a"/><rect x="5" width="5" height="10" fill="#1d232a"/></pattern></defs>';
-  h+='<rect x="0" y="0" width="360" height="600" rx="8" class="lgasp"/>';
-  h+='<rect x="0" y="0" width="360" height="6" class="lggrass"/><rect x="0" y="594" width="360" height="6" class="lggrass"/><rect x="0" y="0" width="5" height="600" class="lggrass"/><rect x="355" y="0" width="5" height="600" class="lggrass"/>';
-  h+='<path d="M150 118 H352 M150 118 V512 M150 512 H352 M228 118 V512" class="lglane"/>';
-  h+='<path d="M200 330 l0 -14 m-5 5 l5 -5 l5 5 M200 470 l0 -14 m-5 5 l5 -5 l5 5" class="lgarrow"/>';
-  [[146,112],[146,516],[354,112],[354,516]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" class="lgpole"/>'});
+/* Top-down art (v116). Cab points +x around 0,0; the hitch is 9 behind its center. Trailer runs
+   from its rear (x 0) to the kingpin (x L). */
+function lgCab(c,red){return '<rect x="-15" y="-7" width="12" height="14" rx="1" class="lgfrm"/><circle cx="-9" cy="0" r="4.5" class="lgfw5"/>'+
+  '<rect x="-14" y="-12" width="8" height="3" rx="1" class="lgtire"/><rect x="-14" y="9" width="8" height="3" rx="1" class="lgtire"/><rect x="7" y="-12" width="6" height="3" rx="1" class="lgtire"/><rect x="7" y="9" width="6" height="3" rx="1" class="lgtire"/>'+
+  '<rect x="-4" y="-10" width="17" height="20" rx="3" class="'+c+'"/><rect x="10" y="-8" width="5" height="16" rx="2" class="'+c+'"/><rect x="-3" y="-8.5" width="7" height="17" rx="2" class="lgroof2"/>'+
+  '<path d="M7 -8.5 L10 -7 V7 L7 8.5 Z" class="lgwin"/><circle cx="-4" cy="-10.5" r="1.6" class="lgchrome"/><circle cx="-4" cy="10.5" r="1.6" class="lgchrome"/><rect x="8" y="-13.5" width="3" height="3" class="lgmir"/><rect x="8" y="10.5" width="3" height="3" class="lgmir"/>'+
+  (red?'<rect x="1" y="-4" width="10" height="8" rx="1" class="lgred"/>':'')}
+function lgTrlArt(L,n){var h='<rect x="5" y="-12" width="8" height="3" rx="1" class="lgtire"/><rect x="15" y="-12" width="8" height="3" rx="1" class="lgtire"/><rect x="5" y="9" width="8" height="3" rx="1" class="lgtire"/><rect x="15" y="9" width="8" height="3" rx="1" class="lgtire"/>'+
+  '<rect x="0" y="-10.5" width="'+L+'" height="21" rx="9" fill="url(#lgtkg)" class="lgtks2"/><line x1="8" y1="0" x2="'+(L-8)+'" y2="0" class="lgwalk"/>';
+  for(var i=0;i<n;i++){var x=L*(i+1)/(n+1);h+='<circle cx="'+x.toFixed(1)+'" cy="0" r="4.6" class="lgdome"/><circle cx="'+x.toFixed(1)+'" cy="0" r="2" class="lgdomei"/>'}
+  return h+'<rect x="-2" y="-8" width="3" height="16" class="lgbump"/><rect x="-2" y="-9" width="3" height="3" class="lgtail"/><rect x="-2" y="6" width="3" height="3" class="lgtail"/>'}
+function lgMap(){var g=LG,h='<defs><filter id="lgsh" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="2" dy="3" stdDeviation="1.4" flood-color="#000" flood-opacity=".35"/></filter>'+
+  '<pattern id="lggrv" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" class="lggnd"/><circle cx="3" cy="4" r=".9" class="lgpeb"/><circle cx="10" cy="9" r=".7" class="lgpeb"/><circle cx="7" cy="12" r=".6" class="lgpeb2"/></pattern>'+
+  '<pattern id="lgcw" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" class="lggrate"/></pattern>'+
+  '<pattern id="lgchk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#8b949e"/><path d="M1 1 l2 2 M4 1 l-1 1" stroke="#6e7781" stroke-width="1"/></pattern>'+
+  '<pattern id="lgstr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#e8b21a"/><rect x="5" width="5" height="10" fill="#1d232a"/></pattern>'+
+  '<linearGradient id="lgtkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f99a5"/><stop offset=".5" stop-color="#f3f6f8"/><stop offset="1" stop-color="#8f99a5"/></linearGradient>'+
+  '<radialGradient id="lgtnA" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#c9971b"/></radialGradient>'+
+  '<radialGradient id="lgtnW" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#dff0ff"/><stop offset="1" stop-color="#3a86c8"/></radialGradient>'+
+  '<radialGradient id="lgtnG" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa5b1"/></radialGradient>'+
+  '<radialGradient id="lgglow"><stop offset="0" stop-color="#fff2b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs>';
+  /* ground, fence */
+  h+='<rect width="360" height="640" rx="8" fill="url(#lggrv)"/><rect x="4" y="4" width="352" height="632" rx="6" class="lgfence"/>';
+  /* concrete pads */
+  h+='<rect x="8" y="84" width="122" height="15" class="lgconc"/><rect x="160" y="8" width="192" height="91" class="lgconc"/><rect x="282" y="138" width="70" height="250" class="lgconc"/>';
+  /* roads */
+  var rd=function(x,y,w,ht){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+ht+'" class="lgroad"/>'};
+  h+=rd(4,99,352,26)+rd(133,99,26,454)+rd(213,99,26,454)+rd(255,99,26,454)+rd(133,527,148,26)+rd(173,527,26,113);
+  h+='<path d="M8 112 H352 M146 125 V527 M226 125 V180 M226 320 V527 M268 125 V527 M159 540 H255 M186 553 V636" class="lgcl"/>';
+  /* light poles with glow */
+  [[160,96],[240,128],[284,128],[130,556],[284,540],[160,620]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="22" fill="url(#lgglow)"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" class="lgpole"/>'});
   /* Dispatch office */
-  h+='<g data-lg="disp" class="lgpl"><rect id="lgb_disp" x="14" y="14" width="120" height="76" rx="3" class="lgbld" filter="url(#lgsh)"/><rect x="108" y="22" width="14" height="6" class="lgac"/><rect x="20" y="20" width="108" height="10" class="lgroof"/>'+
-    [24,48,96,112].map(function(x){return '<rect x="'+x+'" y="36" width="12" height="9" class="lgwin2"/>'}).join("")+'<rect x="66" y="66" width="16" height="24" class="lgdoor"/>'+
-    '<text x="74" y="58" class="lgtx">DISPATCH</text></g>';
+  h+='<g data-lg="disp" class="lgpl"><rect id="lgb_disp" x="12" y="10" width="114" height="74" rx="2" class="lgbld" filter="url(#lgsh)"/><rect x="16" y="14" width="106" height="66" rx="1" class="lgrooft"/>'+
+    '<rect x="26" y="22" width="18" height="12" class="lgac"/><rect x="29" y="25" width="12" height="6" class="lgacf"/><rect x="96" y="22" width="16" height="10" class="lgac"/>'+
+    '<rect x="62" y="80" width="18" height="6" class="lgdoor"/><rect x="48" y="44" width="52" height="16" rx="2" class="lgsignb"/><text x="74" y="56" class="lgtx lgw2">DISPATCH</text>'+
+    '<line x1="118" y1="88" x2="118" y2="66" class="lgflagp"/><path d="M118 66 h9 v6 h-9 z" class="lgflag"/></g>';
   /* Truck lot */
-  h+='<rect id="lgb_trucks" x="160" y="12" width="188" height="92" rx="3" class="lglot"/><text x="254" y="102" class="lgtl">TRUCKS</text>';
-  [0,1,2].forEach(function(i){var x=166+i*60;h+='<g data-lg="t'+i+'" class="lgpl" id="lg_t'+i+'" filter="url(#lgsh)">'+
-    '<rect x="'+(x+5)+'" y="20" width="26" height="12" rx="4" class="lgtrk"/><rect x="'+(x+3)+'" y="30" width="30" height="40" rx="3" class="lgtrk"/><rect x="'+(x+7)+'" y="23" width="22" height="7" rx="2" class="lgwin"/><rect x="'+(x+7)+'" y="62" width="22" height="6" class="lgfw"/>'+
-    '<rect x="'+(x)+'" y="34" width="4" height="9" class="lgtire"/><rect x="'+(x+32)+'" y="34" width="4" height="9" class="lgtire"/><rect x="'+(x)+'" y="56" width="4" height="10" class="lgtire"/><rect x="'+(x+32)+'" y="56" width="4" height="10" class="lgtire"/>'+
-    '<text x="'+(x+18)+'" y="51" class="lgts lgdk">'+(i+1)+'</text>'+(i===g.red?'<rect x="'+(x+1)+'" y="73" width="34" height="11" rx="2" class="lgred"/><text x="'+(x+18)+'" y="81.5" class="lgrt">RED TAG</text>':'')+'</g>'});
+  h+='<rect id="lgb_trucks" x="162" y="10" width="188" height="86" rx="2" class="lglot"/>'+[220,280].map(function(x){return '<line x1="'+x+'" y1="14" x2="'+x+'" y2="90" class="lgstall"/>'}).join("")+'<text x="256" y="22" class="lgtl lgdk2">TRUCKS</text>';
+  LG_TX.forEach(function(x,i){h+='<g data-lg="t'+i+'" class="lgpl" id="lg_t'+i+'" filter="url(#lgsh)"><rect x="'+(x-12)+'" y="72" width="24" height="3" class="lgwstop"/><g transform="translate('+x+' 50) rotate(90)">'+lgCab("lgtrk",i===g.red)+'</g>'+
+    '<text x="'+(x+16)+'" y="40" class="lgts lgdk lgb">'+(i+1)+'</text>'+(i===g.red?'<rect x="'+(x-17)+'" y="80" width="34" height="11" rx="2" class="lgred"/><text x="'+x+'" y="88.5" class="lgrt">RED TAG</text>':'')+'</g>'});
   /* Trailer lot */
-  h+='<rect id="lgb_trailers" x="12" y="130" width="116" height="282" rx="3" class="lglot"/><text x="70" y="426" class="lgtl">TRAILERS</text>';
-  g.trs.forEach(function(k,i){var y=147+i*54;h+='<g data-lg="r'+i+'" class="lgpl" id="lg_r'+i+'" filter="url(#lgsh)">'+lgTanker(20,y,100,lgComp(k))+'<rect x="44" y="'+(y+30)+'" width="52" height="14" rx="2" class="lgplate"/><text x="70" y="'+(y+41)+'" class="lgts lgdk lgb">'+esc(k)+'</text></g>'});
-  /* Tank farm (scenery) */
-  h+='<rect x="12" y="440" width="116" height="110" rx="3" class="lgberm"/><text x="70" y="564" class="lgtl">TANK FARM</text>';
-  [[40,472,"36%"],[96,472,"36%"],[40,520,"H2O"],[96,520,"H2O"]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" class="lgtk3" filter="url(#lgsh)"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="13" class="lgtk3i"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
-  /* Scale + scale house */
-  h+='<g data-lg="scale" class="lgpl"><rect id="lgb_scale" x="162" y="160" width="44" height="180" rx="2" class="lgscl"/>'+[190,220,250,280,310].map(function(y){return '<line x1="162" y1="'+y+'" x2="206" y2="'+y+'" class="lgsj"/>'}).join("")+
-    '<text x="184" y="254" class="lgtx lgw2" transform="rotate(-90 184 250)">SCALE</text></g>';
-  h+='<rect x="168" y="352" width="34" height="26" rx="2" class="lgbld"/><rect x="171" y="356" width="28" height="11" rx="1" class="lgled"/><text x="185" y="364.5" class="lgledt" id="lg_led">'+(g.lwS?num(g.lwS):"0")+'</text><text x="185" y="375" class="lgts">SCALE</text>';
-  /* Stations: catwalk with grating, stairs and a loading arm */
-  var stn=function(id,y,t1,t2,c){return '<g data-lg="'+id+'" class="lgpl"><rect id="lgb_'+id+'" x="236" y="'+y+'" width="114" height="96" rx="3" class="lgpad"/>'+
-    '<rect x="256" y="'+(y+8)+'" width="16" height="80" class="lgcw" fill="url(#lgcw)"/><rect x="256" y="'+(y+8)+'" width="16" height="80" class="lgcwo"/>'+
-    '<path d="M272 '+(y+74)+' h12 v14 h-12 M272 '+(y+79)+' h12 M272 '+(y+84)+' h12" class="lgstair"/>'+
-    '<line x1="256" y1="'+(y+46)+'" x2="246" y2="'+(y+46)+'" class="lgarm"/><circle cx="245" cy="'+(y+46)+'" r="3" class="lgnoz"/>'+
-    '<circle cx="246" cy="'+(y+84)+'" r="6" class="lgcoil"/><circle cx="246" cy="'+(y+84)+'" r="3" class="lgcoil"/>'+
-    '<rect x="290" y="'+(y+82)+'" width="13" height="10" rx="1.5" class="lgewb"/><path d="M296.5 '+(y+84)+' v6 M293.5 '+(y+87)+' h6" stroke="#fff" stroke-width="1.5"/>'+
-    '<rect x="334" y="'+(y+82)+'" width="13" height="10" rx="1.5" class="lgsk"/><line x1="334" y1="'+(y+86)+'" x2="347" y2="'+(y+86)+'" stroke="#1d232a" stroke-width="1.5"/>'+
-    '<circle cx="318" cy="'+(y+30)+'" r="16" class="lgtk3 '+c+'" filter="url(#lgsh)"/><circle cx="318" cy="'+(y+30)+'" r="9" class="lgtk3i"/><text x="318" y="'+(y+64)+'" class="lgtx lgw2'+(t1.length>8?' lgtxs':'')+'">'+t1+'</text><text x="318" y="'+(y+76)+'" class="lgts lgw3">'+t2+'</text></g>'};
-  /* pipe rack from the tank farm to the stations */
-  h+='<path d="M128 478 H214 V198 H236" class="lgpipe a"/><path d="M128 520 H220 V358 H236" class="lgpipe w"/>';
-  for(var py=210;py<470;py+=28)h+='<line x1="209" y1="'+py+'" x2="225" y2="'+py+'" class="lgrack"/>';
-  /* employee parking */
-  h+='<rect x="238" y="424" width="112" height="80" rx="3" class="lglot"/><text x="294" y="518" class="lgtl">PARKING</text>';
-  [["#b8433a",252],["#2e5f9e",290],["#d9dde2",328]].forEach(function(q){h+='<g filter="url(#lgsh)"><rect x="'+(q[1]-11)+'" y="440" width="22" height="40" rx="7" fill="'+q[0]+'" class="lgcar"/><rect x="'+(q[1]-8)+'" y="448" width="16" height="9" rx="2" class="lgwin"/><rect x="'+(q[1]-8)+'" y="466" width="16" height="7" rx="2" class="lgwin"/></g>'});
-  [270,308].forEach(function(x){h+='<line x1="'+x+'" y1="430" x2="'+x+'" y2="498" class="lgstall"/>'});
-  h+=stn("sa",150,"ACID","36% HCl","lgca")+stn("sw",310,"WATER","","lgcw2");
-  /* other people: loaders on the catwalks, a driver waiting by Dispatch */
-  var ppl=function(id,hat){return '<g id="'+id+'" class="lgnpc"><circle r="5.5" class="lgnb"/><path d="M-3 -5.5 a3.5 3.5 0 0 1 7 0" fill="'+hat+'"/></g>'};
-  h+=ppl("lg_npc0","#f2f4f6")+ppl("lg_npc1","#f2f4f6")+'<g id="lg_npc2" class="lgnpc"><circle r="5.5" class="lgnd"/><rect x="4" y="-3" width="5" height="7" class="lgclip"/></g>';
-  /* Gate with guard shack and arm */
-  h+='<g data-lg="gate" class="lgpl"><rect id="lgb_gate" x="150" y="560" width="96" height="30" rx="3" class="lgbld"/><text x="198" y="580" class="lgtx">GATE</text></g><rect x="252" y="562" width="22" height="26" rx="2" class="lgroof"/><rect x="188" y="552" width="64" height="5" fill="url(#lgstr)" class="lggarm" id="lg_garm"/>';
+  h+='<rect id="lgb_trailers" x="10" y="132" width="118" height="252" rx="2" class="lglot"/><text x="69" y="396" class="lgtl lgdk2">TRAILERS</text>';
+  g.trs.forEach(function(k,i){var y=LG_TY[i];h+='<g data-lg="r'+i+'" class="lgpl" id="lg_r'+i+'"><g filter="url(#lgsh)" transform="translate(24 '+y+')">'+lgTrlArt(LG_TL,lgComp(k))+'<rect x="'+(LG_TL-4)+'" y="-4" width="4" height="8" class="lgfrm"/></g>'+
+    '<rect x="48" y="'+(y+13)+'" width="42" height="12" rx="2" class="lgplate"/><text x="69" y="'+(y+22)+'" class="lgts lgdk lgb">'+esc(k)+'</text></g>'});
+  /* Tank farm in a containment berm, windsock */
+  h+='<rect x="10" y="420" width="116" height="122" rx="3" class="lgberm2"/><text x="68" y="552" class="lgtl lgdk2">TANK FARM</text>';
+  [[40,452,"36%","A"],[96,452,"36%","A"],[40,506,"H2O","W"],[96,506,"H2O","W"]].forEach(function(q){h+='<g filter="url(#lgsh)"><circle cx="'+q[0]+'" cy="'+q[1]+'" r="22" fill="url(#lgtn'+q[3]+')" class="lgtk4"/></g><circle cx="'+q[0]+'" cy="'+q[1]+'" r="15" class="lgtk3i"/><path d="M'+(q[0]+15)+' '+(q[1]-8)+' a17 17 0 0 1 4 12" class="lgladr"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
+  h+='<line x1="16" y1="572" x2="16" y2="590" class="lgflagp"/><path d="M16 572 l14 2 v4 l-14 2 z" class="lgsock"/>';
+  /* pipe bridge from the tank farm across the roads up to the stations */
+  h+='<path d="M126 470 H346 V210 H330" class="lgpipe a"/><path d="M126 488 H340 V340 H330" class="lgpipe w"/>';
+  [[133,159],[213,239],[255,281]].forEach(function(r){[r[0]-3,r[1]+1].forEach(function(x){h+='<rect x="'+x+'" y="464" width="3" height="30" class="lgsup"/>'})});
+  /* Scale on the scale lane, scale house with readout */
+  h+='<g data-lg="scale" class="lgpl"><rect x="215" y="172" width="22" height="8" class="lgramp"/><rect x="215" y="320" width="22" height="8" class="lgramp"/><rect id="lgb_scale" x="215" y="180" width="22" height="140" fill="url(#lgchk)" class="lgscl2"/>'+
+    '<text x="226" y="254" class="lgtx lgw2" transform="rotate(-90 226 250)">SCALE</text></g>';
+  h+='<g filter="url(#lgsh)"><rect x="174" y="226" width="32" height="40" rx="2" class="lgbld"/></g><rect x="200" y="236" width="6" height="18" class="lgwin2"/><rect x="178" y="232" width="20" height="10" rx="1" class="lgled"/><text x="188" y="239.5" class="lgledt" id="lg_led">'+(g.lwS?num(g.lwS):"0")+'</text><text x="188" y="258" class="lgts lgdk">SCALE</text>';
+  /* Stations: canopy over the lane, catwalk with grating and stairs, loading arm, product tank, eyewash, spill kit */
+  var stn=function(id,y,t1,t2,gr){return '<g data-lg="'+id+'" class="lgpl"><rect id="lgb_'+id+'" x="252" y="'+(y-58)+'" width="100" height="116" rx="2" class="lgcanopy"/>'+
+    '<rect x="284" y="'+(y-46)+'" width="12" height="80" fill="url(#lgcw)" class="lgcwo"/><path d="M284 '+(y+34)+' h12 v14 h-12 M284 '+(y+38)+' h12 M284 '+(y+42)+' h12 M284 '+(y+46)+' h12" class="lgstair"/>'+
+    '<line x1="290" y1="'+y+'" x2="274" y2="'+y+'" class="lgarm"/><circle cx="273" cy="'+y+'" r="3" class="lgnoz"/><circle cx="290" cy="'+y+'" r="2.4" class="lgswv"/>'+
+    '<g filter="url(#lgsh)"><circle cx="324" cy="'+(y-26)+'" r="17" fill="url(#lgtn'+gr+')" class="lgtk4"/></g><circle cx="324" cy="'+(y-26)+'" r="10" class="lgtk3i"/>'+
+    '<text x="324" y="'+(y+6)+'" class="lgtx">'+t1+'</text><text x="324" y="'+(y+17)+'" class="lgts">'+t2+'</text>'+
+    '<circle cx="306" cy="'+(y+40)+'" r="5" class="lgcoil"/><circle cx="306" cy="'+(y+40)+'" r="2.5" class="lgcoil"/><rect x="316" y="'+(y+35)+'" width="12" height="10" rx="1.5" class="lgewb"/><path d="M322 '+(y+37)+' v6 M319 '+(y+40)+' h6" stroke="#fff" stroke-width="1.5"/><rect x="332" y="'+(y+35)+'" width="12" height="10" rx="1.5" class="lgsk"/><line x1="332" y1="'+(y+39)+'" x2="344" y2="'+(y+39)+'" stroke="#1d232a" stroke-width="1.4"/></g>'};
+  h+=stn("sa",198,"ACID","36% HCl","A")+stn("sw",328,"WATER","","W");
+  /* Employee parking */
+  h+='<rect x="288" y="560" width="64" height="70" rx="2" class="lgconc"/><rect x="288" y="560" width="64" height="70" rx="2" class="lglot"/><text x="320" y="556" class="lgtl lgdk2">PARKING</text>';
+  [["#b8433a",574],["#2e5f9e",596],["#d9dde2",618]].forEach(function(q){h+='<g filter="url(#lgsh)"><rect x="300" y="'+(q[1]-8)+'" width="40" height="18" rx="6" fill="'+q[0]+'" class="lgcar"/><rect x="306" y="'+(q[1]-6)+'" width="8" height="14" rx="2" class="lgwin"/><rect x="326" y="'+(q[1]-6)+'" width="7" height="14" rx="2" class="lgwin"/></g>'});
+  /* scenery: shrubs */
+  [[200,40],[140,60],[24,600],[60,612],[250,600],[316,420],[200,410],[180,150]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5" class="lgbush"/><circle cx="'+(q[0]+4)+'" cy="'+(q[1]-2)+'" r="3.5" class="lgbush2"/>'});
+  /* Gate: guard shack, arm, stop line */
+  h+='<g data-lg="gate" class="lgpl"><rect id="lgb_gate" x="166" y="578" width="66" height="40" rx="3" class="lggatez"/><line x1="174" y1="604" x2="198" y2="604" class="lgstop"/>'+
+    '<g filter="url(#lgsh)"><rect x="206" y="584" width="22" height="20" rx="2" class="lgbld"/></g><rect x="209" y="587" width="16" height="6" class="lgwin2"/><text x="217" y="616" class="lgts lgdk lgb">GATE</text>'+
+    '<rect x="174" y="596" width="30" height="4" fill="url(#lgstr)" class="lggarm" id="lg_garm"/><circle cx="203" cy="598" r="3" class="lgpole"/></g>';
+  /* other people */
+  var ppl=function(id,cls){return '<g id="'+id+'" class="lgnpc"><circle r="5" class="'+cls+'"/><path d="M-3 -5 a3.5 3.5 0 0 1 7 0" fill="#f2f4f6"/></g>'};
+  h+=ppl("lg_npc0","lgnb")+ppl("lg_npc1","lgnb")+'<g id="lg_npc2" class="lgnpc"><circle r="5" class="lgnd"/><rect x="4" y="-3" width="5" height="7" class="lgclip"/></g>';
   return h}
-function lgPl(){var g=LG,el=$("lg_pl");if(!el)return;
-  if(el.getAttribute("data-m")!==g.mode){el.setAttribute("data-m",g.mode);
-    el.innerHTML=g.mode==="walk"?'<circle r="9" class="lghalo"/><circle r="6.5" class="lgme"/><path d="M-3 -6.5 a3.5 3.5 0 0 1 7 0" class="lghat"/>':
-      (g.mode==="rig"?lgTanker(-62,-13,52,g.o.comp,"lgtr2"):'')+'<rect x="-10" y="-11" width="22" height="22" rx="3" class="lgcab"/><rect x="5" y="-8" width="5" height="16" rx="1" class="lgwin"/><circle cx="2" cy="-4" r="3" class="lgdrv"/><rect x="-10" y="-13" width="9" height="3" class="lgtire"/><rect x="-10" y="10" width="9" height="3" class="lgtire"/>'}
-  el.setAttribute("transform","translate("+g.x.toFixed(1)+" "+g.y.toFixed(1)+") rotate("+g.ang.toFixed(0)+")")}
+function lgPl(){var g=LG,el=$("lg_pl"),te=$("lg_trlg");if(!el)return;
+  var m=g.mode+(g.mode==="rig"?g.o.comp:"");
+  if(el.getAttribute("data-m")!==m){el.setAttribute("data-m",m);
+    el.innerHTML=g.mode==="walk"?'<circle r="9" class="lghalo"/><circle r="6" class="lgme"/><rect x="-4" y="-1" width="8" height="2" class="lgvest"/><path d="M-3 -6 a3.5 3.5 0 0 1 7 0" class="lghat"/>':lgCab("lgcab");
+    if(te)te.innerHTML=g.mode==="rig"?lgTrlArt(LG_TL,g.o.comp):""}
+  el.setAttribute("transform","translate("+g.x.toFixed(1)+" "+g.y.toFixed(1)+") rotate("+g.ang.toFixed(1)+")");
+  if(te&&g.mode==="rig"&&g.tr)te.setAttribute("transform","translate("+g.tr.x.toFixed(1)+" "+g.tr.y.toFixed(1)+") rotate("+g.tr.a.toFixed(1)+")")}
+/* Trailer follows the hitch: its rear stays LG_TL behind the kingpin, so it swings on turns and backs in naturally */
+function lgTrlFollow(){var g=LG;if(g.mode!=="rig"||!g.tr)return;var r=g.ang*Math.PI/180,hx=g.x-Math.cos(r)*9,hy=g.y-Math.sin(r)*9,dx=hx-g.tr.x,dy=hy-g.tr.y,d=Math.hypot(dx,dy)||1;
+  g.tr.x=hx-dx/d*LG_TL;g.tr.y=hy-dy/d*LG_TL;g.tr.a=Math.atan2(dy,dx)*180/Math.PI}
 function lgHi(){var g=LG,m={ticket:["disp"],truck:["trucks"],trailer:["trailers"],scalein:["scale"],scaleout:["scale"],gate:["gate"]}[g.step]||[];
   if(g.step==="station")m=["sa","sw"];
   ["disp","trucks","trailers","scale","sa","sw","gate"].forEach(function(k){var e=$("lgb_"+k);if(e)e.classList.toggle("lgnxt",m.indexOf(k)>=0)})}
 function lgSay(t,c){LG.msg=t;LG.cls=c||"";["lg_msg","lg_msg2"].forEach(function(i){var m=$(i);if(m){m.textContent=t;m.className="lgmsg "+(c||"")}})}
 function lgStrike(t){var g=LG;g.st++;lgSay(t+(g.st>=3?"":" Strike "+g.st+"."),"bad");lgTop();if(g.st>=3){g.step="over";g.hold=null;g.dir=0;setTimeout(function(){if(LG===g&&curView==="lg")lgOver()},1800)}}
 function lgTap(id){var g=LG;if(!g||!g.run||g.step==="over"||g.step==="done")return;if(g.step==="weigh"){lgSay("Print the weight first.");return}if(/^(lineup|fill|dome|conn|opening|hooked)$/.test(g.step)){lgSay("Finish at the "+LG_ST[g.cur][0].replace(/^[AW]/,function(c){return c.toLowerCase()})+" first.");return}
-  var pt=LG_PT[id];if(!pt)return;g.go={id:id,x:pt[0],y:pt[1]}}
+  if(g.legs.length)return;var s2=g.step,go=function(legs,at){g.legs=legs;g.goId=id;g.goAt=at};
+  if(g.mode==="walk"){if(id==="disp")return go([{x:74,y:93}],null);if(id.charAt(0)==="t")return go([{x:LG_TX[+id.charAt(1)],y:88}],null);return lgArrive(id)}
+  var rt=function(to){var L=[],from=g.at;if(/^P/.test(from)){var i=+from.slice(1);L.push({x:LG_TX[i],y:112});from="T"+i}else if(/^H/.test(from)){var j=+from.slice(1);L.push({x:146,y:LG_TY[j]});from="R"+j}
+    lgPath(from,to).slice(1).forEach(function(k){L.push({x:LG_N[k][0],y:LG_N[k][1]})});return L};
+  if(id.charAt(0)==="r"){if(g.mode!=="truck"||s2!=="trailer")return lgArrive(id);var j2=+id.charAt(1),L2=rt("R"+j2);L2.push({x:160,y:LG_TY[j2]},{x:123,y:LG_TY[j2],rev:1});return go(L2,"H"+j2)}
+  if(g.mode!=="rig")return lgArrive(id);
+  if(id==="scale"){if(s2!=="scalein"&&s2!=="scaleout")return lgArrive(id);return go(rt("S"),"S")}
+  if(id==="sa"||id==="sw"){if(s2!=="station")return lgArrive(id);var n2=id==="sa"?"SA":"SW";return go(rt(n2),n2)}
+  if(id==="gate"){if(s2!=="gate")return lgArrive(id);return go(rt("X"),"X")}
+  lgArrive(id)}
 function lgLeft(){var g=LG;return g.o.need.filter(function(k){return !g.fin[k]})}
 function lgArrive(id){var g=LG,o=g.o,s=g.step;
   if(id==="disp"){if(s==="ticket"){g.step="truck";lgSay("Ticket "+o.tk+". Trailer "+o.tr+".","ok")}else lgSay("You already have the ticket.")}
@@ -5063,12 +5122,12 @@ function lgArrive(id){var g=LG,o=g.o,s=g.step;
     if(s==="ticket")lgSay("Grab a ticket at Dispatch first.");
     else if(s!=="truck")lgSay("You already have a truck.");
     else if(i===g.red)lgStrike("That truck is red-tagged!");
-    else{g.step="trailer";g.mode="truck";g.gone[id]=1;lgSay("Truck "+(i+1)+". Go get trailer "+o.tr+".","ok")}}
+    else{g.step="trailer";g.mode="truck";g.gone[id]=1;g.at="P"+i;g.x=LG_TX[i];g.y=50;g.ang=90;lgSay("Truck "+(i+1)+". Back it up to trailer "+o.tr+".","ok")}}
   else if(id.charAt(0)==="r"){var j=+id.charAt(1);
     if(s==="ticket"||s==="truck")lgSay(s==="ticket"?"Grab a ticket first.":"You need a truck to pull it.");
     else if(s!=="trailer")lgSay("You already have a trailer.");
     else if(g.trs[j]!==o.tr)lgStrike("Wrong trailer! The ticket says "+o.tr+".");
-    else{g.step="scalein";g.mode="rig";g.gone[id]=1;lgSay("Trailer "+o.tr+" hooked up. Scale in.","ok")}}
+    else{g.step="scalein";g.mode="rig";g.gone[id]=1;g.tr={x:24,y:LG_TY[j],a:0};lgSay("Trailer "+o.tr+" hooked up. Scale in.","ok")}}
   else if(id==="scale"){
     if(s==="scalein")lgWeigh("in");
     else if(s==="scaleout")lgWeigh("out");
@@ -5219,13 +5278,17 @@ function lgFillDone(){var g=LG,o=g.o;if(g.step!=="fill")return;g.hold=null;var s
 function lgFinish(){var g=LG,acc=Math.round(Math.max(0,1000*(1-g.err*10))),pf=g.err<=.01;if(pf)acc*=2;
   var tb=Math.round(Math.max(0,g.left)*10),pts=250+acc+g.lu+tb;g.sc+=pts;g.step="done";g.go=null;g.gate=1;
   g.res='<ul class="mstl"><li><span>Load out</span><b>+250</b></li><li><span>'+(pf?'Perfect fill (×2)':'Fill accuracy')+'</span><b>+'+num(acc)+'</b></li><li><span>Lining up</span><b>+'+num(g.lu)+'</b></li><li><span>'+(g.left>0?'Beat the leave-by':'Missed the leave-by')+'</span><b>+'+num(tb)+'</b></li></ul><div class="acts" style="margin-top:10px"><button type="button" class="go" id="lg_next">Next ticket</button></div>';
-  lgSay("Boom! Load out. +"+num(pts),"ok");var ga=$("lg_garm");if(ga)ga.setAttribute("transform","rotate(-70 188 554)")}
+  lgSay("Boom! Load out. +"+num(pts),"ok");var ga=$("lg_garm");if(ga)ga.setAttribute("transform","rotate(-80 203 598)");g.legs=[{x:186,y:700}];g.goId=null}
 function lgTick(t){var g=LG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min(.05,(t-g.last)/1000);g.last=t;
   if(g.step!=="done"&&g.step!=="over"&&g.step!=="ticket")g.left-=dt;
   var lb=$("lg_lb");if(lb){lb.textContent=g.left>0?Math.ceil(g.left)+" s":"late";lb.parentNode.classList.toggle("bad",g.left<=10)}
-  if(g.go){var dx=g.go.x-g.x,dy=g.go.y-g.y,d=Math.sqrt(dx*dx+dy*dy),sp=(g.mode==="walk"?170:230)*dt;
-    if(d>0.5)g.ang=Math.atan2(dy,dx)*180/Math.PI;
-    if(d<=sp){g.x=g.go.x;g.y=g.go.y;var id=g.go.id;g.go=null;lgPl();lgArrive(id)}else{g.x+=dx/d*sp;g.y+=dy/d*sp;lgPl()}}
+  if(g.legs&&g.legs.length){var lg0=g.legs[0],dx=lg0.x-g.x,dy=lg0.y-g.y,d=Math.hypot(dx,dy),sp;
+    if(g.mode==="walk"){sp=150*dt;if(d>.5)g.ang=Math.atan2(dy,dx)*180/Math.PI}
+    else{var want=d>.5?Math.atan2(dy,dx)*180/Math.PI+(lg0.rev?180:0):g.ang,df2=((want-g.ang)%360+540)%360-180,mt=320*dt;g.ang+=Math.max(-mt,Math.min(mt,df2));sp=(lg0.rev?70:200)*dt*(Math.abs(df2)>25?.3:1)}
+    if(d<=sp){g.x=lg0.x;g.y=lg0.y;g.legs.shift()}else{g.x+=dx/d*sp;g.y+=dy/d*sp}
+    lgTrlFollow();lgPl();
+    if(!g.legs.length&&g.goId){var id=g.goId;g.goId=null;if(g.goAt)g.at=g.goAt;lgArrive(id)}}
+  else if(g.mode==="rig"&&g.tr){var tdf=((g.ang-g.tr.a)%360+540)%360-180;if(Math.abs(tdf)>.3){g.tr.a+=tdf*Math.min(1,dt*2.5);var rr=g.ang*Math.PI/180,ta=g.tr.a*Math.PI/180,hx=g.x-Math.cos(rr)*9,hy=g.y-Math.sin(rr)*9;g.tr.x=hx-Math.cos(ta)*LG_TL;g.tr.y=hy-Math.sin(ta)*LG_TL;lgPl()}}
   Object.keys(g.gone).forEach(function(k){var e=$("lg_"+k);if(e)e.style.display="none"});
   if(g.step==="weigh"){var sw=g.sw,df=sw.t-sw.v;if(!sw.ok){sw.v+=df*Math.min(1,dt*2.4)+(Math.random()-.5)*Math.min(600,Math.abs(df))*.35;
       if(Math.abs(sw.t-sw.v)<40){sw.hold+=dt;if(sw.hold>.8){sw.ok=1;sw.v=sw.t}}else sw.hold=0}
@@ -5240,9 +5303,9 @@ function lgTick(t){var g=LG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
     lgGauge()}
   LG_RAF=requestAnimationFrame(lgTick)}
 function lgNpc(t){var s2=t/1000,a=$("lg_npc0"),b=$("lg_npc1"),c=$("lg_npc2");
-  if(a)a.setAttribute("transform","translate(264 "+(196+Math.sin(s2*.6)*34).toFixed(1)+")");
-  if(b)b.setAttribute("transform","translate(264 "+(356+Math.sin(s2*.45+2)*34).toFixed(1)+")");
-  if(c)c.setAttribute("transform","translate("+(112+Math.sin(s2*1.3)*1.5).toFixed(1)+" "+(100+Math.abs(Math.sin(s2*1.3))*1.5).toFixed(1)+")")}
+  if(a)a.setAttribute("transform","translate(290 "+(190+Math.sin(s2*.6)*34).toFixed(1)+")");
+  if(b)b.setAttribute("transform","translate(290 "+(320+Math.sin(s2*.45+2)*34).toFixed(1)+")");
+  if(c)c.setAttribute("transform","translate("+(100+Math.sin(s2*1.3)*1.5).toFixed(1)+" "+(92+Math.abs(Math.sin(s2*1.3))*1.5).toFixed(1)+")")}
 function lgOver(){var g=LG;g.run=false;var b=lgBest(),nb=g.sc>b;if(nb){try{localStorage.setItem(LG_KEY,String(g.sc))}catch(e){}}
   var done=g.n-(g.step==="done"?0:1);
   $("lg_body").innerHTML='<section class="dcs"><h2>Shift over</h2><div class="mstg"><div class="tile big"><b>'+num(g.sc)+'</b><span>'+(nb?'New best on this phone!':'Score')+'</span></div><div class="tile"><b>'+done+'</b><span>Loads out</span></div><div class="tile"><b>'+num(Math.max(b,g.sc))+'</b><span>Best</span></div></div>'+
