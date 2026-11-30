@@ -829,6 +829,27 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .lggr{stroke:var(--mute);stroke-width:2}.lgfr{fill:#3a4048}.lgwh{fill:#1d232a}.lghub{fill:#9aa5b1}.lgdo{fill:#aab4bf;stroke:#1d232a}.lgdt{fill:var(--acc);stroke:#1d232a}
 .lgcwp{fill:#7d8792;stroke:var(--ink)}.lgrail{fill:none;stroke:var(--ink);stroke-width:1.5}.lgpost{stroke:var(--ink);stroke-width:3}.lgarmS{stroke:#e8b21a;stroke-width:4}.lgnozS{fill:var(--ink)}.lgguide{stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
 .lgsteps{margin:0 0 6px;padding-left:20px;line-height:1.5}
+/* Load Out full screen (v126): the whole yard always fits */
+.igfs{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+@media screen and (min-width:1000px){.igfs{left:240px}.igmenu{display:none!important}}
+.igtop{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--head);color:#fff;border-bottom:3px solid var(--acc)}
+.igmenu{display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:36px;min-height:0;padding:0 9px;background:rgba(255,255,255,.08);border:0}.igmenu i{display:block;height:2px;background:#fff;border-radius:1px}
+.igcash{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}.igcash b{font:700 26px/1 var(--display);color:var(--acc)}.igcash span{font:600 13px var(--body);color:#c9d1da;white-space:nowrap}
+#ig_loads{font:600 13px var(--body);color:#c9d1da;white-space:nowrap}
+.igstage{flex:1;min-height:0;position:relative;background:#6e6450}.igstage svg{display:block;width:100%;height:100%}
+.igoff{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(92%,380px);padding:10px 12px;border-radius:8px;background:rgba(20,24,29,.9);color:#fff;text-align:center;cursor:pointer;z-index:4;display:flex;flex-direction:column;gap:2px}
+.igoff b{font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}.igoff span{font-size:14px}.igoff small{font-size:11px;color:#9aa5b1}
+#ig_you.igyou{position:static;box-shadow:none;border-radius:0;border-left:0;border-right:0;border-bottom:0}
+.igyou{margin:0;padding:8px 12px 6px;background:var(--card);border-top:1px solid var(--line)}.igyou .igbig{min-height:48px}.igyou .igord{margin:2px 0 6px;font-size:13px}.igyou .note{margin:4px 0 0}
+.igbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 12px 8px;background:var(--card)}.igbar button{min-height:40px;font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;position:relative}
+.igbar i,.igtabs i{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c8312a;color:#fff;font:700 12px/20px var(--body);font-style:normal}
+.igsheet{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:6;display:flex;flex-direction:column;background:var(--card);border-top:3px solid var(--acc);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);padding-bottom:env(safe-area-inset-bottom,0px)}
+.igsheet[hidden]{display:none}.igshh{display:flex;gap:8px;align-items:center;padding:10px 12px 6px}.igshh .igtabs{flex:1;margin:0}.igx{min-height:40px;width:44px;padding:0;font-size:18px}
+.igsl{fill:#1d232a;stroke:#f2f4f6;stroke-width:2.5px;paint-order:stroke}
+.igshb{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+@media screen and (min-width:900px){.igfs{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr)}
+  .igtop{grid-column:1/-1}.igstage{grid-column:1;grid-row:2/4}.igyou{grid-column:2;grid-row:2;border-left:1px solid var(--line)}.igbar{display:none}
+  .igsheet,.igsheet[hidden]{display:flex!important;position:static;grid-column:2;grid-row:3;height:auto;min-height:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);border-left:1px solid var(--line)}.igx{display:none}}
 /* Load Out idle yard (v117, phone layout v121, fits the screen v124) */
 .igvw{position:relative;margin:0 0 8px}.igvp{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:8px;background:var(--line)}
 .igvp .igmap{margin:0}.igvp.fit{overflow:hidden}.igvp.fit svg{height:100%;width:auto;margin:0 auto}
@@ -4989,7 +5010,7 @@ $("bk_csv").onclick=bkCsv;
    Trucks drive the yard roads (IG_N / IG_E, igPath); the trailer follows the hitch. Orders use real
    History loads only as a reference (products, gallon sizes, trailer numbers). Saved on this phone only
    (tcw-idle-v1); nothing goes to Firebase. Offline earnings when you come back (75%, up to 8 hours). */
-var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v125";
+var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v126";
 /* Yard geometry (v121): more room between lanes and every turn rounded (igSmooth), dirt roads.
    Top road y 120 (two-way), trailer lane x 118 (two-way), scale lane x 180 (south only), bottom road y 600,
    station lane x 276 (north only: water stations, then acid), gate road x 118 below y 600. */
@@ -5215,7 +5236,7 @@ function igMap(){var h='<defs><filter id="lgsh" x="-20%" y="-20%" width="150%" h
   var stn=function(id,y,lbl,gr,open){if(!open)return '<rect x="308" y="'+(y-26)+'" width="44" height="52" rx="2" class="iglock"/><text x="330" y="'+(y-2)+'" class="lgts lgb igl">'+lbl+'</text><text x="330" y="'+(y+10)+'" class="lgts igl">🔒</text>';
     return '<g id="'+id+'" class="igst"><rect x="274" y="'+(y-27)+'" width="80" height="54" rx="2" class="lgcanopy"/><rect x="306" y="'+(y-22)+'" width="10" height="36" fill="url(#lgcw)" class="lgcwo"/><path d="M306 '+(y+14)+' h10 v8 h-10 M306 '+(y+18)+' h10" class="lgstair"/>'+
       '<line x1="311" y1="'+y+'" x2="296" y2="'+y+'" class="lgarm igarm"/><circle cx="295" cy="'+y+'" r="3" class="lgnoz"/><g filter="url(#lgsh)"><circle cx="335" cy="'+(y-6)+'" r="12" fill="url(#lgtn'+gr+')" class="lgtk4"/></g>'+
-      '<text x="335" y="'+(y+19)+'" class="lgts lgb">'+lbl+'</text></g>'};
+      '<text x="335" y="'+(y+19)+'" class="lgts lgb igsl">'+lbl+'</text></g>'};
   IG_SAY.forEach(function(y,k){h+=stn("ig_sa"+k,y,"ACID "+(k+1),"A",k<IGS.sa)});IG_SWY.forEach(function(y,k){h+=stn("ig_sw"+k,y,"WATER "+(k+1),"W",k<IGS.sw)});
   /* employee parking */
   h+='<rect x="212" y="790" width="140" height="78" rx="2" class="lgconc"/><rect x="212" y="790" width="140" height="78" rx="2" class="lglot"/><text x="282" y="786" class="lgtl lgdk2">PARKING</text>';
@@ -5273,26 +5294,29 @@ function lgStop(){if(IG){IG.run=false;igSave()}cancelAnimationFrame(IG_RAF)}
 function lgHome(){if(IG)IG.run=false;cancelAnimationFrame(IG_RAF);IGS=igLoadSave();var off=igOffline();
   IG_Z.forEach(function(z){z.o=null});IG={rigs:[],busy:{a:[null,null,null],w:[null,null,null]},trl:[],earn:[],run:true,last:performance.now(),lastP:0,lastS:Date.now(),rush:0,rushAt:Date.now()+60000,taps:0,dynSig:"",ref:null};
   for(var j=0;j<LG_TY.length;j++)IG.trl.push(igPickTrl());
-  $("lg_body").innerHTML='<div class="ighd"><div><b id="ig_cash"></b><span id="ig_rate"></span></div><span id="ig_loads"></span></div>'+
-    (off?'<section class="dcs igoff"><h2>While you were gone</h2><p style="margin:0">'+hm(off.sec*1000)+' away. Your crew loaded about <b>'+num(off.n)+'</b> trailer'+(off.n===1?'':'s')+' and earned <b>'+igMoney(off.cash)+'</b>.</p></section>':'')+
-    '<div class="igvw"><div class="igvp" id="ig_vp"><div class="lgmap igmap"><svg viewBox="0 0 360 880" id="ig_svg" role="img" aria-label="Yard"></svg></div></div>'+
-    '<div class="igvb"><button type="button" data-igv="follow" class="on">Follow me</button><button type="button" data-igv="fit">Whole yard</button></div><p class="igmsg" id="ig_msg"></p></div>'+
-    '<section class="dcs" id="ig_you"></section>'+
-    '<div class="igtabs" role="tablist"><button type="button" data-igtab="up" class="on">Upgrades<i id="ig_badge" hidden></i></button><button type="button" data-igtab="crew">Crew</button><button type="button" data-igtab="stats">Stats</button></div>'+
-    '<section class="dcs igpane" id="igp_up"><div id="ig_ups"></div></section>'+
-    '<section class="dcs igpane" id="igp_crew" hidden><div id="ig_crew"></div></section>'+
-    '<section class="dcs igpane" id="igp_stats" hidden><div id="ig_stats"></div><p class="note">Saved on this phone. Your crew keeps earning while you\'re away (up to 8 hours). App '+esc(IG_VER)+'</p><div class="acts"><button type="button" class="small" id="ig_reset">Start over</button></div></section>';
+  /* Full-screen game (v126): the whole yard fits the screen, a slim top bar, your truck card at the bottom,
+     and Upgrades / Crew / Stats in a sheet that slides up. */
+  $("lg_body").innerHTML='<div class="igfs" id="ig_fs">'+
+    '<div class="igtop"><button type="button" class="igmenu" data-igm="1" aria-label="Open menu"><i></i><i></i><i></i></button><div class="igcash"><b id="ig_cash"></b><span id="ig_rate"></span></div><span id="ig_loads"></span></div>'+
+    '<div class="igstage"><svg viewBox="0 0 360 880" preserveAspectRatio="xMidYMid meet" id="ig_svg" role="img" aria-label="Yard"></svg><p class="igmsg" id="ig_msg"></p>'+
+      (off?'<div class="igoff" data-igoff="1"><b>While you were gone</b><span>'+hm(off.sec*1000)+' away · about '+num(off.n)+' load'+(off.n===1?'':'s')+' · +'+igMoney(off.cash)+'</span><small>Tap to close</small></div>':'')+'</div>'+
+    '<section class="igyou" id="ig_you"></section>'+
+    '<div class="igbar"><button type="button" data-igsheet="up">Upgrades<i id="ig_badge" hidden></i></button><button type="button" data-igsheet="crew">Crew</button><button type="button" data-igsheet="stats">Stats</button></div>'+
+    '<div class="igsheet" id="ig_sheet" hidden><div class="igshh"><div class="igtabs" role="tablist"><button type="button" data-igtab="up" class="on">Upgrades</button><button type="button" data-igtab="crew">Crew</button><button type="button" data-igtab="stats">Stats</button></div><button type="button" class="igx" data-igclose="1" aria-label="Close">✕</button></div>'+
+      '<div class="igshb"><div class="igpane" id="igp_up"><div id="ig_ups"></div></div><div class="igpane" id="igp_crew" hidden><div id="ig_crew"></div></div>'+
+      '<div class="igpane" id="igp_stats" hidden><div id="ig_stats"></div><p class="note">Saved on this phone. Your crew keeps earning while you\'re away (up to 8 hours). App '+esc(IG_VER)+'</p><div class="acts"><button type="button" class="small" id="ig_reset">Start over</button></div></div></div></div>'+
+  '</div>';
   igMapRender();igAddRig(ME&&!ME.admin?ME.name:"You",true);IGS.crew.forEach(function(n){igAddRig(n,false)});
   $("lg_body").onclick=function(e){var b=e.target.closest("[data-igb]");if(b){igBuy(b.getAttribute("data-igb"));return}
-    var vb=e.target.closest("[data-igv]");if(vb){var vk=vb.getAttribute("data-igv"),vp=$("ig_vp");
-      if(vk==="fit"){IG.fit=!IG.fit;vp.classList.toggle("fit",IG.fit);vb.classList.toggle("on",IG.fit);vb.textContent=IG.fit?"Close up":"Whole yard";if(IG.fit)vp.scrollTop=0}
-      else{IG.follow=!IG.follow;vb.classList.toggle("on",IG.follow)}return}
+    if(e.target.closest("[data-igm]")){setDrawer(true);return}
+    if(e.target.closest("[data-igoff]")){e.target.closest("[data-igoff]").remove();return}
+    if(e.target.closest("[data-igclose]")){$("ig_sheet").hidden=true;return}
+    var sh=e.target.closest("[data-igsheet]");if(sh){$("ig_sheet").hidden=false;var want=sh.getAttribute("data-igsheet"),tbb=document.querySelector('[data-igtab="'+want+'"]');if(tbb)tbb.click();return}
     var tb=e.target.closest("[data-igtab]");if(tb){var k2=tb.getAttribute("data-igtab");document.querySelectorAll("[data-igtab]").forEach(function(x){x.classList.toggle("on",x===tb)});["up","crew","stats"].forEach(function(n){$("igp_"+n).hidden=n!==k2});if(k2==="stats")igPanel(true);return}
     var t=e.target.closest("[data-ig]");if(!t)return;var k=t.getAttribute("data-ig");
     if(k==="you")igYouTap();else if(k==="rush"&&IG.rush){IG.rush=0;IG.rushAt=Date.now()+(90+Math.random()*90)*1000;IG.rushArmed=true;IGS.rush++;igToast("Rush order! The next ticket pays double.")}};
   var rs=$("ig_reset");rs.onclick=function(){if(rs.getAttribute("data-arm")){localStorage.removeItem(IG_KEY);lgHome();return}rs.setAttribute("data-arm","1");rs.textContent="Tap again to erase your progress";setTimeout(function(){if(rs.isConnected){rs.removeAttribute("data-arm");rs.textContent="Start over"}},4000)};
-  IG.follow=true;IG.fit=false;var vpe=$("ig_vp"),off2=function(){if(IG.follow){IG.follow=false;var fb=document.querySelector('[data-igv="follow"]');if(fb)fb.classList.remove("on")}};
-  vpe.addEventListener("touchmove",off2,{passive:true});vpe.addEventListener("wheel",off2,{passive:true});
+  IG.follow=false;IG.fit=false;setTimeout(function(){var oc=document.querySelector("[data-igoff]");if(oc)oc.remove()},9000);
   igSave();igPanel(true);cancelAnimationFrame(IG_RAF);IG_RAF=requestAnimationFrame(igTick);
   if(off)igToast("Welcome back! +"+igMoney(off.cash))}
 document.addEventListener("visibilitychange",function(){if(!IG)return;if(document.hidden){if(IG.run)igSave()}else if(curView==="lg"&&IG.run&&Date.now()-IGS.t>60000)lgHome()});
