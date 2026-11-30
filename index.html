@@ -2167,7 +2167,7 @@ function wSum(o,L){
   if(!wi||!(og>0))return '<span class="wsn">Open to see what fits</span>';
   var hl=heelOf(o),pw=L+(Math.max(0,og-(hl?hl.gal:0))+halGal(o))*wi.w;
   var c=pw>lim.m?"bad":pw>lim.t?"warn":"ok";
-  var dh=trlDiff(o),ph=dh!=null&&dh>=TRL_HEEL&&!hl;
+  var dh=trlDiff(o,L),ph=dh!=null&&dh>=TRL_HEEL&&!hl;
   return '<b class="'+c+'">'+num(pw)+' lb</b><span class="wsn '+c+'">'+(c==="bad"?"OVER "+num(lim.m):c==="warn"?"Over target":"Fits")+'</span>'+(ph?'<span class="wsn warn">· possible heel</span>':'');
 }
 function nmUpdate(id){
@@ -5545,7 +5545,8 @@ function trlHtml(o,L){var t=trlOf(o);L=parseFloat(L);
   else if(d>=TRL_HEEL)h+='<p class="nmn">Scale-in is '+num(d)+' lb over the system LW; the heel is saved on this load.</p>';
   else if(d<=-1000)h+='<p class="nmn warn">Scale-in is '+num(-d)+' lb under the system LW. Check the trailer number or the scale ticket.</p>';
   return h}
-function trlDiff(o){var t=trlOf(o),L=parseFloat(o.lightWt);return t&&t.w>0&&L>0?L-t.w:null}
+/* L: the scale-in weight being typed (falls back to the saved one) */
+function trlDiff(o,L){var t=trlOf(o);L=parseFloat(L!=null&&L!==""?L:o.lightWt);return t&&t.w>0&&L>0?L-t.w:null}
 /* Lead Panel: which list is in use, paste a new one from the sheet */
 function renderTrlAdmin(){var b=$("trl_info");if(!b)return;var ks=Object.keys(TRL),ww=ks.filter(function(k){return TRL[k].w>0}).length;
   b.textContent=ks.length+" trailers, "+ww+" with a light weight · "+TRL_META.src+(TRL_META.u?" · saved "+new Date(TRL_META.u).toLocaleDateString([],{month:"short",day:"numeric"})+(TRL_META.by?" by "+TRL_META.by:""):"")}
