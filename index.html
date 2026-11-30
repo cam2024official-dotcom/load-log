@@ -4983,14 +4983,14 @@ $("bk_csv").onclick=bkCsv;
    Trucks drive the yard roads (IG_N / IG_E, igPath); the trailer follows the hitch. Orders use real
    History loads only as a reference (products, gallon sizes, trailer numbers). Saved on this phone only
    (tcw-idle-v1); nothing goes to Firebase. Offline earnings when you come back (75%, up to 8 hours). */
-var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v121";
+var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v122";
 /* Yard geometry (v121): more room between lanes and every turn rounded (igSmooth), dirt roads.
    Top road y 120 (two-way), trailer lane x 118 (two-way), scale lane x 180 (south only), bottom road y 600,
    station lane x 276 (north only: water stations, then acid), gate road x 118 below y 600. */
-var LG_TX=[184,209,234,259,284,309,334],LG_TY=[170,222,274,326,378],LG_TL=80,IG_R=26,IG_PY=58;
-var IG_SAY=[190,250,310],IG_SWY=[390,450,510];
-var IG_N={A:[118,120],B:[200,120],C:[276,120],S:[200,265],E:[200,600],F:[276,600],G:[118,600],X:[118,690]};
-LG_TY.forEach(function(y,i){IG_N["R"+i]=[118,y]});IG_SAY.forEach(function(y,i){IG_N["SA"+i]=[276,y]});IG_SWY.forEach(function(y,i){IG_N["SW"+i]=[276,y]});
+var LG_TX=[182,206,230,254,278,302,326],LG_TY=[172,224,276,328,380,432,484],LG_TL=80,IG_R=45,IG_PY=58,IG_H=880;
+var IG_SAY=[320,380,440],IG_SWY=[540,600,660];
+var IG_N={A:[118,120],B:[200,120],C:[290,120],S:[200,430],E:[200,760],F:[290,760],G:[118,760],X:[118,840]};
+LG_TY.forEach(function(y,i){IG_N["R"+i]=[118,y]});IG_SAY.forEach(function(y,i){IG_N["SA"+i]=[290,y]});IG_SWY.forEach(function(y,i){IG_N["SW"+i]=[290,y]});
 /* One-way loop so trucks never turn around; a third element of 1 marks a one-way edge */
 var IG_E=[["A","B"],["B","C"],["A","R0"],["R0","R1"],["R1","R2"],["R2","R3"],["R3","R4"],
   ["B","S",1],["S","E",1],["E","F",1],["F","SW2",1],["SW2","SW1",1],["SW1","SW0",1],["SW0","SA2",1],["SA2","SA1",1],["SA1","SA0",1],["SA0","C",1],["E","G",1],["G","X",1]];
@@ -5005,7 +5005,7 @@ function igSmoothPts(P){var out=[P[0]];for(var i=1;i<P.length;i++){var c=P[i];
 /* Keep right on the two-way roads (top road, trailer lane): every point on them shifts IG_W to the right of
    the way the truck is going, so oncoming trucks pass side by side instead of meeting head-on. */
 var IG_W=8;
-function igLaneOff(P){var out=P.map(function(q){return Object.assign({},q)}),tw=function(a,b){return (Math.abs(a.y-120)<9&&Math.abs(b.y-120)<9)||(Math.abs(a.x-118)<9&&Math.abs(b.x-118)<9&&a.y<=412&&b.y<=412)};
+function igLaneOff(P){var out=P.map(function(q){return Object.assign({},q)}),tw=function(a,b){return (Math.abs(a.y-120)<9&&Math.abs(b.y-120)<9)||(Math.abs(a.x-118)<9&&Math.abs(b.x-118)<9&&a.y<=520&&b.y<=520)};
   for(var i=1;i<P.length;i++){var c=P[i];if(c.rev||c.noff)continue;var ns=[];[[i-1,i],[i,i+1]].forEach(function(sg){var a=P[sg[0]],b=P[sg[1]];if(!a||!b||a.rev||b.rev||!tw(a,b))return;var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.5)return;ns.push([-dy/d,dx/d])});
     if(!ns.length)continue;var ox,oy;if(ns.length===1){ox=ns[0][0]*IG_W;oy=ns[0][1]*IG_W}else{var k=1+ns[0][0]*ns[1][0]+ns[0][1]*ns[1][1];if(k<.2){ox=ns[1][0]*IG_W;oy=ns[1][1]*IG_W}else{ox=(ns[0][0]+ns[1][0])*IG_W/k;oy=(ns[0][1]+ns[1][1])*IG_W/k}}
     out[i].x+=ox;out[i].y+=oy}return out}
@@ -5071,12 +5071,12 @@ function igAddRig(name,you){var i=IG.rigs.length,sp=Math.min(i,LG_TX.length-1);v
   IG.rigs.push(r);igStart(r,"tk");return r}
 function igAuto(r){return !r.you||!!IGS.auto}
 function igStart(r,st){r.next=st;r.blk="";if(!igAuto(r)){r.wait=true;return}igGo(r,st)}
-function igRoute(r,to){var L=[],from=r.at;if(/^P/.test(from)){var i=+from.slice(1),px=LG_TX[i];L.push({x:px,y:120});from=px>276?"C":px>200?"B":"A"}
+function igRoute(r,to){var L=[],from=r.at;if(/^P/.test(from)){var i=+from.slice(1),px=LG_TX[i];L.push({x:px,y:120});from=px>290?"C":px>200?"B":"A"}
   else if(/^H/.test(from)){var j=+from.slice(1),y=LG_TY[j];L=L.concat(igQuad({x:r.x,y:y},{x:118+IG_W,y:y},{x:118+IG_W,y:y-22},2).map(function(q){q.noff=1;return q}));from="R"+j}
   igPath(from,to).slice(1).forEach(function(k){L.push({x:IG_N[k][0],y:IG_N[k][1]})});return L}
 function igGo(r,st){r.wait=false;r.st=st;r.blk="";
   if(st==="tk"){r.o=igOrder();igWork(r);return}
-  if(st==="hook"){var used={};IG.rigs.forEach(function(q){if(q.slot>=0)used[q.slot]=1});var free=[0,1,2,3,4].filter(function(j){return !used[j]});
+  if(st==="hook"){var used={};IG.rigs.forEach(function(q){if(q.slot>=0)used[q.slot]=1});var free=LG_TY.map(function(y,i){return i}).filter(function(j){return !used[j]});
     if(!free.length){r.blk="Waiting for a trailer";r.st="wait:hook";return}var j=free[Math.floor(Math.random()*free.length)];r.slot=j;r.o.tr=IG.trl[j];
     var yj=LG_TY[j],L=igRoute(r,"R"+j);L.push({x:118,y:yj+30});L=igSmooth(r,L).concat(igQuad({x:118-IG_W,y:yj+30},{x:118-IG_W,y:yj},{x:LG_TL+21,y:yj},1,1));r.legs=L;r.goAt="H"+j;return}
   if(st==="sin"||st==="sout"){r.legs=igSmooth(r,igRoute(r,"S"));r.goAt="S";return}
@@ -5089,9 +5089,9 @@ function igDone(r){var st=r.st;
   if(st==="hook"){r.mode="rig";r.tr={x:12,y:LG_TY[r.slot],a:0};igTrlShow(r.slot,false)}
   if(st==="fa"||st==="fw"){IG.busy[st==="fa"?"a":"w"][r.sta]=null;r.sta=-1}
   if(st==="gate"){var o=r.o,pay=o.pay;IGS.cash+=pay;IGS.tot.l++;IGS.tot.g+=o.gal;IGS.tot.e+=pay;IG.earn.push([Date.now(),pay]);igFloat(r,"+"+igMoney(pay)+(o.rush?" RUSH":""));
-    if(r.slot>=0){IG.trl[r.slot]=igPickTrl();igTrlShow(r.slot,true)}r.slot=-1;r.st="leave";r.legs=[{x:118,y:790}];r.goAt=null;igPanel(true);return}
+    if(r.slot>=0){IG.trl[r.slot]=igPickTrl();igTrlShow(r.slot,true)}r.slot=-1;r.st="leave";r.legs=[{x:118,y:IG_H+60}];r.goAt=null;igPanel(true);return}
   igStart(r,igNextStage(st,r.o))}
-function igArrive(r){if(r.goAt)r.at=r.goAt;igWork(r)}
+function igArrive(r){r.exitGo=false;if(r.goAt)r.at=r.goAt;igWork(r)}
 function igRespawn(r){r.mode="truck";r.tr=null;r.x=LG_TX[r.spot];r.y=IG_PY;r.ang=90;r.at="P"+r.spot;r.o=null;r.st="idle";igStart(r,"tk")}
 function igPickTrl(){var t=igTrls(),used={};IG.trl&&IG.trl.forEach(function(x){used[x]=1});var f=t.filter(function(x){return !used[x]});return (f.length?f:t)[Math.floor(Math.random()*(f.length?f:t).length)]||"700"}
 /* ---- you: tap to do the next step, tap to work faster ---- */
@@ -5101,9 +5101,10 @@ function igTick(t){var g=IG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
   g.rigs.forEach(function(r){
     if(/^wait:/.test(r.st)){r.blkT=(r.blkT||0)+dt;if(r.blkT>.5){r.blkT=0;igGo(r,r.st.slice(5))}}
     if(r.legs.length){var lg=r.legs[0],dx=lg.x-r.x,dy=lg.y-r.y,d=Math.hypot(dx,dy),want=d>.5?Math.atan2(dy,dx)*180/Math.PI+(lg.rev?180:0):r.ang,df=((want-r.ang)%360+540)%360-180,mt=540*dt;
+      if(!lg.rev&&igZoneWait(r,lg)&&r.bw<90){r.bw+=dt;return}
       var bq=igBlocked(r,lg.rev),held=!!bq;if(held&&bq.legs.length&&r.i<bq.i&&igBlocked(bq,bq.legs[0].rev)===r)held=false;
       if(held&&r.bw<90){r.bw+=dt;return}if(!held)r.bw=0;
-      r.ang+=Math.max(-mt,Math.min(mt,df));var sp=(lg.rev?60:170)*dt*(Math.abs(df)>50?.4:1);if(d<=sp){r.x=lg.x;r.y=lg.y;r.legs.shift()}else{r.x+=dx/d*sp;r.y+=dy/d*sp}igFollow(r);
+      r.ang+=Math.max(-mt,Math.min(mt,df));var sp=(lg.rev?65:215)*dt*(Math.abs(df)>50?.4:1);if(d<=sp){r.x=lg.x;r.y=lg.y;r.legs.shift()}else{r.x+=dx/d*sp;r.y+=dy/d*sp}igFollow(r);
       if(!r.legs.length){if(r.st==="leave")igRespawn(r);else igArrive(r)}}
     else{
       if(r.work>0){r.work-=dt*(r.you?1:igCrewSp());if(r.work<=0){r.work=0;igDone(r)}}
@@ -5118,15 +5119,36 @@ function igTick(t){var g=IG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
    the lower-numbered one goes first), a truck parked at a water station waiting for an acid station can be passed, and a truck held
    for 90 s eases through as a last resort. */
 function igBlocked(r,rev){var mv=r.ang+(rev?180:0),a=mv*Math.PI/180,hx=Math.cos(a),hy=Math.sin(a),fx=r.x+hx*12,fy=r.y+hy*12;
-  for(var i=0;i<IG.rigs.length;i++){var q=IG.rigs[i];if(q===r||q.st==="leave"&&q.y>744)continue;if(/^wait:/.test(q.st)&&q.at!=="S")continue;
+  for(var i=0;i<IG.rigs.length;i++){var q=IG.rigs[i];if(q===r||q.st==="leave"&&q.y>IG_H)continue;if(/^wait:/.test(q.st)&&q.at!=="S")continue;
     var qmv=q.ang+(q.legs.length&&q.legs[0].rev?180:0);if(Math.abs(((qmv-mv)%360+540)%360-180)>135)continue;
     var pts=[[q.x,q.y,q.ang],[q.x-Math.cos(q.ang*Math.PI/180)*12,q.y-Math.sin(q.ang*Math.PI/180)*12,q.ang]];
     pts.push([q.x+Math.cos(q.ang*Math.PI/180)*12,q.y+Math.sin(q.ang*Math.PI/180)*12,q.ang]);
     if(q.mode==="rig"&&q.tr){var ta=q.tr.a*Math.PI/180;for(var m=0;m<=LG_TL;m+=8)pts.push([q.tr.x+Math.cos(ta)*m,q.tr.y+Math.sin(ta)*m,q.tr.a])}
     for(var k=0;k<pts.length;k++){var pt=pts[k],dd=Math.abs(((pt[2]-mv)%360+540)%360-180);if(dd>135)continue;var vx=pt[0]-fx,vy=pt[1]-fy,al=vx*hx+vy*hy,lat=Math.abs(vx*hy-vy*hx);
       if(al>-4&&al<16&&lat<11)return q}}return null}
-function igFollow(r){if(r.mode!=="rig"||!r.tr)return;var a=r.ang*Math.PI/180,hx=r.x-Math.cos(a)*9,hy=r.y-Math.sin(a)*9,dx=hx-r.tr.x,dy=hy-r.tr.y,d=Math.hypot(dx,dy)||1;
-  r.tr.x=hx-dx/d*LG_TL;r.tr.y=hy-dy/d*LG_TL;r.tr.a=Math.atan2(dy,dx)*180/Math.PI}
+/* Trailer follows the hitch (v122): it pivots on its rear axle, IG_AX behind the kingpin, like a real
+   tandem trailer, so it straightens within about a trailer length after a turn and cuts corners less. */
+var IG_AX=38;
+/* One truck at a time through the corners where traffic merges into the scale lane (B) and out of the
+   station lane (C): a truck about to enter waits while another truck (cab or trailer) is in the corner. */
+var IG_Z=[{x:200,y:120,r:58,o:null},{x:290,y:120,r:58,o:null}];
+function igIn(z,x,y){return Math.hypot(x-z.x,y-z.y)<z.r}
+function igRigIn(z,q){return igIn(z,q.x,q.y)||(q.mode==="rig"&&q.tr&&(igIn(z,q.tr.x,q.tr.y)||igIn(z,q.tr.px,q.tr.py)))}
+function igZoneWait(r,lg){
+  /* pulling out of a trailer slot: wait until the lane beside the slot is clear */
+  if(/^H/.test(r.at)&&r.x<116&&!r.exitGo){var yj=LG_TY[+r.at.slice(1)];for(var k2=0;k2<IG.rigs.length;k2++){var q2=IG.rigs[k2];if(q2!==r&&q2.x>=106&&q2.x<=134&&Math.abs(q2.y-yj)<95&&!(/^H/.test(q2.at)&&(!q2.legs.length||q2.i>r.i)))return true}r.exitGo=true}
+  /* coming down the trailer lane: yield to a truck pulling out of a slot just ahead */
+  if(!/^H/.test(r.at)&&Math.abs(r.x-(118-IG_W))<9&&Math.abs(((r.ang-90)%360+540)%360-180)<40){for(var k3=0;k3<IG.rigs.length;k3++){var q3=IG.rigs[k3];if(q3!==r&&/^H/.test(q3.at)&&q3.exitGo&&q3.legs.length&&q3.x<136&&q3.y>r.y-20&&q3.y<r.y+110)return true}}
+  for(var i=0;i<IG_Z.length;i++){var z=IG_Z[i];
+    if(z.o!=null){var ow=IG.rigs[z.o];if(!ow||(!igRigIn(z,ow)&&!(ow.legs.length&&igIn(z,ow.legs[0].x,ow.legs[0].y))))z.o=null}
+    if(igIn(z,r.x,r.y)||!igIn(z,lg.x,lg.y))continue;
+    if(z.o!=null&&z.o!==r.i)return true;
+    for(var k=0;k<IG.rigs.length;k++){var q=IG.rigs[k];if(q!==r&&igRigIn(z,q))return true}
+    z.o=r.i}return false}
+function igFollow(r){if(r.mode!=="rig"||!r.tr)return;var a=r.ang*Math.PI/180,hx=r.x-Math.cos(a)*9,hy=r.y-Math.sin(a)*9,t=r.tr;
+  if(t.px==null){var t0=t.a*Math.PI/180;t.px=hx-Math.cos(t0)*IG_AX;t.py=hy-Math.sin(t0)*IG_AX}
+  var dx=hx-t.px,dy=hy-t.py,d=Math.hypot(dx,dy)||1;t.px=hx-dx/d*IG_AX;t.py=hy-dy/d*IG_AX;var ta=Math.atan2(dy,dx);
+  t.a=ta*180/Math.PI;t.x=hx-Math.cos(ta)*LG_TL;t.y=hy-Math.sin(ta)*LG_TL}
 /* ---- art ---- */
 function lgCab(c,red){return '<rect x="-15" y="-7" width="12" height="14" rx="1" class="lgfrm"/><circle cx="-9" cy="0" r="4.5" class="lgfw5"/>'+
   '<rect x="-14" y="-12" width="8" height="3" rx="1" class="lgtire"/><rect x="-14" y="9" width="8" height="3" rx="1" class="lgtire"/><rect x="7" y="-12" width="6" height="3" rx="1" class="lgtire"/><rect x="7" y="9" width="6" height="3" rx="1" class="lgtire"/>'+
@@ -5150,52 +5172,52 @@ function igMap(){var h='<defs><filter id="lgsh" x="-20%" y="-20%" width="150%" h
   '<radialGradient id="lgtnA" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#c9971b"/></radialGradient>'+
   '<radialGradient id="lgtnW" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#dff0ff"/><stop offset="1" stop-color="#3a86c8"/></radialGradient>'+
   '<radialGradient id="lgglow"><stop offset="0" stop-color="#fff2b0" stop-opacity=".5"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs>';
-  h+='<rect width="360" height="744" fill="url(#lggrv)"/><rect x="4" y="4" width="352" height="736" rx="6" class="lgfence"/>';
+  h+='<rect width="360" height="880" fill="url(#lggrv)"/><rect x="4" y="4" width="352" height="872" rx="6" class="lgfence"/>';
   /* pads under the buildings and stations */
-  h+='<rect x="6" y="6" width="108" height="92" class="lgconc"/><rect x="168" y="8" width="184" height="92" class="lgconc"/><rect x="290" y="158" width="64" height="384" class="lgconc"/>';
-  /* dirt roads: an edge, the dirt itself, and a worn track down the middle */
-  var roads=[[[4,120],[356,120]],[[156,120],[118,120],[118,404]],[[244,120],[200,120],[200,600],[276,600],[276,120],[250,120]],[[200,560],[200,600],[118,600],[118,744]]];
+  h+='<rect x="6" y="6" width="108" height="92" class="lgconc"/><rect x="166" y="8" width="186" height="92" class="lgconc"/><rect x="304" y="288" width="50" height="404" class="lgconc"/>';
+  /* dirt roads (two-way top road and trailer lane are wider) */
+  var roads=[[[4,120],[356,120]],[[164,120],[118,120],[118,524]],[[250,120],[200,120],[200,760],[290,760],[290,120],[250,120]],[[200,710],[200,760],[118,760],[118,880]]];
   var ds=roads.map(igRoadD);
-  h+=ds.map(function(d,i){return '<path d="'+d+'" class="igrd0'+(i<2?' w2':'')+'"/>'}).join("")+ds.map(function(d,i){return '<path d="'+d+'" class="igrd1'+(i<2?' w2':'')+'"/>'}).join("")+ds.slice(0,4).map(function(d,i){return '<path d="'+d+'" class="igrd2'+(i<2?' w2':'')+'"/>'}).join("");
-  [[150,98],[230,140],[300,140],[150,620],[300,620],[140,712]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="22" fill="url(#lgglow)"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" class="lgpole"/>'});
+  h+=ds.map(function(d,i){return '<path d="'+d+'" class="igrd0'+(i<2?' w2':'')+'"/>'}).join("")+ds.map(function(d,i){return '<path d="'+d+'" class="igrd1'+(i<2?' w2':'')+'"/>'}).join("")+ds.map(function(d,i){return '<path d="'+d+'" class="igrd2'+(i<2?' w2':'')+'"/>'}).join("");
+  [[150,98],[236,150],[250,330],[250,600],[160,790],[250,790],[140,860]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="22" fill="url(#lgglow)"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" class="lgpole"/>'});
   /* Dispatch, with a rush order bubble when one comes in */
   h+='<g data-ig="disp"><rect x="10" y="10" width="100" height="72" rx="2" class="lgbld" filter="url(#lgsh)"/><rect x="14" y="14" width="92" height="64" rx="1" class="lgrooft"/>'+
     '<rect x="22" y="20" width="16" height="11" class="lgac"/><rect x="25" y="23" width="10" height="5" class="lgacf"/><rect x="84" y="20" width="14" height="9" class="lgac"/>'+
     '<rect x="51" y="78" width="18" height="6" class="lgdoor"/><rect x="34" y="42" width="52" height="16" rx="2" class="lgsignb"/><text x="60" y="54" class="lgtx lgw2">DISPATCH</text>'+
     '<line x1="104" y1="96" x2="104" y2="74" class="lgflagp"/><path d="M104 74 h9 v6 h-9 z" class="lgflag"/></g>'+
     '<g id="ig_rush" data-ig="rush" class="igrush" style="display:none"><circle cx="92" cy="24" r="17" class="igrb"/><text x="92" y="22" class="igrt">RUSH</text><text x="92" y="31" class="igrt2">TAP ×2</text></g>';
-  /* truck lot with a fuel island */
-  h+='<rect x="170" y="10" width="180" height="88" rx="2" class="lglot"/><text x="260" y="22" class="lgtl lgdk2">TRUCKS</text>';
-  LG_TX.forEach(function(x,i){h+='<rect x="'+(x-10)+'" y="80" width="20" height="3" class="lgwstop"/>'+(i?'<line x1="'+(x-12.5)+'" y1="30" x2="'+(x-12.5)+'" y2="92" class="lgstall"/>':'')});
-  h+='<rect x="124" y="30" width="36" height="44" rx="3" class="igisl"/><g filter="url(#lgsh)"><rect x="136" y="38" width="12" height="16" rx="2" class="igpump"/></g><rect x="138" y="41" width="8" height="5" class="lgled"/><text x="142" y="66" class="lgts lgb igl">DIESEL</text>';
-  /* trailer lot */
-  h+='<rect x="6" y="146" width="112" height="256" rx="4" fill="url(#igdirt)" class="igdpad"/><rect x="6" y="146" width="98" height="256" rx="2" class="lglot"/><text x="55" y="414" class="lgtl lgdk2">TRAILERS</text>';
+  /* truck lot, one spot per truck, and the fuel island */
+  h+='<rect x="168" y="10" width="182" height="88" rx="2" class="lglot"/><text x="254" y="22" class="lgtl lgdk2">TRUCKS</text>';
+  LG_TX.forEach(function(x,i){h+='<rect x="'+(x-10)+'" y="80" width="20" height="3" class="lgwstop"/>'+(i?'<line x1="'+(x-12)+'" y1="30" x2="'+(x-12)+'" y2="92" class="lgstall"/>':'')});
+  h+='<rect x="124" y="30" width="34" height="44" rx="3" class="igisl"/><g filter="url(#lgsh)"><rect x="135" y="38" width="12" height="16" rx="2" class="igpump"/></g><rect x="137" y="41" width="8" height="5" class="lgled"/><text x="141" y="66" class="lgts lgb igl">DIESEL</text>';
+  /* trailer lot (dirt) */
+  h+='<rect x="6" y="146" width="112" height="364" rx="4" fill="url(#igdirt)" class="igdpad"/><rect x="6" y="146" width="98" height="364" rx="2" class="lglot"/><text x="55" y="522" class="lgtl lgdk2">TRAILERS</text>';
   LG_TY.forEach(function(y,i){h+='<g id="ig_ts'+i+'"><g id="ig_tsg'+i+'" filter="url(#lgsh)" transform="translate(12 '+y+')">'+lgTrlArt(LG_TL,igComp(IG.trl[i]))+'<rect x="'+(LG_TL-4)+'" y="-4" width="4" height="8" class="lgfrm"/></g>'+
     '<rect x="31" y="'+(y+13)+'" width="42" height="12" rx="2" class="lgplate"/><text x="52" y="'+(y+22)+'" class="lgts lgdk lgb" id="ig_tst'+i+'">'+esc(IG.trl[i])+'</text></g>'});
   /* tank farm, windsock, pipe bridge to the stations */
-  h+='<rect x="8" y="432" width="94" height="128" rx="3" class="lgberm2"/><text x="55" y="572" class="lgtl lgdk2">TANK FARM</text>';
-  [[32,460,"36%","A"],[78,460,"36%","A"],[32,520,"H2O","W"],[78,520,"H2O","W"]].forEach(function(q){h+='<g filter="url(#lgsh)"><circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" fill="url(#lgtn'+q[3]+')" class="lgtk4"/></g><circle cx="'+q[0]+'" cy="'+q[1]+'" r="13" class="lgtk3i"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
-  h+='<line x1="20" y1="600" x2="20" y2="620" class="lgflagp"/><path d="M20 600 l14 2 v4 l-14 2 z" class="lgsock"/>';
-  h+='<path d="M102 548 H350 V190 H338" class="lgpipe a"/><path d="M102 556 H344 V390 H338" class="lgpipe w"/>';
-  [187,213,263,289].forEach(function(x){h+='<rect x="'+(x-1.5)+'" y="542" width="3" height="20" class="lgsup"/>'});
-  /* scale and scale house */
-  h+='<rect x="189" y="192" width="22" height="8" class="lgramp"/><rect x="189" y="330" width="22" height="8" class="lgramp"/><rect x="189" y="200" width="22" height="130" fill="url(#lgchk)" class="lgscl2"/><text x="200" y="269" class="lgtx lgw2" transform="rotate(-90 200 265)">SCALE</text>';
-  h+='<g filter="url(#lgsh)"><rect x="148" y="245" width="30" height="40" rx="2" class="lgbld"/></g><rect x="173" y="254" width="5" height="18" class="lgwin2"/><rect x="151" y="250" width="20" height="10" rx="1" class="lgled"/><text x="161" y="257.5" class="lgledt">READY</text>';
+  h+='<rect x="8" y="560" width="94" height="128" rx="3" class="lgberm2"/><text x="55" y="700" class="lgtl lgdk2">TANK FARM</text>';
+  [[32,588,"36%","A"],[78,588,"36%","A"],[32,648,"H2O","W"],[78,648,"H2O","W"]].forEach(function(q){h+='<g filter="url(#lgsh)"><circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" fill="url(#lgtn'+q[3]+')" class="lgtk4"/></g><circle cx="'+q[0]+'" cy="'+q[1]+'" r="13" class="lgtk3i"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" class="lgts lgdk lgb">'+q[2]+'</text>'});
+  h+='<line x1="20" y1="740" x2="20" y2="760" class="lgflagp"/><path d="M20 740 l14 2 v4 l-14 2 z" class="lgsock"/>';
+  h+='<path d="M102 704 H352 V320 H344" class="lgpipe a"/><path d="M102 712 H346 V540 H344" class="lgpipe w"/>';
+  [183,217,273,307].forEach(function(x){h+='<rect x="'+(x-1.5)+'" y="698" width="3" height="20" class="lgsup"/>'});
+  /* scale well down its lane (room for a line of trucks to straighten out), scale house */
+  h+='<rect x="189" y="357" width="22" height="8" class="lgramp"/><rect x="189" y="495" width="22" height="8" class="lgramp"/><rect x="189" y="365" width="22" height="130" fill="url(#lgchk)" class="lgscl2"/><text x="200" y="434" class="lgtx lgw2" transform="rotate(-90 200 430)">SCALE</text>';
+  h+='<g filter="url(#lgsh)"><rect x="146" y="410" width="30" height="40" rx="2" class="lgbld"/></g><rect x="171" y="419" width="5" height="18" class="lgwin2"/><rect x="149" y="415" width="20" height="10" rx="1" class="lgled"/><text x="159" y="422.5" class="lgledt">READY</text>';
   /* stations: water first on the way up the lane, then acid */
-  var stn=function(id,y,lbl,gr,open){if(!open)return '<rect x="294" y="'+(y-26)+'" width="58" height="52" rx="2" class="iglock"/><text x="323" y="'+(y-2)+'" class="lgts lgb igl">'+lbl+'</text><text x="323" y="'+(y+10)+'" class="lgts igl">🔒 Upgrades</text>';
-    return '<g id="'+id+'" class="igst"><rect x="260" y="'+(y-27)+'" width="94" height="54" rx="2" class="lgcanopy"/><rect x="292" y="'+(y-22)+'" width="12" height="36" fill="url(#lgcw)" class="lgcwo"/><path d="M292 '+(y+14)+' h12 v8 h-12 M292 '+(y+18)+' h12" class="lgstair"/>'+
-      '<line x1="298" y1="'+y+'" x2="282" y2="'+y+'" class="lgarm igarm"/><circle cx="281" cy="'+y+'" r="3" class="lgnoz"/><g filter="url(#lgsh)"><circle cx="328" cy="'+(y-6)+'" r="13" fill="url(#lgtn'+gr+')" class="lgtk4"/></g>'+
-      '<text x="328" y="'+(y+19)+'" class="lgts lgb">'+lbl+'</text></g>'};
+  var stn=function(id,y,lbl,gr,open){if(!open)return '<rect x="308" y="'+(y-26)+'" width="44" height="52" rx="2" class="iglock"/><text x="330" y="'+(y-2)+'" class="lgts lgb igl">'+lbl+'</text><text x="330" y="'+(y+10)+'" class="lgts igl">🔒</text>';
+    return '<g id="'+id+'" class="igst"><rect x="274" y="'+(y-27)+'" width="80" height="54" rx="2" class="lgcanopy"/><rect x="306" y="'+(y-22)+'" width="10" height="36" fill="url(#lgcw)" class="lgcwo"/><path d="M306 '+(y+14)+' h10 v8 h-10 M306 '+(y+18)+' h10" class="lgstair"/>'+
+      '<line x1="311" y1="'+y+'" x2="296" y2="'+y+'" class="lgarm igarm"/><circle cx="295" cy="'+y+'" r="3" class="lgnoz"/><g filter="url(#lgsh)"><circle cx="335" cy="'+(y-6)+'" r="12" fill="url(#lgtn'+gr+')" class="lgtk4"/></g>'+
+      '<text x="335" y="'+(y+19)+'" class="lgts lgb">'+lbl+'</text></g>'};
   IG_SAY.forEach(function(y,k){h+=stn("ig_sa"+k,y,"ACID "+(k+1),"A",k<IGS.sa)});IG_SWY.forEach(function(y,k){h+=stn("ig_sw"+k,y,"WATER "+(k+1),"W",k<IGS.sw)});
   /* employee parking */
-  h+='<rect x="206" y="636" width="146" height="78" rx="2" class="lgconc"/><rect x="206" y="636" width="146" height="78" rx="2" class="lglot"/><text x="279" y="728" class="lgtl lgdk2">PARKING</text>';
-  [["#b8433a",226],["#2e5f9e",258],["#d9dde2",290],["#5b7a12",322]].forEach(function(q,i){h+='<g filter="url(#lgsh)"><rect x="'+(q[1]-9)+'" y="'+(i===2?690:652)+'" width="18" height="40" rx="6" fill="'+q[0]+'" class="lgcar"/><rect x="'+(q[1]-7)+'" y="'+((i===2?690:652)+6)+'" width="14" height="8" rx="2" class="lgwin"/></g>'});
-  [242,274,306].forEach(function(x){h+='<line x1="'+x+'" y1="640" x2="'+x+'" y2="710" class="lgstall"/>'});
+  h+='<rect x="212" y="790" width="140" height="78" rx="2" class="lgconc"/><rect x="212" y="790" width="140" height="78" rx="2" class="lglot"/><text x="282" y="786" class="lgtl lgdk2">PARKING</text>';
+  [["#b8433a",232],["#2e5f9e",264],["#d9dde2",296],["#5b7a12",328]].forEach(function(q,i){h+='<g filter="url(#lgsh)"><rect x="'+(q[1]-9)+'" y="'+(i===2?822:800)+'" width="18" height="40" rx="6" fill="'+q[0]+'" class="lgcar"/><rect x="'+(q[1]-7)+'" y="'+((i===2?822:800)+6)+'" width="14" height="8" rx="2" class="lgwin"/></g>'});
+  [248,280,312].forEach(function(x){h+='<line x1="'+x+'" y1="794" x2="'+x+'" y2="864" class="lgstall"/>'});
   /* scenery */
-  [[118,92],[160,92],[30,640],[64,668],[180,690],[230,580],[132,430],[238,170],[238,470],[160,170],[340,600]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5" class="lgbush"/><circle cx="'+(q[0]+4)+'" cy="'+(q[1]-2)+'" r="3.5" class="lgbush2"/>'});
+  [[118,92],[160,92],[30,780],[64,808],[180,840],[250,250],[250,500],[160,200],[160,620],[340,740],[60,540],[250,690]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5" class="lgbush"/><circle cx="'+(q[0]+4)+'" cy="'+(q[1]-2)+'" r="3.5" class="lgbush2"/>'});
   /* gate */
-  h+='<line x1="105" y1="678" x2="131" y2="678" class="lgstop"/><g filter="url(#lgsh)"><rect x="138" y="664" width="22" height="20" rx="2" class="lgbld"/></g><rect x="141" y="667" width="16" height="6" class="lgwin2"/><text x="149" y="696" class="lgts lgdk lgb">GATE</text>'+
-    '<rect x="105" y="684" width="30" height="4" fill="url(#lgstr)" id="ig_garm" class="lggarm"/><circle cx="134" cy="686" r="3" class="lgpole"/>';
+  h+='<line x1="105" y1="818" x2="131" y2="818" class="lgstop"/><g filter="url(#lgsh)"><rect x="140" y="804" width="22" height="20" rx="2" class="lgbld"/></g><rect x="143" y="807" width="16" height="6" class="lgwin2"/><text x="151" y="836" class="lgts lgdk lgb">GATE</text>'+
+    '<rect x="105" y="824" width="30" height="4" fill="url(#lgstr)" id="ig_garm" class="lggarm"/><circle cx="134" cy="826" r="3" class="lgpole"/>';
   return h}
 /* moving layer: rigs with name tags and work bars, busy stations, gate arm, rush bubble */
 function igDraw(){var g=IG,dyn=$("ig_dyn");if(!dyn)return;
@@ -5208,15 +5230,15 @@ function igDraw(){var g=IG,dyn=$("ig_dyn");if(!dyn)return;
     if(l)l.setAttribute("transform","translate("+r.x.toFixed(1)+" "+(r.y-22).toFixed(1)+")");
     if(b)b.setAttribute("width",r.work>0&&r.dur?(32*(1-r.work/r.dur)).toFixed(1):(r.wait?32:0));if(b)b.classList.toggle("tap",!!r.wait)});
   ["a","w"].forEach(function(k){for(var q=0;q<3;q++){var e=$("ig_s"+k+q);if(e){var who=g.busy[k][q],r=who!=null?g.rigs[who]:null;e.classList.toggle("busy",!!(r&&r.st===(k==="a"?"fa":"fw")&&r.work>0))}}});
-  var ga=$("ig_garm");if(ga){var open=g.rigs.some(function(r){return r.st==="gate"||(r.st==="leave"&&r.y<744)});ga.setAttribute("transform",open?"rotate(-80 134 686)":"")}
+  var ga=$("ig_garm");if(ga){var open=g.rigs.some(function(r){return r.st==="gate"||(r.st==="leave"&&r.y<IG_H)});ga.setAttribute("transform",open?"rotate(-80 134 826)":"")}
   var rb=$("ig_rush");if(rb)rb.style.display=g.rush?"":"none"}
 function igFloat(r,txt){var dyn=$("ig_dyn");if(!dyn)return;var e=document.createElementNS("http://www.w3.org/2000/svg","text");e.setAttribute("x",r.x);e.setAttribute("y",r.y-30);e.setAttribute("class","igfl");e.textContent=txt;dyn.appendChild(e);setTimeout(function(){e.remove()},1600)}
 function igToast(t){var e=$("ig_msg");if(e){e.textContent=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on")}}
 /* ---- offline earnings ---- */
 function igRate(){var s=IGS,n=s.crew.length+(s.auto?1:0);if(!n)return 0;var ps=s.pr,ap=0,aa=0,aw=0;
   ps.forEach(function(p){var o={prod:p,gal:4800};var sp=splitOf(p,4800)||{acid:4800,parts:[]},wa=0;(sp.parts||[]).forEach(function(q){if(q[0]==="Water")wa+=q[1]});o.ta=sp.acid;o.tw=wa;ap+=igPay(o);aa+=o.ta/igAR();aw+=o.tw/igWR()});
-  ap/=ps.length;aa/=ps.length;aw/=ps.length;var fixed=30+2.5*igHK()+3*igHK()+5*igSC()+1.5*igHK(),cyc=(fixed+aa+aw)/igCrewSp(),lps=n/cyc;
-  lps=Math.min(lps,s.sa/Math.max(1,aa),aw>0?s.sw/aw:1e9);return lps*ap}
+  ap/=ps.length;aa/=ps.length;aw/=ps.length;var fixed=40+2.5*igHK()+3*igHK()+5*igSC()+1.5*igHK(),cyc=(fixed+aa+aw)/igCrewSp(),lps=n/cyc;
+  lps=Math.min(lps,s.sa/Math.max(1,aa),aw>0?s.sw/aw:1e9,1/(10+5*igSC()));return lps*ap}
 function igOffline(){var s=IGS,el=Math.min(8*3600,(Date.now()-(s.t||Date.now()))/1000);if(el<60)return null;var r=igRate()*.75;if(!(r>0))return null;var cash=Math.round(r*el),n=Math.round(cash/Math.max(1,igPay({prod:s.pr[s.pr.length-1],gal:4800})));
   s.cash+=cash;s.tot.e+=cash;s.tot.l+=n;return {sec:el,cash:cash,n:n}}
 /* ---- panel ---- */
@@ -5238,11 +5260,11 @@ function igPanel(force){var g=IG,s=IGS;if(!g||!$("ig_cash"))return;
 /* ---- start / stop ---- */
 function lgStop(){if(IG){IG.run=false;igSave()}cancelAnimationFrame(IG_RAF)}
 function lgHome(){if(IG)IG.run=false;cancelAnimationFrame(IG_RAF);IGS=igLoadSave();var off=igOffline();
-  IG={rigs:[],busy:{a:[null,null,null],w:[null,null,null]},trl:[],earn:[],run:true,last:performance.now(),lastP:0,lastS:Date.now(),rush:0,rushAt:Date.now()+60000,taps:0,dynSig:"",ref:null};
-  for(var j=0;j<5;j++)IG.trl.push(igPickTrl());
+  IG_Z.forEach(function(z){z.o=null});IG={rigs:[],busy:{a:[null,null,null],w:[null,null,null]},trl:[],earn:[],run:true,last:performance.now(),lastP:0,lastS:Date.now(),rush:0,rushAt:Date.now()+60000,taps:0,dynSig:"",ref:null};
+  for(var j=0;j<LG_TY.length;j++)IG.trl.push(igPickTrl());
   $("lg_body").innerHTML='<div class="ighd"><div><b id="ig_cash"></b><span id="ig_rate"></span></div><span id="ig_loads"></span></div>'+
     (off?'<section class="dcs igoff"><h2>While you were gone</h2><p style="margin:0">'+hm(off.sec*1000)+' away. Your crew loaded about <b>'+num(off.n)+'</b> trailer'+(off.n===1?'':'s')+' and earned <b>'+igMoney(off.cash)+'</b>.</p></section>':'')+
-    '<div class="lgmap igmap"><svg viewBox="0 0 360 744" id="ig_svg" role="img" aria-label="Yard"></svg><p class="igmsg" id="ig_msg"></p></div>'+
+    '<div class="lgmap igmap"><svg viewBox="0 0 360 880" id="ig_svg" role="img" aria-label="Yard"></svg><p class="igmsg" id="ig_msg"></p></div>'+
     '<section class="dcs" id="ig_you"></section>'+
     '<div class="igtabs" role="tablist"><button type="button" data-igtab="up" class="on">Upgrades<i id="ig_badge" hidden></i></button><button type="button" data-igtab="crew">Crew</button><button type="button" data-igtab="stats">Stats</button></div>'+
     '<section class="dcs igpane" id="igp_up"><div id="ig_ups"></div></section>'+
