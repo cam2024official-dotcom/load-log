@@ -808,6 +808,7 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .txbig{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px}.txbig b{font:700 52px/1 var(--display);color:var(--acc)}.txbig span{font-size:15px;color:var(--mute)}
 .txc.low .txbig b{color:var(--warn)}.txc.out .txbig b{color:var(--bad)}
 .txbar{height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}.txbar i{display:block;height:100%;background:#7a5a2e}
+.txdel{color:var(--bad);border-color:var(--bad)}
 .txl{list-style:none;margin:0;padding:0}.txl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.txl li:first-child{border-top:0}
 .txl span{display:flex;flex-direction:column;min-width:0}.txl small{font-size:13px;color:var(--mute)}.txl em{font:700 17px var(--display);font-style:normal;text-align:right;white-space:nowrap}.txl em small{display:block;font:500 12px var(--body)}
 /* My Stats (v107) */
@@ -1631,6 +1632,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>Loaded at the transloader and topped off at the acid tower? Tap both, then enter <b>Transloader acid</b>. Only that amount comes off the car; the tower is the rest.</li>
       <li>Coming up short after the transloader? Scale, open <b>Weight check</b> on your load and enter it under <b>Scale after the transloader</b>. It shows how many gallons of acid to top off at the tower to reach the target weight. When you end the load, tap <span class="kb">Use</span> under Transloader acid to fill it in from that weight.</li>
       <li>The Load Log shows the car and its gallons left under Railcars. It turns orange under 3,000 gal.</li>
+      <li>Leads can delete a test or mistaken car: <span class="kb">Delete this car</span> on the hooked-up car, or the × beside an earlier car. Its loads stay on the board and in History.</li>
       <li>Gallons off from the real car? Tap <span class="kb">Fix gallons left</span>. When the car's done, tap <span class="kb">Hook up next car</span> (or <span class="kb">Unhook car</span>).</li>
     </ol>
   </details>
@@ -5012,17 +5014,21 @@ function renderTx(){var box=$("tx_body");if(!box)return;var w=can()&&!!DL&&!DEMO
     h+='<section class="dcs txc'+(l<=0?' out':l<TX_LOW?' low':'')+'"><h2>Car '+esc(x.car)+'<small class="dcn">Hooked up '+txDT(+x.at)+(x.by?' by '+esc(x.by):'')+'</small></h2>'+
       '<div class="txbig"><b>'+num(Math.round(l))+'</b><span>gal left of '+num(Math.round(g))+'</span></div><div class="txbar"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+
       '<p class="note" style="margin:8px 0 0">'+ids.length+' load'+(ids.length===1?'':'s')+' · '+num(Math.round(txUsed(x)))+' gal pulled'+(l<=0?' · <b style="color:var(--bad)">more than the car started with: check the car and fix the gallons</b>':l<TX_LOW?' · <b>running low</b>':'')+(x.fx?' · gallons fixed '+txDT(+x.fx.t)+(x.fx.by?' by '+esc(x.fx.by):''):'')+'</p>'+
-      (w?'<div class="acts"><button type="button" data-tx="fix">Fix gallons left</button><button type="button" data-tx="off">Unhook car</button><button type="button" class="go" data-tx="hook">Hook up next car</button></div>':'')+'</section>';
+      (w?'<div class="acts"><button type="button" data-tx="fix">Fix gallons left</button><button type="button" data-tx="off">Unhook car</button><button type="button" class="go" data-tx="hook">Hook up next car</button></div>'+(canManage()?'<div class="acts"><button type="button" class="small txdel" data-tx="del" data-id="'+esc(TX.cur)+'">Delete this car</button></div>':''):'')+'</section>';
     h+='<section class="dcs"><h2>Pulled from this car</h2>'+(ids.length?'<ul class="txl">'+ids.map(function(id){var u=x.u[id];return '<li><span><b>'+esc(u.n||"Unnamed")+'</b><small>'+txDT(+u.t)+(u.l?' · '+esc(u.l):'')+'</small></span><em>'+num(u.g)+' gal</em></li>'}).join("")+'</ul>':'<p class="gn" style="margin:0">Nothing yet. Loads marked Transloader in the load weight window come off this car.</p>')+'</section>'}
   else if(!TXF)h+='<section class="dcs"><h2>No railcar hooked up</h2><p class="gn" style="margin:0 0 10px">Hook up the car on the transloader with its gallons. Every load marked Transloader comes off it, so you can see what\'s left.</p>'+(w?'<div class="acts"><button type="button" class="go" data-tx="hook">Hook up a railcar</button></div>':'')+'</section>';
   var old=Object.keys(TX.c).filter(function(k){return TX.c[k].off}).sort(function(a,b){return TX.c[b].off.t-TX.c[a].off.t});
-  if(old.length)h+='<section class="dcs"><h2>Earlier cars<small class="dcn">last 30 days</small></h2><ul class="txl">'+old.map(function(k){var c=TX.c[k],lf=txLeft(c);return '<li><span><b>Car '+esc(c.car)+'</b><small>'+txDT(+c.at)+' – '+txDT(+c.off.t)+' · started '+num(Math.round(parseFloat(c.g)||0))+' · '+Object.keys(c.u).length+' loads</small></span><em>'+num(Math.round(txUsed(c)))+' gal pulled<small>'+num(Math.round(lf))+' left</small></em></li>'}).join("")+'</ul></section>';
+  if(old.length)h+='<section class="dcs"><h2>Earlier cars<small class="dcn">last 30 days</small></h2><ul class="txl">'+old.map(function(k){var c=TX.c[k],lf=txLeft(c);return '<li><span><b>Car '+esc(c.car)+'</b><small>'+txDT(+c.at)+' – '+txDT(+c.off.t)+' · started '+num(Math.round(parseFloat(c.g)||0))+' · '+Object.keys(c.u).length+' loads</small></span><em>'+num(Math.round(txUsed(c)))+' gal pulled<small>'+num(Math.round(lf))+' left</small></em>'+(w&&canManage()?'<button type="button" class="dcx" data-tx="del" data-id="'+esc(k)+'" aria-label="Delete car '+esc(c.car)+'">×</button>':'')+'</li>'}).join("")+'</ul></section>';
   box.innerHTML=h;var f=$(TXF&&TXF.a==="hook"?"tx_car":"tx_g");if(TXF&&f&&!TXF.f){TXF.f=1;try{f.focus()}catch(e){}}}
 $("tx_body").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-tx]"):null;if(!b)return;var a=b.getAttribute("data-tx");
   if(a==="cancel"){TXF=null;renderTx();return}
   if(!can()||!DL||DEMO){toast("Not connected. Changes need a signal.");return}
   var x=TX.cur?TX.c[TX.cur]:null,now=Date.now(),p={};
   if(a==="hook"||a==="fix"){if(a==="fix"&&!x)return;TXF={a:a};renderTx();return}
+  /* Delete a car (v139, leads): for test or mistaken cars. Its loads stay as they are; they just aren't counted against any car. */
+  if(a==="del"){var did=b.getAttribute("data-id"),dc=TX.c[did];if(!dc||!canManage())return;
+    if(!confirm("Delete car "+dc.car+" from the Transloader page? Its "+Object.keys(dc.u).length+" load(s) stay on the board and in History; they just won't count against any car. This can't be undone."))return;
+    p["c/"+did]=null;if(TX.cur===did)p.cur=null;upd(TX_ID,p);toast("Car "+dc.car+" deleted.");return}
   if(a==="off"){if(!x||!confirm("Unhook car "+x.car+"? It has "+num(Math.round(txLeft(x)))+" gal left on the app."))return;
     p["c/"+TX.cur+"/off"]={t:now,by:txWho()};p.cur=null;upd(TX_ID,p);toast("Car "+x.car+" unhooked.");return}
   if(a==="save"&&TXF){var err=function(t){$("tx_err").textContent=t;$("tx_err").hidden=false},g=parseFloat($("tx_g").value);
