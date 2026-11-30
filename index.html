@@ -463,8 +463,9 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 #drawer{box-shadow:0 0 0 1px var(--line),8px 0 24px rgba(0,0,0,.18)}
 .chk{font-size:14px}.chk input{width:20px;height:20px}
 .tmr{font-size:20px!important;font-weight:600!important;letter-spacing:-.01em;white-space:nowrap}
-#drawer .thm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 18px 18px}
-#drawer .thm button{min-height:38px;padding:6px 0;text-align:center;font-size:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
+#drawer .thm{display:grid;grid-template-columns:auto repeat(3,1fr);align-items:center;gap:6px;padding:6px 18px}
+#drawer .thm span{padding-right:6px;font-size:15px;color:var(--ink)}
+#drawer .thm button{min-height:34px;padding:6px 0;text-align:center;font-size:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 #drawer .thm button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
 #drawer .navsep{padding:14px 18px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line);margin-top:12px}
 #v-lead .wrap{padding-top:12px}#v-lead .tools{display:flex;gap:10px;flex-wrap:wrap}
@@ -551,7 +552,9 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 .silist button[aria-pressed="true"]{background:var(--hl);border-color:var(--acc);border-left-color:var(--lc,#8a97a8)}
 .who{padding:12px 18px;border-top:1px solid var(--line);margin-top:12px;font-size:13px;color:var(--mute)}
 .who b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
-#drawer .who button{margin-top:8px;border:1px solid var(--line);border-radius:var(--r);min-height:40px;padding:6px 12px;text-align:center;font-size:14px}
+#drawer .dh+.who{margin-top:0;border-top:0;padding-top:4px}
+#drawer .who{display:flex;align-items:center;justify-content:space-between;gap:10px}#drawer .who[hidden]{display:none}
+#drawer .who button{flex:none;width:auto;margin-top:0!important;margin-top:8px;border:1px solid var(--line);border-radius:var(--r);min-height:40px;padding:6px 12px;text-align:center;font-size:14px}
 /* Roster logins (Lead Panel) */
 .pml{list-style:none;margin:0 0 10px;padding:0}
 .pml li{padding:10px 0;border-bottom:1px solid var(--line)}.pml li:last-child{border-bottom:0}
@@ -1814,15 +1817,17 @@ html.tvon,html.tvon body{overflow:hidden}
 <div id="scrim"></div>
 <nav id="drawer" aria-label="Sections" aria-hidden="true">
   <div class="dh"><b>Tarquin Coolpro</b><span>Loader hub</span></div>
+  <div class="who" id="who" hidden><span id="who_t"></span><button id="who_sw" type="button">Switch person</button></div>
+  <div class="navsep">Loading</div>
   <button type="button" data-view="log">Load Log</button>
-  <button type="button" data-view="ms">My Stats</button>
-  <button type="button" data-view="ask">Ask Tarquino</button>
-  <button type="button" data-view="dil">Acid Dilution</button>
   <button type="button" data-view="lw">Load Weight</button>
+  <button type="button" data-view="dil">Acid Dilution</button>
+  <button type="button" data-view="ask">Ask Tarquino</button>
+  <div class="navsep">Crew</div>
   <button type="button" data-view="chat">Crew Chat<span id="ch_badge" class="nb" hidden></span></button>
   <button type="button" data-view="sched">Schedule</button>
+  <button type="button" data-view="ms">My Stats</button>
   <button type="button" id="nav_tv">Shop TV board</button>
-  <button type="button" data-view="help">Help</button>
   <div class="navsep">Lead</div>
   <button type="button" data-view="lead">Lead Panel</button>
   <button type="button" data-view="ho">Shift Handoff</button>
@@ -1831,12 +1836,10 @@ html.tvon,html.tvon body{overflow:hidden}
   <button type="button" data-view="hist" id="nav_hist" hidden>History</button>
   <button type="button" data-view="tr" id="nav_tr" hidden>Training</button>
   <button type="button" id="nav_demo" hidden>Demo Board</button>
-  <div class="navsep">Feedback</div>
+  <div class="navsep">Help &amp; settings</div>
+  <button type="button" data-view="help">Help</button>
   <button type="button" data-view="fb">App feedback</button>
-  <div class="who" id="who" hidden><span id="who_t"></span><button id="who_sw" type="button">Switch person</button></div>
-  <div class="navsep">Theme on this device</div>
-  <div class="thm" id="thm" role="group" aria-label="Theme"><button type="button" data-thm="auto">Auto</button><button type="button" data-thm="light">Light</button><button type="button" data-thm="dark">Dark</button></div>
-  <div class="navsep">Crew log on this device</div>
+  <div class="thm" id="thm" role="group" aria-label="Theme on this device"><span>Theme</span><button type="button" data-thm="auto">Auto</button><button type="button" data-thm="light">Light</button><button type="button" data-thm="dark">Dark</button></div>
   <button type="button" id="nav_pin">Change crew PIN</button>
 </nav>
 <div id="tovview" hidden>
@@ -4935,7 +4938,7 @@ function renderMs(){var box=$("ms_body");if(!box)return;
   h+='<p class="note">Counts loads you finished as the loader. Load time leaves out pauses and loads under 5 minutes. Stats started with the last 7 days of History when this page was added.</p>';
   box.innerHTML=h;msBind()}
 function msBind(){var s2=$("ms_who");if(s2)s2.onchange=function(){MS_WHO=this.value;renderMs()}}
-/* ---- App feedback (v99): a short survey at the bottom of the menu. Anyone can send one (with their
+/* ---- App feedback (v99): a short survey in the menu (Help & settings since v134). Anyone can send one (with their
    name or without); leads see the results on the same page and can delete a response.
    _fb = {r:{fID:{t, n (name or ""), e (easy 1-5), h (helps 1-5), u ("Load Log|Water timer|..."),
    bad (confusing / annoying), add (would add or change)}}}. Responses are kept 180 days. ---- */
@@ -4979,7 +4982,7 @@ function renderFbRes(){var box=$("fb_res");if(!box)return;if(!canManage()){box.i
   var L=Object.keys(FB).map(function(k){return Object.assign({id:k},FB[k])}).sort(function(a,b){return b.t-a.t});
   var h='<section class="dcs fbr"><h2>Results <span class="dcn">'+L.length+' response'+(L.length===1?'':'s')+' · leads only</span></h2>';
   if(L.length)h+='<div class="fbpr"><button type="button" class="go" id="fb_print">Print or save PDF for management</button><label class="chk"><input type="checkbox" id="fb_nonm"'+(FB_NONM?' checked':'')+'> Leave names off the printout</label></div>';
-  if(!L.length){box.innerHTML=h+'<p class="note">No feedback yet. Ask the crew to open App feedback at the bottom of the menu.</p></section>';return}
+  if(!L.length){box.innerHTML=h+'<p class="note">No feedback yet. Ask the crew to open App feedback in the menu, under Help &amp; settings.</p></section>';return}
   var e=L.map(function(x){return +x.e}).filter(function(v){return v>0}),hp=L.map(function(x){return +x.h}).filter(function(v){return v>0}),uc={};
   L.forEach(function(x){String(x.u||"").split("|").forEach(function(u){if(u)uc[u]=(uc[u]||0)+1})});
   h+='<div class="fbs"><div><b>'+(e.length?fbAvg(e).toFixed(1):'–')+'</b><span>Easy to use (of 5)</span></div><div><b>'+(hp.length?fbAvg(hp).toFixed(1):'–')+'</b><span>Helps the shift (of 5)</span></div><div><b>'+L.length+'</b><span>Responses</span></div></div>';
