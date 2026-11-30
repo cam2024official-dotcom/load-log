@@ -538,6 +538,7 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 @media screen and (min-width:700px){.pinm.fin{align-items:center}}
 .finout{margin-top:12px}
 /* Acid from: acid tower or transloader (v135) */
+.txw{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid #7a5a2e;border-radius:var(--r);background:var(--bg)}
 .srcp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .srcp button{min-height:48px;font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 .srcp button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
@@ -798,6 +799,16 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 /* Daily Checklist & Assignment (v86) */
 .dc .dch{margin:4px 0 10px;color:var(--mute);font-size:14px}
 .dc .dch b{font:700 16px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+/* Transloader (v137) */
+.txstrip{display:flex;align-items:baseline;gap:10px;width:100%;margin:0 0 8px;padding:10px 12px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid #7a5a2e;border-radius:4px;color:var(--ink);min-height:0}
+.txstrip b{font:700 15px/1.1 var(--display);letter-spacing:.1em;text-transform:uppercase}.txstrip span{flex:1;font-size:14px;color:var(--mute)}.txstrip em{font:700 18px var(--display);font-style:normal;letter-spacing:.04em}
+.txstrip.low{border-left-color:var(--warn)}.txstrip.low em{color:var(--warn)}.txstrip.out{border-left-color:var(--bad)}.txstrip.out em{color:var(--bad)}
+.txc{border-left:6px solid #7a5a2e}.txc h2{flex-direction:column;align-items:flex-start;gap:2px}.txc.low{border-left-color:var(--warn)}.txc.out{border-left-color:var(--bad)}
+.txbig{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px}.txbig b{font:700 52px/1 var(--display);color:var(--acc)}.txbig span{font-size:15px;color:var(--mute)}
+.txc.low .txbig b{color:var(--warn)}.txc.out .txbig b{color:var(--bad)}
+.txbar{height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}.txbar i{display:block;height:100%;background:#7a5a2e}
+.txl{list-style:none;margin:0;padding:0}.txl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.txl li:first-child{border-top:0}
+.txl span{display:flex;flex-direction:column;min-width:0}.txl small{font-size:13px;color:var(--mute)}.txl em{font:700 17px var(--display);font-style:normal;text-align:right;white-space:nowrap}.txl em small{display:block;font:500 12px var(--body)}
 /* My Stats (v107) */
 .mstg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 4px}
 .mstg .tile b{font-size:30px}.mstg .tile.big{grid-column:1/-1}.mstg .tile.big b{font-size:52px;color:var(--acc)}
@@ -1224,6 +1235,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <div class="sum" id="sum"></div>
   <p class="gal" id="gal"></p>
   <div id="rail" class="rail" hidden></div>
+<button type="button" id="txstrip" class="txstrip" hidden></button>
 
   <button id="addbtn" class="add" type="button">Add an order</button>
   <div id="addp" class="panel" hidden>
@@ -1372,6 +1384,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <div><label class="f" for="fin_ac">Acid loaded (gal)</label><input id="fin_ac" type="number" inputmode="decimal" min="0" step="any"></div>
     <div id="fin_wab"><label class="f" for="fin_wa">Water loaded (gal)</label><input id="fin_wa" type="number" inputmode="decimal" min="0" step="any"></div>
   </div>
+  <div id="fin_txw" class="txw" hidden><div id="fin_txb" hidden><label class="f" for="fin_tx">Transloader acid (gal)</label><input id="fin_tx" type="number" inputmode="decimal" min="0" step="any" placeholder="How much came off the transloader"></div><p id="fin_txn" class="note" style="margin:6px 0 0"></p></div>
   <p id="fin_n" class="note"></p>
   <div class="pinr"><button id="fin_x" type="button">Later</button><button id="fin_ok" class="go" type="button">Save amounts</button></div>
 </div></div>
@@ -1485,6 +1498,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <div><label class="f" for="ha_ac">Acid loaded (gal)</label><input id="ha_ac" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label class="f" for="ha_wa">Water loaded (gal)</label><input id="ha_wa" type="number" inputmode="decimal" min="0" step="any"></div>
       <div class="full"><label class="f" for="ha_src">Acid from</label><select id="ha_src"><option value="">Not marked</option><option value="tower">Acid tower</option><option value="trans">Transloader</option><option value="both">Transloader, topped off at the tower</option></select></div>
+      <div class="full" id="ha_txw" hidden><label class="f" for="ha_tx">Transloader acid (gal)</label><input id="ha_tx" type="number" inputmode="decimal" min="0" step="any"></div>
       <div class="full"><button type="button" class="small" id="ha_fig">Figure acid and water from the scale weights</button></div>
       <div class="full"><label class="f" for="ha_nt">Notes</label><input id="ha_nt" type="text" autocomplete="off" placeholder="Optional"></div>
     </div>
@@ -1495,6 +1509,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <div id="hs_body"></div>
   <p class="note">Loads moved here by Clear finished orders are kept for 7 days, then drop off by themselves.</p>
 </div></main>
+<main id="v-tx" hidden><div class="wrap"><div id="tx_body"></div></div></main>
 <main id="v-ms" hidden><div class="wrap"><div id="ms_body"></div></div></main>
 <main id="v-tr" hidden><div class="wrap tr"><div id="tr_body"></div></div></main>
 <main id="v-fb" hidden><div class="wrap fb"><div id="fb_body"></div></div></main>
@@ -1606,6 +1621,15 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>The window works out the gallons loaded. Water loaded fills in with the ticket water, since the water meter is right. If the load was cut for weight, it fills in the water for the cut gallons instead. Acid loaded gets the rest, since the acid tower runs a little short or over. For CableShield, the exact chemicals from the ticket are taken out first.</li>
       <li>Change the acid or water numbers if they don't match what you pulled, then tap <span class="kb">Save amounts</span>.</li>
       <li>No scale ticket yet? Tap <span class="kb">Later</span>. You can open the window again from the finished load with <span class="kb">Figure from scale weights</span>.</li>
+    </ol>
+  </details>
+  <details><summary>Transloader: railcar gallons left</summary>
+    <ol>
+      <li>Open <b>Transloader</b> in the menu (under Loading) and tap <span class="kb">Hook up a railcar</span>. Enter the car number and the gallons on it.</li>
+      <li>When you end a load, tap <span class="kb">Transloader</span> under Acid from. All the acid loaded comes off the car.</li>
+      <li>Loaded at the transloader and topped off at the acid tower? Tap both, then enter <b>Transloader acid</b>. Only that amount comes off the car; the tower is the rest.</li>
+      <li>The Load Log shows the car and its gallons left under Railcars. It turns orange under 3,000 gal.</li>
+      <li>Gallons off from the real car? Tap <span class="kb">Fix gallons left</span>. When the car's done, tap <span class="kb">Hook up next car</span> (or <span class="kb">Unhook car</span>).</li>
     </ol>
   </details>
   <details><summary>Entering acid and water by hand</summary>
@@ -1828,6 +1852,7 @@ html.tvon,html.tvon body{overflow:hidden}
   <div class="who" id="who" hidden><span id="who_t"></span><button id="who_sw" type="button">Switch person</button></div>
   <div class="navsep">Loading</div>
   <button type="button" data-view="log">Load Log</button>
+  <button type="button" data-view="tx">Transloader</button>
   <button type="button" data-view="lw">Load Weight</button>
   <button type="button" data-view="dil">Acid Dilution</button>
   <button type="button" data-view="ask">Ask Tarquino</button>
@@ -2533,7 +2558,8 @@ function openFin(id){
   $("fin_pr").innerHTML=PRODUCTS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>'}).join("")+(cxOf(o.prod)?'<option value="'+esc(o.prod)+'">'+esc(prodName(o))+'</option>':'');
   $("fin_pr").value=o.prod||"acid";
   [["fin_ac","acidGal"],["fin_wa","waterGal"]].forEach(function(x){var v=o[x[1]],has=v!=null&&String(v).trim()!=="";$(x[0]).value=has?v:"";if(has)$(x[0]).setAttribute("data-touched","1");else $(x[0]).removeAttribute("data-touched")});
-  finSrcPaint(asrcOf(o));
+  $("fin_tx").value=o.acidTx!=null&&o.acidTx!==""?o.acidTx:"";
+  FIN_SRC=asrcOf(o);finSrcPaint(FIN_SRC);finTx();
   $("fin").hidden=false;finCalc();
   try{(o.lightWt?$("fin_hv"):$("fin_lt")).focus()}catch(e){}
 }
@@ -2545,6 +2571,7 @@ function saveFin(){
   if($("fin_pr").value!=="acid")p.waterGal=n("fin_wa");
   if(L>0)p.lightWt=L;if(H>0)p.heavyWt=H;
   if($("fin_pr").value==="other"&&n("fin_w")>0)p.wtPerGal=n("fin_w");
+  p.acidTx=FIN_SRC==="both"?n("fin_tx"):null;
   upd(id,p);closeFin();
 }
 ["fin_lt","fin_hv","fin_w"].forEach(function(i){$(i).oninput=finCalc});
@@ -2557,8 +2584,18 @@ function asrcTag(o){var k=asrcOf(o);return k?'<span class="srct '+k+'">'+ASRC[k]
 function finSrcPaint(k){var bs=$("fin_src").querySelectorAll("button");for(var i=0;i<bs.length;i++){var d=bs[i].getAttribute("data-src");bs[i].setAttribute("aria-pressed",String(d===k||k==="both"))}}
 $("fin_src").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-src]"):null,o=find(finId);if(!b||!o||!can())return;
   /* Both on = loaded at the transloader and topped off at the acid tower (v136) */
-  var c=asrcOf(o),on={tower:c==="tower"||c==="both",trans:c==="trans"||c==="both"},d=b.getAttribute("data-src");on[d]=!on[d];
-  var k=on.tower&&on.trans?"both":on.tower?"tower":on.trans?"trans":null;finSrcPaint(k);upd(finId,{asrc:k})};
+  var c=FIN_SRC,on={tower:c==="tower"||c==="both",trans:c==="trans"||c==="both"},d=b.getAttribute("data-src");on[d]=!on[d];
+  var k=on.tower&&on.trans?"both":on.tower?"tower":on.trans?"trans":null;FIN_SRC=k;finSrcPaint(k);upd(finId,{asrc:k});finTx()};
+/* Transloader acid (v137): with both on, how much of the acid came off the transloader; the tower is the rest */
+var FIN_SRC=null;
+function finTx(){var o=find(finId),k=FIN_SRC;if(!o)return;var on=k==="trans"||k==="both";$("fin_txw").hidden=!on;$("fin_txb").hidden=k!=="both";if(!on)return;
+  var ac=parseFloat($("fin_ac").value),tx=parseFloat($("fin_tx").value),car=txCarFor(o.id),cx=car?TX.c[car]:null,t="";
+  if(k==="both"){if(ac>0&&tx>=0&&$("fin_tx").value!=="")t=tx>ac?"That's more than the acid loaded ("+num(ac)+" gal).":"Acid tower: "+num(Math.round(ac-tx))+" gal (acid loaded minus the transloader).";else t="Enter how much acid came off the transloader; the acid tower is the rest."}
+  else t=ac>0?"All "+num(ac)+" gal of acid comes off the transloader.":"The acid loaded comes off the transloader.";
+  t+=cx?" Taken off car "+cx.car+" ("+num(Math.round(txLeft(cx)))+" gal left).":" No railcar is hooked up on the Transloader page, so nothing is taken off a car.";
+  $("fin_txn").textContent=t}
+$("fin_tx").oninput=finTx;$("fin_ac").addEventListener("input",finTx);
+$("fin_tx").onchange=function(){var o=find(finId);if(!o||!can()||FIN_SRC!=="both")return;var v=parseFloat(this.value);upd(finId,{acidTx:this.value.trim()!==""&&v>=0?v:null})};
 $("fin_ok").onclick=saveFin;$("fin_x").onclick=closeFin;
 $("fin").addEventListener("keydown",function(e){if(e.key==="Escape")closeFin()});
 function updState(){var v=$("a_state").value,tp=$("a_tp").checked;$("a_nmh").hidden=v==="TX"&&!tp;$("a_nmh").textContent=(v==="NM"?"New Mexico load"+(tp?", third party driver":""):"Third party driver")+". Max 80,000 lb. After you save, enter the scale-in light weight on the load to see how much product fits.";$("a_nmh").style.background=v!=="NM"&&tp?"#6a4fb3":"#f5c400";$("a_nmh").style.color=v!=="NM"&&tp?"#fff":"#1a1400"}
@@ -2841,15 +2878,15 @@ function syncState(){
 function onData(list){
   var rs=null,ch=null,sc=null;
   var ho=null;
-  var sto=null,rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null,tlo=null;
-  list.forEach(function(o){if(o.id===STATS_ID)sto=o;else if(o.id===TRL_ID)tlo=o;else if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
+  var txo=null,sto=null,rc=null,pr=null,mgo=null,hso=null,dly=null,rlo=null,ydo=null,fbo=null,tro=null,tlo=null;
+  list.forEach(function(o){if(o.id===TX_ID)txo=o;else if(o.id===STATS_ID)sto=o;else if(o.id===TRL_ID)tlo=o;else if(o.id===TRAIN_ID)tro=o;else if(o.id===FB_ID)fbo=o;else if(o.id===YARD_ID)ydo=o;else if(o.id===RAIL_ID)rlo=o;else if(o.id===DAILY_ID)dly=o;else if(o.id===HIST_ID)hso=o;else if(o.id===MGMT_ID)mgo=o;else if(o.id===PRES_ID)pr=o;else if(o.id===RECIPE_ID)rc=o;else if(o.id===ROSTER_ID)rs=o;else if(o.id===CHAT_ID)ch=o;else if(o.id===SCHED_ID)sc=o;else if(o.id===HO_ID)ho=o});
   setSched(sc);setHO(ho);
   RCP={};if(rc)Object.keys(rc).forEach(function(k){var r=rc[k];if(k!=="id"&&r&&r.n&&cxOf(cxKey(r.b,parseFloat(r.f))))RCP[k]={n:String(r.n),b:String(r.b),f:parseFloat(r.f)}});
   renderRecipes();
-  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setTrl(tlo);setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);setStats(sto);renderTV();
+  setChat(ch);setPres(pr);setMgmt(mgo);setHist(hso);if(dspOn())renderDsp();setTrl(tlo);setDaily(dly);renderDC();myEq();setRail(rlo);setYard(ydo);setFb(fbo);setTrain(tro);setStats(sto);setTx(txo);renderTV();
   /* A new chat message or someone coming online doesn't need the board rebuilt */
-  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID&&o.id!==TRAIN_ID&&o.id!==STATS_ID}));
-  if(gotData&&sig===dataSig){statSync();return}
+  var sig=JSON.stringify(list.filter(function(o){return o.id!==CHAT_ID&&o.id!==HO_ID&&o.id!==PRES_ID&&o.id!==HIST_ID&&o.id!==DAILY_ID&&o.id!==RAIL_ID&&o.id!==YARD_ID&&o.id!==FB_ID&&o.id!==TRAIN_ID&&o.id!==STATS_ID&&o.id!==TX_ID}));
+  if(gotData&&sig===dataSig){statSync();txSync();return}
   dataSig=sig;
   ORD=list.filter(function(o){return o.prod!==undefined});
   /* Loads saved before v73 with Third Party as the destination become Texas + third party driver */
@@ -2861,7 +2898,7 @@ function onData(list){
     var p=rs.pins&&rs.pins[k];if(p)RPIN[lk]=String(p);
     if(rs.leads&&rs.leads[k])RLEAD[lk]=true});
   ROSTER.sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:"base"})});
-  gotData=true;statSync();syncState();renderRoster();applyAuth();refresh();renderSched();renderHO();shiftSig=onShiftSig();if(curView==="rep")renderRep();
+  gotData=true;statSync();txSync();syncState();renderRoster();applyAuth();refresh();renderSched();renderHO();shiftSig=onShiftSig();if(curView==="rep")renderRep();
   renderTV();if(TV_AUTO&&!TV){TV_AUTO=false;tvOpen()}
 }
 
@@ -3736,7 +3773,7 @@ $("wg").oninput=function(e){var k=e.target.getAttribute("data-k"),v=parseFloat(e
 tabs();calc();
 })();
 
-var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],tr:["v-tr","Training","New loaders' skills sign-off · Admin and Christian only"],ms:["v-ms","My Stats","Your loads, gallons and times since stats started"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
+var VIEWS={log:["v-log","Load Log","Tarquin Coolpro current orders, shared live"],rep:["v-rep","Shift Report","Loads, gallons and times for management"],hist:["v-hist","History","Finished loads from the last 7 days"],ask:["v-ask","Tarquino","Ask about gallons, weights, splits and loads"],dil:["v-dil","Acid Dilution","Acid and CableShield batch calculator"],lw:["v-lw","Load Weight","Gallons loaded from scale weights"],lead:["v-lead","Lead Panel","Paperwork and shift tools, PIN protected"],chat:["v-chat","Crew Chat","Shift talk for the crew, clears after 24 hours"],sched:["v-sched","Schedule","Who works day and night shift"],ho:["v-ho","Shift Handoff","Tanks, totes, railcars and loads for the next shift"],dc:["v-dc","Daily Checklist","Checklist, trucks and inspections"],tr:["v-tr","Training","New loaders' skills sign-off · Admin and Christian only"],tx:["v-tx","Transloader","Railcar on the transloader and gallons left"],ms:["v-ms","My Stats","Your loads, gallons and times since stats started"],fb:["v-fb","App Feedback","Tell the leads what works and what doesn't"],help:["v-help","Help","How to use the loader hub"]};
 var LEAD_NAME="Backup lead",LEAD_HASH="2d7c4f62ce62d72ffe9cc4d804f4c89f36efc5ef42412c1f6eb37c0034d596df",curView="log";
 var wideMQ=window.matchMedia?window.matchMedia("(min-width:1000px)"):{matches:false};
 function syncNav(){if(wideMQ.matches)$("drawer").removeAttribute("aria-hidden");else $("drawer").setAttribute("aria-hidden",String(!$("drawer").classList.contains("open")))}
@@ -3761,6 +3798,7 @@ function showView(k){
   if(k==="fb")setTimeout(renderFb,0);
   if(k==="tr")setTimeout(renderTrain,0);
   if(k==="ms")setTimeout(renderMs,0);
+  if(k==="tx")setTimeout(renderTx,0);
   if(k==="rep")setTimeout(renderRep,0);
   if(k==="hist")setTimeout(renderHist,0);
   if(k==="ask")setTimeout(function(){askEx();tqRender();try{$("ask_in").focus()}catch(e){}},0);
@@ -4854,8 +4892,8 @@ function renderDsp(){var box=$("dspv");if(!box)return;var can2=dspCan();$("dspba
   rows.forEach(function(o){var k=dspShKey(o);if(k!==cur){flush();cur=k}grp.push(o)});flush();
   $("dsp_body").innerHTML=h}
 var DSP_LAST=[];
-function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):"",asrcOf(o)?ASRC[o.asrc][1]:""]}
-function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from"]];
+function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):"",asrcOf(o)?ASRC[o.asrc][1]:"",txGal(o)!=null?txGal(o):""]}
+function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Transloader acid"]];
   DSP_LAST.forEach(function(o){r.push(dspRow(o))});
   var t=r.map(function(x){return x.map(function(v){return String(v).replace(/[\t\n]/g," ")}).join("\t")}).join("\n");
   var ok=function(){toast("Copied "+DSP_LAST.length+" load"+(DSP_LAST.length===1?"":"s")+". Paste into a spreadsheet or email.")};
@@ -4895,7 +4933,7 @@ function bkAll(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew
   bkSave("loader-hub-backup-"+bkStamp()+".json",JSON.stringify(file,null,1),"application/json").then(function(ok){if(ok)bkDone("Backup saved: "+n+" load"+(n===1?"":"s")+" plus crew, schedule and the rest.")})}
 function bkCell(v){var t=String(v==null?"":v).replace(/[\r\n\t]+/g," ");if(/^[=+@]/.test(t))t="'"+t;return /[",]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
 function bkCsv(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew data. Try again in a moment.");return}
-  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Where"]];
+  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Transloader acid","Where"]];
   rows.forEach(function(o){var x=dspRow(o);x.push(o.clearedAt?"History":"Board");r.push(x)});
   var t="﻿"+r.map(function(x){return x.map(bkCell).join(",")}).join("\r\n");
   bkSave("loader-hub-loads-"+bkStamp()+".csv",t,"text/csv").then(function(ok){if(ok)bkDone("Saved "+rows.length+" load"+(rows.length===1?"":"s")+" to a spreadsheet file.")})}
@@ -4906,6 +4944,72 @@ function bkInfo(){var b=$("bk_info");if(!b)return;var t=0;try{t=+localStorage.ge
 try{localStorage.removeItem("tcw-idle-v1")}catch(e){}
 $("bk_all").onclick=bkAll;
 $("bk_csv").onclick=bkCsv;
+/* ---- Transloader (v137): the railcar hooked up to the transloader and how many gallons are left on it.
+   _tx = {cur: car id or null, c:{tID:{car, g (gallons on the car, set at hook up or by Fix gallons left), at (hooked up ms), by,
+          u:{<order id>:{g (transloader acid gal), n (trailer), t (end ms), l (loader)}}, fx:{t,by}, off:{t,by} (unhooked)}}}.
+   Gallons left = g minus the u total. txSync (every phone that can write, not in demo) puts each done load's transloader acid
+   (all the acid for "trans", acidTx for "both") on the car it came off: the car it's already on, or the hooked-up car when
+   the load ended after that car was hooked up. Edits follow the load; a removed load (under 6 days old, gone from the board
+   and History) comes off. Unhooked cars are kept 30 days. ---- */
+var TX_ID="_tx",TX={cur:null,c:{}},TX_KEEP=30*864e5,TX_LOW=3000,txPruned=0,TXF=null;
+function setTx(o){var s=JSON.stringify(o||null);if(s===setTx.sig)return;setTx.sig=s;var c=o&&o.c&&typeof o.c==="object"?o.c:{};TX={cur:null,c:{}};
+  Object.keys(c).forEach(function(k){var x=c[k];if(x&&x.car&&+x.at){x.u=x.u&&typeof x.u==="object"?x.u:{};TX.c[k]=x}});
+  if(o&&o.cur&&TX.c[o.cur]&&!TX.c[o.cur].off)TX.cur=o.cur;
+  var now=Date.now();if(DL&&can()&&!DEMO&&now-txPruned>36e5){txPruned=now;var p={},n=0;Object.keys(TX.c).forEach(function(k){var x=TX.c[k];if(x.off&&now-(+x.off.t||0)>TX_KEEP){p["c/"+k]=null;n++}});if(n)upd(TX_ID,p)}
+  txStrip();if(curView==="tx")renderTx();if(finId&&!$("fin").hidden)finTx()}
+function txGal(o){var k=asrcOf(o),v=k==="trans"?parseFloat(o.acidGal):k==="both"?parseFloat(o.acidTx):NaN;return v>0?Math.round(v*10)/10:null}
+function txUsed(x){var t=0;Object.keys(x.u||{}).forEach(function(k){t+=parseFloat(x.u[k].g)||0});return t}
+function txLeft(x){return (parseFloat(x.g)||0)-txUsed(x)}
+function txCarFor(oid){var ks=Object.keys(TX.c);for(var i=0;i<ks.length;i++)if(TX.c[ks[i]].u[oid])return ks[i];return TX.cur}
+function txSame(a,b){return !!a&&+a.g===+b.g&&String(a.n||"")===String(b.n||"")&&+a.t===+b.t&&String(a.l||"")===String(b.l||"")}
+function txSync(){if(DEMO||!DL||!can()||!gotData)return;
+  var where={},p={},now=Date.now(),live={},cur=TX.cur?TX.c[TX.cur]:null;
+  Object.keys(TX.c).forEach(function(k){Object.keys(TX.c[k].u).forEach(function(id){where[id]=k})});
+  allDone().forEach(function(o){if(!o.endAt)return;live[o.id]=1;var g=txGal(o),cid=where[o.id];
+    if(g){if(!cid&&cur&&+o.endAt>=+cur.at)cid=TX.cur;if(!cid)return;
+      var rec={g:g,n:String(o.name||""),t:+o.endAt},l=canonName(o.loader);if(l)rec.l=l;
+      if(!txSame(TX.c[cid].u[o.id],rec))p["c/"+cid+"/u/"+o.id]=rec}
+    else if(cid)p["c/"+cid+"/u/"+o.id]=null});
+  Object.keys(where).forEach(function(id){var x=TX.c[where[id]].u[id];if(!live[id]&&now-(+x.t||0)<6*864e5)p["c/"+where[id]+"/u/"+id]=null});
+  if(Object.keys(p).length)upd(TX_ID,p)}
+function txStrip(){var b=$("txstrip");if(!b)return;var x=TX.cur?TX.c[TX.cur]:null;if(!x||DEMO){b.hidden=true;return}var l=txLeft(x);
+  b.className="txstrip"+(l<=0?" out":l<TX_LOW?" low":"");b.innerHTML='<b>Transloader</b><span>Car '+esc(x.car)+'</span><em>'+num(Math.round(l))+' gal left</em>';b.hidden=false}
+$("txstrip").onclick=function(){showView("tx")};
+function txWho(){return ME&&!ME.admin?ME.name:""}
+function txDT(t){var d=new Date(t);return d.toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"})+" "+T(t)}
+function renderTx(){var box=$("tx_body");if(!box)return;var w=can()&&!!DL&&!DEMO,x=TX.cur?TX.c[TX.cur]:null,h="";
+  if(TXF){var hook=TXF.a==="hook",cars={};Object.keys(RAIL).forEach(function(k){cars[RAIL[k].car]=1});
+    h+='<section class="dcs"><h2>'+(hook?'Hook up a railcar':'Fix gallons left on car '+esc(x?x.car:""))+'</h2>'+
+      (hook?(x?'<p class="note" style="margin:0 0 8px">Car '+esc(x.car)+' gets unhooked with '+num(Math.round(txLeft(x)))+' gal left.</p>':'')+
+        '<label class="f" for="tx_car">Car #</label><input id="tx_car" type="text" list="tx_cars" autocomplete="off" maxlength="20" placeholder="e.g. TILX 290114"><datalist id="tx_cars">'+Object.keys(cars).map(function(c){return '<option value="'+esc(c)+'">'}).join("")+'</datalist>'+
+        '<label class="f" for="tx_g" style="margin-top:8px">Gallons on the car</label><input id="tx_g" type="number" inputmode="numeric" min="0" step="any" placeholder="From the car paperwork">'
+       :'<p class="note" style="margin:0 0 8px">Loads already pulled from this car stay counted ('+num(Math.round(txUsed(x)))+' gal). Enter what\'s really on the car now.</p><label class="f" for="tx_g">Gallons left now</label><input id="tx_g" type="number" inputmode="numeric" min="0" step="any" value="'+Math.max(0,Math.round(txLeft(x)))+'">')+
+      '<p id="tx_err" class="note" style="color:var(--bad)" hidden></p><div class="acts"><button type="button" class="go" data-tx="save">'+(hook?'Hook up':'Save')+'</button><button type="button" data-tx="cancel">Cancel</button></div></section>'}
+  if(x){var l=txLeft(x),g=parseFloat(x.g)||0,pc=g>0?Math.max(0,Math.min(100,l/g*100)):0,ids=Object.keys(x.u).sort(function(a,b){return x.u[b].t-x.u[a].t});
+    h+='<section class="dcs txc'+(l<=0?' out':l<TX_LOW?' low':'')+'"><h2>Car '+esc(x.car)+'<small class="dcn">Hooked up '+txDT(+x.at)+(x.by?' by '+esc(x.by):'')+'</small></h2>'+
+      '<div class="txbig"><b>'+num(Math.round(l))+'</b><span>gal left of '+num(Math.round(g))+'</span></div><div class="txbar"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+
+      '<p class="note" style="margin:8px 0 0">'+ids.length+' load'+(ids.length===1?'':'s')+' · '+num(Math.round(txUsed(x)))+' gal pulled'+(l<=0?' · <b style="color:var(--bad)">more than the car started with: check the car and fix the gallons</b>':l<TX_LOW?' · <b>running low</b>':'')+(x.fx?' · gallons fixed '+txDT(+x.fx.t)+(x.fx.by?' by '+esc(x.fx.by):''):'')+'</p>'+
+      (w?'<div class="acts"><button type="button" data-tx="fix">Fix gallons left</button><button type="button" data-tx="off">Unhook car</button><button type="button" class="go" data-tx="hook">Hook up next car</button></div>':'')+'</section>';
+    h+='<section class="dcs"><h2>Pulled from this car</h2>'+(ids.length?'<ul class="txl">'+ids.map(function(id){var u=x.u[id];return '<li><span><b>'+esc(u.n||"Unnamed")+'</b><small>'+txDT(+u.t)+(u.l?' · '+esc(u.l):'')+'</small></span><em>'+num(u.g)+' gal</em></li>'}).join("")+'</ul>':'<p class="gn" style="margin:0">Nothing yet. Loads marked Transloader in the load weight window come off this car.</p>')+'</section>'}
+  else if(!TXF)h+='<section class="dcs"><h2>No railcar hooked up</h2><p class="gn" style="margin:0 0 10px">Hook up the car on the transloader with its gallons. Every load marked Transloader comes off it, so you can see what\'s left.</p>'+(w?'<div class="acts"><button type="button" class="go" data-tx="hook">Hook up a railcar</button></div>':'')+'</section>';
+  var old=Object.keys(TX.c).filter(function(k){return TX.c[k].off}).sort(function(a,b){return TX.c[b].off.t-TX.c[a].off.t});
+  if(old.length)h+='<section class="dcs"><h2>Earlier cars<small class="dcn">last 30 days</small></h2><ul class="txl">'+old.map(function(k){var c=TX.c[k],lf=txLeft(c);return '<li><span><b>Car '+esc(c.car)+'</b><small>'+txDT(+c.at)+' – '+txDT(+c.off.t)+' · started '+num(Math.round(parseFloat(c.g)||0))+' · '+Object.keys(c.u).length+' loads</small></span><em>'+num(Math.round(txUsed(c)))+' gal pulled<small>'+num(Math.round(lf))+' left</small></em></li>'}).join("")+'</ul></section>';
+  box.innerHTML=h;var f=$(TXF&&TXF.a==="hook"?"tx_car":"tx_g");if(TXF&&f&&!TXF.f){TXF.f=1;try{f.focus()}catch(e){}}}
+$("tx_body").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-tx]"):null;if(!b)return;var a=b.getAttribute("data-tx");
+  if(a==="cancel"){TXF=null;renderTx();return}
+  if(!can()||!DL||DEMO){toast("Not connected. Changes need a signal.");return}
+  var x=TX.cur?TX.c[TX.cur]:null,now=Date.now(),p={};
+  if(a==="hook"||a==="fix"){if(a==="fix"&&!x)return;TXF={a:a};renderTx();return}
+  if(a==="off"){if(!x||!confirm("Unhook car "+x.car+"? It has "+num(Math.round(txLeft(x)))+" gal left on the app."))return;
+    p["c/"+TX.cur+"/off"]={t:now,by:txWho()};p.cur=null;upd(TX_ID,p);toast("Car "+x.car+" unhooked.");return}
+  if(a==="save"&&TXF){var err=function(t){$("tx_err").textContent=t;$("tx_err").hidden=false},g=parseFloat($("tx_g").value);
+    if(TXF.a==="hook"){var car=$("tx_car").value.trim();if(!car){err("Enter the car number.");$("tx_car").focus();return}if(!(g>0)){err("Enter the gallons on the car.");$("tx_g").focus();return}
+      var id="t"+now.toString(36);if(x)p["c/"+TX.cur+"/off"]={t:now,by:txWho()};p["c/"+id]={car:car,g:Math.round(g),at:now,by:txWho()};p.cur=id;upd(TX_ID,p);toast("Car "+car+" hooked up with "+num(Math.round(g))+" gal.")}
+    else{if(!x)return;if(!(g>=0)||$("tx_g").value.trim()===""){err("Enter the gallons left on the car.");return}
+      p["c/"+TX.cur+"/g"]=Math.round(g+txUsed(x));p["c/"+TX.cur+"/fx"]={t:now,by:txWho()};upd(TX_ID,p);toast("Car "+x.car+" set to "+num(Math.round(g))+" gal left.")}
+    TXF=null;renderTx()}});
+$("tx_body").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();var b=document.querySelector('#tx_body [data-tx="save"]');if(b)b.click()}});
+$("ha_src").onchange=haTxw;
 /* ---- My Stats (v107): lifetime numbers for the loader signed in on this phone. History only keeps
    7 days, so each finished load also gets a small record in _stats that's kept for good:
    {l:{<skey loader>:{<order id>:{t (end ms), m (load minutes, pauses left out), g (ticket gal), p (prod), ot (1 on time, 0 late; missing with no leave-by)}}}}.
@@ -5149,11 +5253,12 @@ function haOpen(editId){var f=$("ha_f");if(!f)return;var o=editId?HIST[editId]:n
     if(cxOf(o.prod)){var op=document.createElement("option");op.value=o.prod;op.textContent=o.cname||"Custom blend";op.setAttribute("data-cx","1");$("ha_prod").insertBefore(op,$("ha_prod").firstChild)}
     $("ha_prod").value=j2Base(o.prod);$("ha_j2").checked=isJ2(o.prod);
     var v=function(id,x){$(id).value=x==null?"":x};v("ha_gal",o.gal||"");v("ha_ld",o.loader);v("ha_tk",o.ticket);v("ha_bl",o.bol);$("ha_state").value=o.state==="NM"?"NM":"TX";$("ha_tp").checked=!!isTP(o);
-    v("ha_lw",o.lightWt);v("ha_hw",o.heavyWt);v("ha_ac",o.acidGal);v("ha_wa",o.waterGal);v("ha_nt",o.notes);$("ha_src").value=asrcOf(o)||""}
+    v("ha_lw",o.lightWt);v("ha_hw",o.heavyWt);v("ha_ac",o.acidGal);v("ha_wa",o.waterGal);v("ha_nt",o.notes);$("ha_src").value=asrcOf(o)||"";v("ha_tx",o.acidTx);haTxw()}
   else if(!$("ha_date").value)$("ha_date").value=ymd(t.getTime()-864e5);
   haJ2();$("ha_err").hidden=true;f.scrollIntoView({block:"start"});try{$(o?"ha_name":"ha_date").focus({preventScroll:true})}catch(e){}}
 function haClose(){HA_EDIT=null;$("ha_f").hidden=true;$("ha_btn").hidden=!(canManage()&&can());$("ha_err").hidden=true}
-function haReset(){["ha_name","ha_gal","ha_tk","ha_bl","ha_ld","ha_lw","ha_hw","ha_ac","ha_wa","ha_nt","ha_st","ha_en"].forEach(function(k){$(k).value=""});$("ha_tp").checked=false;$("ha_j2").checked=false;$("ha_state").value="TX";$("ha_src").value=""}
+function haReset(){["ha_name","ha_gal","ha_tk","ha_bl","ha_ld","ha_lw","ha_hw","ha_ac","ha_wa","ha_nt","ha_st","ha_en"].forEach(function(k){$(k).value=""});$("ha_tp").checked=false;$("ha_j2").checked=false;$("ha_state").value="TX";$("ha_src").value="";$("ha_tx").value="";haTxw()}
+function haTxw(){$("ha_txw").hidden=$("ha_src").value!=="both"}
 function haJ2(){$("ha_j2w").hidden=!J2OF[$("ha_prod").value]}
 function haProd(){var v=$("ha_prod").value;return j2Key(v,J2OF[v]&&$("ha_j2").checked)}
 function haErr(t){$("ha_err").textContent=t;$("ha_err").hidden=!t}
@@ -5171,10 +5276,10 @@ function haSave(){if(!canManage()||!DL||!can()){haErr(can()?"Only leads can add 
     startAt:startAt,endAt:endAt,createdAt:startAt||endAt,clearedAt:now,clearedBy:ME?ME.name:"",addedAt:now,addedBy:ME?ME.name:""};
   if($("ha_tp").checked)rec.tp=true;var lw=n("ha_lw"),hw=n("ha_hw");if(lw)rec.lightWt=lw;if(hw)rec.heavyWt=hw;
   var ac=$("ha_ac").value.trim(),wa=$("ha_wa").value.trim();if(ac!=="")rec.acidGal=parseFloat(ac)||0;if(wa!=="")rec.waterGal=parseFloat(wa)||0;
-  var nt=$("ha_nt").value.trim();if(nt)rec.notes=nt;if(ASRC[$("ha_src").value])rec.asrc=$("ha_src").value;if(cxOf(rec.prod))rec.cname="Custom blend";
+  var nt=$("ha_nt").value.trim();if(nt)rec.notes=nt;if(ASRC[$("ha_src").value])rec.asrc=$("ha_src").value;if(rec.asrc==="both"&&$("ha_tx").value.trim()!=="")rec.acidTx=parseFloat($("ha_tx").value)||0;if(cxOf(rec.prod))rec.cname="Custom blend";
   Object.keys(rec).forEach(function(k){if(rec[k]==null)delete rec[k]});
   if(HA_EDIT){var ek=HA_EDIT,old=HIST[ek];if(!old){haClose();return}var pe={};
-    ["prod","name","gal","ticket","bol","loader","state","startAt","endAt","lightWt","heavyWt","acidGal","waterGal","notes","tp","asrc"].forEach(function(f){var nv=rec[f]==null||rec[f]===""?null:rec[f];if(f==="tp"&&!nv)nv=null;var ov=old[f]==null||old[f]===""?null:old[f];if(f==="tp"&&!ov)ov=null;
+    ["prod","name","gal","ticket","bol","loader","state","startAt","endAt","lightWt","heavyWt","acidGal","waterGal","notes","tp","asrc","acidTx"].forEach(function(f){var nv=rec[f]==null||rec[f]===""?null:rec[f];if(f==="tp"&&!nv)nv=null;var ov=old[f]==null||old[f]===""?null:old[f];if(f==="tp"&&!ov)ov=null;
       /* The form only has minutes, so a saved time with seconds counts as unchanged within the same minute */
       if((f==="startAt"||f==="endAt")&&nv!=null&&ov!=null&&Math.floor(nv/6e4)===Math.floor(ov/6e4))return;
       if(JSON.stringify(nv)!==JSON.stringify(ov))pe[ek+"/"+f]=nv});
@@ -5218,7 +5323,7 @@ function renderHist(){
     var hl=heelOf(o),chem=halHas(o)?esc(halText(o)):"";
     h+='<details class="hsr" data-hid="'+esc(o.id)+'"'+(HS_OPEN[o.id]?' open':'')+'><summary><span class="hsn">'+esc(o.name||"Unnamed order")+'</span><span class="hst">'+T(o.endAt||o.clearedAt)+'</span><span class="hsm">'+(o.gal?num(o.gal)+' gal ':'')+esc(prodName(o))+' · '+esc(canonName(o.loader)||"No loader")+(o.ticket?' · Ticket '+esc(o.ticket):'')+'</span><span class="hsf">'+rpFlags(o)+(o.addedAt?'<span class="rpf hsadd">ADDED LATER</span>':'')+'</span></summary>'+
       '<table class="rpt">'+row("Ticket",esc(o.ticket||""))+row("BOL",esc(o.bol||""))+row("Delivering to",esc(stLabel(o)))+row("Started",o.startAt?T(o.startAt):"")+row("Ended",o.endAt?T(o.endAt):"")+row("Load time",o.startAt&&o.endAt?hm(loadMs(o)):"")+row("Paused",pzN(o)?esc(pzSum(o).replace(/^paused /,""))+(pzWhys(o)?' · '+esc(pzWhys(o)):''):"")+
-      row("Acid loaded",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal)+' gal':"")+row("Water loaded",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal)+' gal':"")+row("Acid from",asrcOf(o)?ASRC[o.asrc][1]:"")+row("Light weight",o.lightWt?num(o.lightWt)+' lb':"")+row("Heavy weight",o.heavyWt?num(o.heavyWt)+' lb':"")+
+      row("Acid loaded",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal)+' gal':"")+row("Water loaded",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal)+' gal':"")+row("Acid from",asrcOf(o)?ASRC[o.asrc][1]:"")+(asrcOf(o)==="both"&&txGal(o)!=null?row("Transloader acid",num(txGal(o))+' gal')+row("Acid tower",(parseFloat(o.acidGal)||0)>=txGal(o)?num(Math.round((parseFloat(o.acidGal)||0)-txGal(o)))+' gal':""):"")+row("Light weight",o.lightWt?num(o.lightWt)+' lb':"")+row("Heavy weight",o.heavyWt?num(o.heavyWt)+' lb':"")+
       row("Heel",hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):"")+row("Halliburton chems",chem)+row("Notes",o.notes?esc(o.notes):"")+(o.editedAt?row("Edited",rpDT(o.editedAt)+(o.editedBy?' by '+esc(o.editedBy):'')):'')+(o.addedAt?row("Added later",rpDT(o.addedAt)+(o.addedBy?' by '+esc(o.addedBy):'')):row("Cleared",o.clearedAt?rpDT(o.clearedAt)+(o.clearedBy?' by '+esc(o.clearedBy):''):""))+'</table>'+
       ((canRestore||canManage()&&can())?'<div class="acts">'+(canManage()&&can()?'<button type="button" data-hsedit="'+esc(o.id)+'">Edit</button>':'')+(canRestore?'<button type="button" data-hsback="'+esc(o.id)+'">Put back on the board</button>':'')+'</div>':'')+'</details>'});
   $("hs_body").innerHTML=h;
