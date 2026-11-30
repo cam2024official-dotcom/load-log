@@ -67,7 +67,7 @@ Path: `crews/<prefix+PIN>/orders/<id>`. Fixed keys live inside `orders` and have
 
 Pausing a load (v85) is saved on the order itself: `pauseAt` (start of the pause going now; null while loading), `pauseWhy`, `pauseBy`, `pausedMs` (total of finished pauses) and `pz` (`{pKEY:{a,b,w,by}}`, finished pauses; missing when empty). A paused load still has `status()` "loading"; check `isPz(o)`. Use `loadMs(o)` for load time (paused time left out) and `wEnd(o)` for when the water timer ends (it freezes while paused). Ending a paused load closes the pause through `pzClose`.
 
-Acid from (v135): the end-of-load window (`#fin`) has **Acid tower** / **Transloader** buttons (`fin_src`) that save `asrc` ("tower" or "trans") on the order right away; tap again to clear. `asrcTag(o)` draws the TOWER (green) / TRANS (brown) tag on the card row and Shop TV; it also shows in Dispatcher view, the loads CSV ("Acid from" column), History details and the History add/edit form (`ha_src`).
+Acid from (v135): the end-of-load window (`#fin`) has **Acid tower** / **Transloader** buttons (`fin_src`) that save `asrc` ("tower", "trans", or "both" since v136 = loaded at the transloader and topped off at the tower) on the order right away; the buttons toggle independently. `asrcTag(o)` draws the TOWER (green) / TRANS (brown) / TRANS+TOWER (half and half) tag on the card row and Shop TV; it also shows in Dispatcher view, the loads CSV ("Acid from" column), History details and the History add/edit form (`ha_src`).
 
 Waiting order (v90): a lead can set the order of waiting loads; each gets `qo` (1, 2, 3…). Sort waiting loads with `byQ` (loads with `qo` first, then by leave-by), not `byLbt`. Starting a load clears `qo`.
 

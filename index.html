@@ -83,7 +83,7 @@ body.demo header.top{box-shadow:inset 0 -3px 0 #eca03f}
 .hln{margin:6px 0 0;font-size:13px;color:var(--mute);font-weight:600}.hln.bad{color:var(--bad)}
 .halt,.cst{padding:1px 6px;border-radius:3px;background:#eca03f;color:#fff;font-weight:700;font-size:12px}
 .cst{background:#c62828}
-.srct{padding:1px 6px;border-radius:3px;color:#fff;font-weight:700;font-size:12px}.srct.tower{background:#2f7d6d}.srct.trans{background:#7a5a2e}
+.srct{padding:1px 6px;border-radius:3px;color:#fff;font-weight:700;font-size:12px}.srct.tower{background:#2f7d6d}.srct.trans{background:#7a5a2e}.srct.both{background:linear-gradient(90deg,#7a5a2e 50%,#2f7d6d 50%)}
 .heelt{padding:0 5px;border-radius:3px;border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:12px}
 .wck{margin-top:10px;border:1px solid var(--line);border-radius:6px}
 .wck summary{display:flex;align-items:center;gap:10px;padding:9px 10px;cursor:pointer;list-style:none;font-weight:700;font-size:15px}
@@ -1364,7 +1364,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <div><label class="f" for="fin_lt">Light weight (in), lb</label><input id="fin_lt" type="number" inputmode="decimal" min="0" step="any"></div>
     <div><label class="f" for="fin_hv">Heavy weight (out), lb</label><input id="fin_hv" type="number" inputmode="decimal" min="0" step="any"></div>
     <div class="full"><label class="f" for="fin_pr">Product loaded</label><select id="fin_pr"></select></div>
-    <div class="full"><span class="f">Acid from</span><div class="srcp" id="fin_src" role="group" aria-label="Acid from"><button type="button" data-src="tower" aria-pressed="false">Acid tower</button><button type="button" data-src="trans" aria-pressed="false">Transloader</button></div></div>
+    <div class="full"><span class="f">Acid from <small style="font-weight:500">(topped off at the tower? tap both)</small></span><div class="srcp" id="fin_src" role="group" aria-label="Acid from"><button type="button" data-src="tower" aria-pressed="false">Acid tower</button><button type="button" data-src="trans" aria-pressed="false">Transloader</button></div></div>
     <div class="full" id="fin_wrow" hidden><label class="f" for="fin_w">Product weight, lb per gallon</label><input id="fin_w" type="number" inputmode="decimal" min="0" step="any"></div>
   </div>
   <div id="fin_out" class="finout"></div>
@@ -1484,7 +1484,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <div><label class="f" for="ha_hw">Heavy weight (lb)</label><input id="ha_hw" type="number" inputmode="numeric" min="0" step="any"></div>
       <div><label class="f" for="ha_ac">Acid loaded (gal)</label><input id="ha_ac" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label class="f" for="ha_wa">Water loaded (gal)</label><input id="ha_wa" type="number" inputmode="decimal" min="0" step="any"></div>
-      <div class="full"><label class="f" for="ha_src">Acid from</label><select id="ha_src"><option value="">Not marked</option><option value="tower">Acid tower</option><option value="trans">Transloader</option></select></div>
+      <div class="full"><label class="f" for="ha_src">Acid from</label><select id="ha_src"><option value="">Not marked</option><option value="tower">Acid tower</option><option value="trans">Transloader</option><option value="both">Transloader, topped off at the tower</option></select></div>
       <div class="full"><button type="button" class="small" id="ha_fig">Figure acid and water from the scale weights</button></div>
       <div class="full"><label class="f" for="ha_nt">Notes</label><input id="ha_nt" type="text" autocomplete="off" placeholder="Optional"></div>
     </div>
@@ -1602,7 +1602,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <ol>
       <li>Press and hold <span class="kb">Hold to end load</span> for about half a second, until the bar fills. The load weight window opens. A quick tap won't end it, so a slip or pocket tap can't end a load early.</li>
       <li>Enter the light weight (scale in) and heavy weight (scale out). Check the product is right.</li>
-      <li>Under <b>Acid from</b>, tap <span class="kb">Acid tower</span> (tank fed) or <span class="kb">Transloader</span> (straight off the railcar). It saves right away and shows on the load as a green <span class="srct tower">TOWER</span> or brown <span class="srct trans">TRANS</span> tag. Tap it again to clear it.</li>
+      <li>Under <b>Acid from</b>, tap <span class="kb">Acid tower</span> (tank fed) or <span class="kb">Transloader</span> (straight off the railcar). It saves right away and shows on the load as a green <span class="srct tower">TOWER</span> or brown <span class="srct trans">TRANS</span> tag. Loaded at the transloader and topped off at the tower because it came up short? Tap both, and it shows <span class="srct both">TRANS+TOWER</span>. Tap one again to clear it.</li>
       <li>The window works out the gallons loaded. Water loaded fills in with the ticket water, since the water meter is right. If the load was cut for weight, it fills in the water for the cut gallons instead. Acid loaded gets the rest, since the acid tower runs a little short or over. For CableShield, the exact chemicals from the ticket are taken out first.</li>
       <li>Change the acid or water numbers if they don't match what you pulled, then tap <span class="kb">Save amounts</span>.</li>
       <li>No scale ticket yet? Tap <span class="kb">Later</span>. You can open the window again from the finished load with <span class="kb">Figure from scale weights</span>.</li>
@@ -2551,12 +2551,14 @@ function saveFin(){
 $("fin_pr").onchange=finCalc;
 ["fin_ac","fin_wa"].forEach(function(i){$(i).oninput=function(){this.setAttribute("data-touched","1")}});
 /* Acid from (v135): tap Acid tower or Transloader; it saves right away, tap it again to clear */
-var ASRC={tower:["TOWER","Acid tower"],trans:["TRANS","Transloader"]};
+var ASRC={tower:["TOWER","Acid tower"],trans:["TRANS","Transloader"],both:["TRANS+TOWER","Transloader, topped off at the acid tower"]};
 function asrcOf(o){return o&&ASRC[o.asrc]?o.asrc:null}
 function asrcTag(o){var k=asrcOf(o);return k?'<span class="srct '+k+'">'+ASRC[k][0]+'</span>':''}
-function finSrcPaint(k){var bs=$("fin_src").querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",String(bs[i].getAttribute("data-src")===k))}
+function finSrcPaint(k){var bs=$("fin_src").querySelectorAll("button");for(var i=0;i<bs.length;i++){var d=bs[i].getAttribute("data-src");bs[i].setAttribute("aria-pressed",String(d===k||k==="both"))}}
 $("fin_src").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-src]"):null,o=find(finId);if(!b||!o||!can())return;
-  var k=b.getAttribute("data-src");if(asrcOf(o)===k)k=null;finSrcPaint(k);upd(finId,{asrc:k})};
+  /* Both on = loaded at the transloader and topped off at the acid tower (v136) */
+  var c=asrcOf(o),on={tower:c==="tower"||c==="both",trans:c==="trans"||c==="both"},d=b.getAttribute("data-src");on[d]=!on[d];
+  var k=on.tower&&on.trans?"both":on.tower?"tower":on.trans?"trans":null;finSrcPaint(k);upd(finId,{asrc:k})};
 $("fin_ok").onclick=saveFin;$("fin_x").onclick=closeFin;
 $("fin").addEventListener("keydown",function(e){if(e.key==="Escape")closeFin()});
 function updState(){var v=$("a_state").value,tp=$("a_tp").checked;$("a_nmh").hidden=v==="TX"&&!tp;$("a_nmh").textContent=(v==="NM"?"New Mexico load"+(tp?", third party driver":""):"Third party driver")+". Max 80,000 lb. After you save, enter the scale-in light weight on the load to see how much product fits.";$("a_nmh").style.background=v!=="NM"&&tp?"#6a4fb3":"#f5c400";$("a_nmh").style.color=v!=="NM"&&tp?"#fff":"#1a1400"}
