@@ -829,8 +829,14 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .lggr{stroke:var(--mute);stroke-width:2}.lgfr{fill:#3a4048}.lgwh{fill:#1d232a}.lghub{fill:#9aa5b1}.lgdo{fill:#aab4bf;stroke:#1d232a}.lgdt{fill:var(--acc);stroke:#1d232a}
 .lgcwp{fill:#7d8792;stroke:var(--ink)}.lgrail{fill:none;stroke:var(--ink);stroke-width:1.5}.lgpost{stroke:var(--ink);stroke-width:3}.lgarmS{stroke:#e8b21a;stroke-width:4}.lgnozS{fill:var(--ink)}.lgguide{stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
 .lgsteps{margin:0 0 6px;padding-left:20px;line-height:1.5}
-/* Load Out idle yard (v117, phone layout v121) */
-.ighd{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line)}
+/* Load Out idle yard (v117, phone layout v121, fits the screen v124) */
+.igvw{position:relative;margin:0 0 8px}.igvp{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:8px;background:var(--line)}
+.igvp .igmap{margin:0}.igvp.fit{overflow:hidden}.igvp.fit svg{height:100%;width:auto;margin:0 auto}
+@media (max-width:560px){.igvw{margin-left:-16px;margin-right:-16px}.igvp{border-radius:0}}
+.igvb{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:3}.igvb button{min-height:36px;padding:4px 10px;font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase;background:rgba(20,24,29,.82);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.igvb button.on{background:var(--acc);border-color:var(--acc)}
+#ig_you{padding:8px 12px}#ig_you .igbig{min-height:50px}#ig_you .igord{margin:2px 0 6px;font-size:13px}#ig_you .note{margin:4px 0 0}
+.ighd{position:sticky;top:0;z-index:6;background:var(--bg);padding:4px 0;border-bottom:1px solid var(--line);margin-bottom:6px}.ighd b{font-size:28px}
 @media (max-width:560px){.igmap{margin-left:-16px;margin-right:-16px;border-radius:0}}
 .igtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 8px}.igtabs button{min-height:44px;font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase;position:relative}
 .igtabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}.igtabs i{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c8312a;color:#fff;font:700 12px/20px var(--body);font-style:normal}
@@ -842,7 +848,7 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .igmap{position:relative}.igmsg{position:absolute;left:8px;right:8px;top:8px;margin:0;padding:6px 10px;border-radius:6px;background:rgba(20,24,29,.86);color:#fff;font:700 14px var(--display);letter-spacing:.04em;text-align:center;opacity:0;pointer-events:none}
 .igmsg.on{animation:igmsg 3.2s ease forwards}@keyframes igmsg{0%{opacity:0;transform:translateY(-6px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .igyh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 16px var(--display);letter-spacing:.05em;text-transform:uppercase}.igyh span{color:var(--acc);text-align:right}
-#ig_you{position:sticky;bottom:8px;z-index:4;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#ig_you{position:sticky;bottom:8px;z-index:4;box-shadow:0 6px 18px rgba(0,0,0,.25);margin-bottom:0}
 .igord{margin:4px 0 8px;font-size:14px;color:var(--mute)}.igrsh{color:#c8312a}.igbig{width:100%;min-height:58px;font:700 18px var(--display);letter-spacing:.08em;text-transform:uppercase}
 .igfast{border:2px dashed var(--acc);color:var(--acc);background:transparent}.igfast:active{transform:scale(.98)}
 .igcr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.igcr:first-child{border-top:0}.igcr span{color:var(--mute);text-align:right}
@@ -4983,13 +4989,13 @@ $("bk_csv").onclick=bkCsv;
    Trucks drive the yard roads (IG_N / IG_E, igPath); the trailer follows the hitch. Orders use real
    History loads only as a reference (products, gallon sizes, trailer numbers). Saved on this phone only
    (tcw-idle-v1); nothing goes to Firebase. Offline earnings when you come back (75%, up to 8 hours). */
-var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v123";
+var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v124";
 /* Yard geometry (v121): more room between lanes and every turn rounded (igSmooth), dirt roads.
    Top road y 120 (two-way), trailer lane x 118 (two-way), scale lane x 180 (south only), bottom road y 600,
    station lane x 276 (north only: water stations, then acid), gate road x 118 below y 600. */
 var LG_TX=[182,206,230,254,278,302,326],LG_TY=[172,224,276,328,380,432,484],LG_TL=80,IG_R=45,IG_PY=58,IG_H=880;
 var IG_SAY=[320,380,440],IG_SWY=[540,600,660];
-var IG_N={A:[118,120],B:[200,120],C:[290,120],S:[200,430],E:[200,760],F:[290,760],G:[118,760],X:[118,840]};
+var IG_N={A:[118,120],B:[200,120],C:[290,120],S:[200,468],E:[200,760],F:[290,760],G:[118,760],X:[118,840]};
 LG_TY.forEach(function(y,i){IG_N["R"+i]=[118,y]});IG_SAY.forEach(function(y,i){IG_N["SA"+i]=[290,y]});IG_SWY.forEach(function(y,i){IG_N["SW"+i]=[290,y]});
 /* One-way loop so trucks never turn around; a third element of 1 marks a one-way edge */
 var IG_E=[["A","B"],["B","C"],["A","R0"],["R0","R1"],["R1","R2"],["R2","R3"],["R3","R4"],
@@ -5102,7 +5108,7 @@ function igTick(t){var g=IG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
     if(/^wait:/.test(r.st)){r.blkT=(r.blkT||0)+dt;if(r.blkT>.5){r.blkT=0;igGo(r,r.st.slice(5))}}
     if(r.legs.length){var lg=r.legs[0],dx=lg.x-r.x,dy=lg.y-r.y,d=Math.hypot(dx,dy),want=d>.5?Math.atan2(dy,dx)*180/Math.PI+(lg.rev?180:0):r.ang,df=((want-r.ang)%360+540)%360-180,mt=540*dt;
       if(!lg.rev&&igZoneWait(r,lg)&&r.bw<90){r.bw+=dt;return}
-      var bq=igBlocked(r,lg.rev),held=!!bq;if(held&&bq.legs.length&&r.i<bq.i&&igBlocked(bq,bq.legs[0].rev)===r)held=false;
+      var bq=igBlocked(r,lg.rev),held=!!bq;if(held&&lg.rev&&/^H/.test(bq.at))held=false;if(held&&bq.legs.length&&r.i<bq.i&&igBlocked(bq,bq.legs[0].rev)===r)held=false;
       if(held&&r.bw<90){r.bw+=dt;return}if(!held)r.bw=0;
       r.ang+=Math.max(-mt,Math.min(mt,df));var sp=(lg.rev?65:215)*dt*(Math.abs(df)>50?.4:1);if(d<=sp){r.x=lg.x;r.y=lg.y;r.legs.shift()}else{r.x+=dx/d*sp;r.y+=dy/d*sp}igFollow(r);
       if(!r.legs.length){if(r.st==="leave")igRespawn(r);else igArrive(r)}}
@@ -5111,7 +5117,7 @@ function igTick(t){var g=IG;if(!g||!g.run||curView!=="lg")return;var dt=Math.min
       else if(!r.wait&&IG_STEP[r.st]&&r.dur>0){r.stuck=(r.stuck||0)+dt;if(r.stuck>1.5){r.stuck=0;r.dur=0;igDone(r)}}}});
   /* rush orders pop up at Dispatch now and then */
   var now=Date.now();if(!g.rush&&now>g.rushAt){g.rush=now+15000}if(g.rush&&now>g.rush){g.rush=0;g.rushAt=now+(90+Math.random()*90)*1000}
-  igDraw();if(now-g.lastP>400){g.lastP=now;igPanel(false)}if(now-g.lastS>5000){g.lastS=now;igSave()}
+  igDraw();igFollowCam();if(now-g.lastP>400){g.lastP=now;igPanel(false)}if(now-g.lastS>5000){g.lastS=now;igSave()}
   IG_RAF=requestAnimationFrame(igTick)}
 /* Queueing (v121): a truck stops a short gap behind any truck or trailer ahead of it going the same way,
    so trucks line up at the scale and the stations instead of driving into each other. Trucks passing head-on
@@ -5232,6 +5238,9 @@ function igDraw(){var g=IG,dyn=$("ig_dyn");if(!dyn)return;
   ["a","w"].forEach(function(k){for(var q=0;q<3;q++){var e=$("ig_s"+k+q);if(e){var who=g.busy[k][q],r=who!=null?g.rigs[who]:null;e.classList.toggle("busy",!!(r&&r.st===(k==="a"?"fa":"fw")&&r.work>0))}}});
   var ga=$("ig_garm");if(ga){var open=g.rigs.some(function(r){return r.st==="gate"||(r.st==="leave"&&r.y<IG_H)});ga.setAttribute("transform",open?"rotate(-80 134 826)":"")}
   var rb=$("ig_rush");if(rb)rb.style.display=g.rush?"":"none"}
+function igFollowCam(){var g=IG,vp=$("ig_vp"),svg=$("ig_svg"),y=g.rigs[0];if(!vp||!svg||!y||!g.follow||g.fit)return;
+  var h=svg.getBoundingClientRect().height;if(!h)return;var ty=y.y/IG_H*h-vp.clientHeight/2,mx=vp.scrollHeight-vp.clientHeight;ty=Math.max(0,Math.min(mx,ty));
+  var d=ty-vp.scrollTop;if(Math.abs(d)>1)vp.scrollTop+=d*.12}
 function igFloat(r,txt){var dyn=$("ig_dyn");if(!dyn)return;var e=document.createElementNS("http://www.w3.org/2000/svg","text");e.setAttribute("x",r.x);e.setAttribute("y",r.y-30);e.setAttribute("class","igfl");e.textContent=txt;dyn.appendChild(e);setTimeout(function(){e.remove()},1600)}
 function igToast(t){var e=$("ig_msg");if(e){e.textContent=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on")}}
 /* ---- offline earnings ---- */
@@ -5264,7 +5273,8 @@ function lgHome(){if(IG)IG.run=false;cancelAnimationFrame(IG_RAF);IGS=igLoadSave
   for(var j=0;j<LG_TY.length;j++)IG.trl.push(igPickTrl());
   $("lg_body").innerHTML='<div class="ighd"><div><b id="ig_cash"></b><span id="ig_rate"></span></div><span id="ig_loads"></span></div>'+
     (off?'<section class="dcs igoff"><h2>While you were gone</h2><p style="margin:0">'+hm(off.sec*1000)+' away. Your crew loaded about <b>'+num(off.n)+'</b> trailer'+(off.n===1?'':'s')+' and earned <b>'+igMoney(off.cash)+'</b>.</p></section>':'')+
-    '<div class="lgmap igmap"><svg viewBox="0 0 360 880" id="ig_svg" role="img" aria-label="Yard"></svg><p class="igmsg" id="ig_msg"></p></div>'+
+    '<div class="igvw"><div class="igvp" id="ig_vp"><div class="lgmap igmap"><svg viewBox="0 0 360 880" id="ig_svg" role="img" aria-label="Yard"></svg></div></div>'+
+    '<div class="igvb"><button type="button" data-igv="follow" class="on">Follow me</button><button type="button" data-igv="fit">Whole yard</button></div><p class="igmsg" id="ig_msg"></p></div>'+
     '<section class="dcs" id="ig_you"></section>'+
     '<div class="igtabs" role="tablist"><button type="button" data-igtab="up" class="on">Upgrades<i id="ig_badge" hidden></i></button><button type="button" data-igtab="crew">Crew</button><button type="button" data-igtab="stats">Stats</button></div>'+
     '<section class="dcs igpane" id="igp_up"><div id="ig_ups"></div></section>'+
@@ -5272,10 +5282,15 @@ function lgHome(){if(IG)IG.run=false;cancelAnimationFrame(IG_RAF);IGS=igLoadSave
     '<section class="dcs igpane" id="igp_stats" hidden><div id="ig_stats"></div><p class="note">Saved on this phone. Your crew keeps earning while you\'re away (up to 8 hours). App '+esc(IG_VER)+'</p><div class="acts"><button type="button" class="small" id="ig_reset">Start over</button></div></section>';
   igMapRender();igAddRig(ME&&!ME.admin?ME.name:"You",true);IGS.crew.forEach(function(n){igAddRig(n,false)});
   $("lg_body").onclick=function(e){var b=e.target.closest("[data-igb]");if(b){igBuy(b.getAttribute("data-igb"));return}
+    var vb=e.target.closest("[data-igv]");if(vb){var vk=vb.getAttribute("data-igv"),vp=$("ig_vp");
+      if(vk==="fit"){IG.fit=!IG.fit;vp.classList.toggle("fit",IG.fit);vb.classList.toggle("on",IG.fit);vb.textContent=IG.fit?"Close up":"Whole yard";if(IG.fit)vp.scrollTop=0}
+      else{IG.follow=!IG.follow;vb.classList.toggle("on",IG.follow)}return}
     var tb=e.target.closest("[data-igtab]");if(tb){var k2=tb.getAttribute("data-igtab");document.querySelectorAll("[data-igtab]").forEach(function(x){x.classList.toggle("on",x===tb)});["up","crew","stats"].forEach(function(n){$("igp_"+n).hidden=n!==k2});if(k2==="stats")igPanel(true);return}
     var t=e.target.closest("[data-ig]");if(!t)return;var k=t.getAttribute("data-ig");
     if(k==="you")igYouTap();else if(k==="rush"&&IG.rush){IG.rush=0;IG.rushAt=Date.now()+(90+Math.random()*90)*1000;IG.rushArmed=true;IGS.rush++;igToast("Rush order! The next ticket pays double.")}};
   var rs=$("ig_reset");rs.onclick=function(){if(rs.getAttribute("data-arm")){localStorage.removeItem(IG_KEY);lgHome();return}rs.setAttribute("data-arm","1");rs.textContent="Tap again to erase your progress";setTimeout(function(){if(rs.isConnected){rs.removeAttribute("data-arm");rs.textContent="Start over"}},4000)};
+  IG.follow=true;IG.fit=false;var vpe=$("ig_vp"),off2=function(){if(IG.follow){IG.follow=false;var fb=document.querySelector('[data-igv="follow"]');if(fb)fb.classList.remove("on")}};
+  vpe.addEventListener("touchmove",off2,{passive:true});vpe.addEventListener("wheel",off2,{passive:true});
   igSave();igPanel(true);cancelAnimationFrame(IG_RAF);IG_RAF=requestAnimationFrame(igTick);
   if(off)igToast("Welcome back! +"+igMoney(off.cash))}
 document.addEventListener("visibilitychange",function(){if(!IG)return;if(document.hidden){if(IG.run)igSave()}else if(curView==="lg"&&IG.run&&Date.now()-IGS.t>60000)lgHome()});
