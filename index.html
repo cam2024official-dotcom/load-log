@@ -192,6 +192,10 @@ body.demo header.top{box-shadow:inset 0 -3px 0 #eca03f}
 #drawer .dh b{display:block;font:700 28px/1 var(--display);letter-spacing:.01em}
 #drawer .dh span{display:block;margin-top:6px;color:#d3e2f2;font-size:15px}
 #drawer button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:6px solid transparent;border-radius:0;background:transparent;min-height:64px;padding:14px 18px;font:700 20px/1.2 var(--body)}
+#drawer button[hidden]{display:none}
+/* No data after 10 s (v131): a banner on every page */
+.nodata{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:10px 14px;border-radius:6px;background:var(--bad);color:#fff}
+.nodata[hidden]{display:none}.nodata b{font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase;width:100%}.nodata span{flex:1;min-width:200px;font-size:14px}.nodata button{min-height:40px;background:#fff;color:var(--bad);border:0;font-weight:700}
 #drawer button[aria-current="page"]{background:var(--hl);border-left-color:var(--brand);color:var(--acc)}
 .chk{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;margin:0;cursor:pointer}
 .chk input{width:26px;height:26px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--acc)}
@@ -1324,6 +1328,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <div class="acts"><button id="si_cancel" type="button" hidden>Keep current person</button></div>
     <p class="note">Not on the list or forgot your PIN? Ask a lead. <button id="si_lead" class="small" type="button">Lead setup</button></p>
   </div>
+  <div id="nodata" class="nodata" role="alert" hidden><b>Can't reach the crew's data from this device</b><span>Pages will stay empty until it connects. On a work computer or work Wi-Fi, the network may be blocking it: try your phone on cell data, or ask IT to allow firebaseio.com and gstatic.com.</span><button type="button" onclick="location.reload()">Reload</button></div>
   <div id="app">
   <button id="tq_fab" class="tqfab" type="button" aria-label="Ask Tarquino" title="Ask Tarquino"><img src="icon-192.png" alt=""></button>
   <p class="sync" id="sync" role="status" aria-live="polite"><i></i><span>Connecting</span></p>
@@ -2940,6 +2945,7 @@ $("copy").onclick=function(){
 function syncState(){
   if(!DL)return;
   if(DEMO){setSync("warn","Demo. Example loads on this phone only");return}
+  if(gotData)$("nodata").hidden=true;
   if(online&&gotData){clearTimeout(loadTimer);setSync("ok","Live. Everyone sees the same orders")}
   else if(!online&&gotData)setSync("warn","Offline. Showing the last orders this phone saw")
   else setSync("","Connecting")
@@ -3672,7 +3678,7 @@ async function connect(pin,create){
   savePin(pin);
   $("setup").hidden=true;$("app").hidden=false;
   build();setSync("","Connecting");
-  loadTimer=setTimeout(function(){setSync("warn","Can't reach shared data yet. What you see may be out of date")},10000);
+  loadTimer=setTimeout(function(){setSync("warn","Can't reach shared data yet. What you see may be out of date");if(!gotData)$("nodata").hidden=false},10000);
   DL.onConn(function(v){online=v;syncState();if(v)presBeat()});
   DL.subscribe(function(l){LAST_REAL=l;if(!DEMO)onData(l)},onDataErr);
 }
