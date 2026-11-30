@@ -538,6 +538,7 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 @media screen and (min-width:700px){.pinm.fin{align-items:center}}
 .finout{margin-top:12px}
 /* Acid from: acid tower or transloader (v135) */
+.txmid{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid #7a5a2e;border-radius:var(--r)}
 .txw{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid #7a5a2e;border-radius:var(--r);background:var(--bg)}
 .srcp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .srcp button{min-height:48px;font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
@@ -1384,7 +1385,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <div><label class="f" for="fin_ac">Acid loaded (gal)</label><input id="fin_ac" type="number" inputmode="decimal" min="0" step="any"></div>
     <div id="fin_wab"><label class="f" for="fin_wa">Water loaded (gal)</label><input id="fin_wa" type="number" inputmode="decimal" min="0" step="any"></div>
   </div>
-  <div id="fin_txw" class="txw" hidden><div id="fin_txb" hidden><label class="f" for="fin_tx">Transloader acid (gal)</label><input id="fin_tx" type="number" inputmode="decimal" min="0" step="any" placeholder="How much came off the transloader"></div><p id="fin_txn" class="note" style="margin:6px 0 0"></p></div>
+  <div id="fin_txw" class="txw" hidden><div id="fin_txb" hidden><label class="f" for="fin_tx">Transloader acid (gal)</label><input id="fin_tx" type="number" inputmode="decimal" min="0" step="any" placeholder="How much came off the transloader"></div><p id="fin_txn" class="note" style="margin:6px 0 0"></p><button type="button" class="small" id="fin_txu" hidden style="margin-top:6px"></button></div>
   <p id="fin_n" class="note"></p>
   <div class="pinr"><button id="fin_x" type="button">Later</button><button id="fin_ok" class="go" type="button">Save amounts</button></div>
 </div></div>
@@ -1628,6 +1629,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <li>Open <b>Transloader</b> in the menu (under Loading) and tap <span class="kb">Hook up a railcar</span>. Enter the car number and the gallons on it.</li>
       <li>When you end a load, tap <span class="kb">Transloader</span> under Acid from. All the acid loaded comes off the car.</li>
       <li>Loaded at the transloader and topped off at the acid tower? Tap both, then enter <b>Transloader acid</b>. Only that amount comes off the car; the tower is the rest.</li>
+      <li>Coming up short after the transloader? Scale, open <b>Weight check</b> on your load and enter it under <b>Scale after the transloader</b>. It shows how many gallons of acid to top off at the tower to reach the target weight. When you end the load, tap <span class="kb">Use</span> under Transloader acid to fill it in from that weight.</li>
       <li>The Load Log shows the car and its gallons left under Railcars. It turns orange under 3,000 gal.</li>
       <li>Gallons off from the real car? Tap <span class="kb">Fix gallons left</span>. When the car's done, tap <span class="kb">Hook up next car</span> (or <span class="kb">Unhook car</span>).</li>
     </ol>
@@ -2085,7 +2087,21 @@ function nmUpdate(id){
   out.innerHTML=nmOut(t,L);var tr=$("trl-"+id);if(tr)tr.innerHTML=trlHtml(t,L);
   var nd=$("nd-"+id);if(nd)nd.innerHTML=needsHtml(t,L);
   var sm=$("ws-"+id);if(sm)sm.innerHTML=wSum(t,L);
+  var tp=$("nmt-"+id),mi=$("nmm-"+id);if(tp)tp.innerHTML=topHtml(t,L,mi?mi.value:o.midWt);
 }
+/* Top off at the acid tower (v138): weighed after the transloader, how much more 36% acid gets the load to its
+   target heavy weight (the full order, or the cut-for-weight amount). Only acid is added at the tower. */
+function topTarget(o,L){L=parseFloat(L);var wi=wtFor(o.prod,o),og=parseFloat(o.gal)||0;if(!(L>0)||!wi||!(og>0))return null;
+  var hl=heelOf(o),hv=hl?hl.gal:0,hg=halGal(o),c=wtCut(o,L),add=c?c.gal:Math.max(0,og-hv);return {hw:Math.round(L+(add+hg)*wi.w),cut:!!c}}
+function topHtml(o,L,M){M=parseFloat(M);var tg=topTarget(o,L),aw=wtFor("acid",{});
+  if(!(parseFloat(L)>0))return '<p class="nmn">Enter the scale-in weight above first.</p>';
+  if(!tg||!aw)return '<p class="nmn">Needs ticket gallons and a product weight to figure the top-off.</p>';
+  if(!(M>0))return '<p class="nmn">Loaded at the transloader and coming up short? Weigh, enter it here, and it shows how much acid to top off at the tower. Target heavy weight: '+num(tg.hw)+' lb'+(tg.cut?' (cut for weight)':'')+'.</p>';
+  if(M<=parseFloat(L))return '<p class="nmn bad">That\'s not more than the scale-in weight. Check the number.</p>';
+  var need=(tg.hw-M)/aw.w;
+  if(need<=0)return '<p class="nmn'+(M>wtLim(o).m?' bad':'')+'">At or past the '+num(tg.hw)+' lb target ('+num(Math.round(M-tg.hw))+' lb over). No top-off needed.</p>';
+  return '<div class="nmr"><div><span>Top off at the acid tower</span><b>'+gf(Math.round(need))+' <small>gal acid</small></b></div><div><span>To reach</span><b>'+num(tg.hw)+' <small>lb</small></b></div></div>'+
+    '<p class="nmn">'+num(Math.round(tg.hw-M))+' lb to go at '+aw.w+' lb/gal for 36% acid. Assumes the water is already in. Check the scale before you leave.</p>'}
 /* Redo every open NM card's numbers, e.g. after a weight per gallon is changed. */
 function nmRefreshAll(){ORD.forEach(function(o){if(status(o)!=="done")nmUpdate(o.id)})}
 /* Halliburton chems box: stands out in orange so it isn't missed */
@@ -2125,6 +2141,7 @@ function viewCard(o){
     b+='<p class="nmn" style="margin:0 0 6px">'+stLabel(o)+'. Do not exceed '+num(lim.m)+' lb. Aim for '+num(lim.t)+'.</p>';
     if(w){
       b+='<label class="f" for="nml-'+id+'">Scale-in light weight (lb)</label><input id="nml-'+id+'" data-f="lightWt" data-id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(o.lightWt)+'">';
+      if(st==="loading")b+='<div class="txmid"><label class="f" for="nmm-'+id+'">Scale after the transloader (lb)</label><input id="nmm-'+id+'" data-f="midWt" data-id="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="Topping off at the tower? Weigh first" value="'+esc(o.midWt)+'"><div id="nmt-'+id+'">'+topHtml(o,o.lightWt,o.midWt)+'</div></div>';
       if(o.prod==="other")b+='<label class="f" for="nmw-'+id+'" style="margin-top:8px">Product weight (lb per gallon)</label><input id="nmw-'+id+'" data-f="wtPerGal" data-id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(o.wtPerGal)+'">';
     }
     b+='<div id="trl-'+id+'">'+trlHtml(o,o.lightWt)+'</div>';b+='<div id="nmo-'+id+'">'+nmOut(o,o.lightWt)+'</div></div></details>';
@@ -2414,7 +2431,7 @@ function flushKey(k){
       if(o.endAt===t2)return 0;patch.endAt=t2;
     }
   }
-  else if(f==="lightWt"||f==="wtPerGal"){var n9=parseFloat(v),nv9=(String(v).trim()===""||!(n9>0))?null:n9;var cu9=(o[f]==null)?null:parseFloat(o[f]);if(cu9===nv9)return 0;patch[f]=nv9}
+  else if(f==="lightWt"||f==="wtPerGal"||f==="midWt"){var n9=parseFloat(v),nv9=(String(v).trim()===""||!(n9>0))?null:n9;var cu9=(o[f]==null)?null:parseFloat(o[f]);if(cu9===nv9)return 0;patch[f]=nv9}
   else if(/^ha[123]$/.test(f)||f==="heelGal"){var ha=parseFloat(v),hv=ha>0?ha:null,hc=o[f]==null||o[f]===""?null:parseFloat(o[f]);if(hc===hv)return 0;patch[f]=hv}
   else if(f==="gal"){var g=parseFloat(v);g=g>0?g:0;if((parseFloat(o.gal)||0)===g)return 0;patch.gal=g}
   else{var s=String(v).trim();if(f==="loader")s=canonName(s);if((o[f]||"")===s)return 0;patch[f]=s}
@@ -2592,8 +2609,14 @@ function finTx(){var o=find(finId),k=FIN_SRC;if(!o)return;var on=k==="trans"||k=
   var ac=parseFloat($("fin_ac").value),tx=parseFloat($("fin_tx").value),car=txCarFor(o.id),cx=car?TX.c[car]:null,t="";
   if(k==="both"){if(ac>0&&tx>=0&&$("fin_tx").value!=="")t=tx>ac?"That's more than the acid loaded ("+num(ac)+" gal).":"Acid tower: "+num(Math.round(ac-tx))+" gal (acid loaded minus the transloader).";else t="Enter how much acid came off the transloader; the acid tower is the rest."}
   else t=ac>0?"All "+num(ac)+" gal of acid comes off the transloader.":"The acid loaded comes off the transloader.";
+  var sg=finTxGuess(o);if(k==="both"&&sg!=null&&$("fin_tx").value==="")t+=" From the scale after the transloader: about "+num(sg)+" gal (tap Use).";
+  $("fin_txu").hidden=!(k==="both"&&sg!=null&&String(sg)!==$("fin_tx").value);$("fin_txu").textContent="Use "+(sg!=null?num(sg):"")+" gal from the scale after the transloader";
   t+=cx?" Taken off car "+cx.car+" ("+num(Math.round(txLeft(cx)))+" gal left).":" No railcar is hooked up on the Transloader page, so nothing is taken off a car.";
   $("fin_txn").textContent=t}
+/* Transloader acid from the scale after the transloader: weight gained past scale-in, less the water loaded, at the 36% acid weight */
+function finTxGuess(o){var L=parseFloat($("fin_lt").value)||parseFloat(o.lightWt),M=parseFloat(o.midWt),wa=parseFloat($("fin_wa").value)||0,aw=wtFor("acid",{}),ww=null;try{ww=JSON.parse(localStorage.getItem("tcw")||"null")}catch(e){}ww=ww&&ww.water>0?{w:+ww.water}:{w:DEFW.water};
+  if(!(L>0)||!(M>L)||!aw)return null;var g=(M-L-wa*(ww?ww.w:8.34))/aw.w;return g>0?Math.round(g):null}
+$("fin_txu").onclick=function(){var o=find(finId),g=o?finTxGuess(o):null;if(g==null)return;$("fin_tx").value=g;$("fin_tx").dispatchEvent(new Event("change"));finTx()};
 $("fin_tx").oninput=finTx;$("fin_ac").addEventListener("input",finTx);
 $("fin_tx").onchange=function(){var o=find(finId);if(!o||!can()||FIN_SRC!=="both")return;var v=parseFloat(this.value);upd(finId,{acidTx:this.value.trim()!==""&&v>=0?v:null})};
 $("fin_ok").onclick=saveFin;$("fin_x").onclick=closeFin;
@@ -2745,7 +2768,7 @@ function onEdit(e){var j2i=e.target.getAttribute("data-j2");if(j2i!=null){if(e.t
     return}var f=e.target.getAttribute("data-f");if(f==="onSheet"){if(e.type==="change"){var id=e.target.getAttribute("data-id"),o=find(id);if(o&&(o.onSheet!==false)!==e.target.checked)upd(id,{onSheet:e.target.checked})}return}var eid=e.target.getAttribute("data-id");
   if(f==="state"){setField(eid,f,e.target.value);flushAll(eid);return}
   if(f==="prod"){var jw=$("e_j2w"+eid),jb=jw&&jw.querySelector("input");if(jw)jw.hidden=!J2OF[e.target.value];if(e.type!=="change")return;setField(eid,f,j2Key(e.target.value,jb&&jb.checked));flushAll(eid);return}
-  if(f==="lightWt"||f==="wtPerGal")nmUpdate(eid);
+  if(f==="lightWt"||f==="wtPerGal"||f==="midWt")nmUpdate(eid);
   if(f)setField(eid,f,e.target.value)}
 $("list").oninput=onEdit;$("list").onchange=onEdit;
 $("list").addEventListener("toggle",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-wid");if(k!=null){if(e.target.open)WOPEN[k]=1;else delete WOPEN[k]}},true);
