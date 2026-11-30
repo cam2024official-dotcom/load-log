@@ -539,6 +539,7 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 .finout{margin-top:12px}
 /* Acid from: acid tower or transloader (v135) */
 .txmid{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid #7a5a2e;border-radius:var(--r)}
+.txsh{display:block;margin:0 0 6px;font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase}
 .txw{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid #7a5a2e;border-radius:var(--r);background:var(--bg)}
 .srcp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .srcp button{min-height:48px;font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
@@ -1383,10 +1384,10 @@ html.tvon,html.tvon body{overflow:hidden}
   </div>
   <div id="fin_out" class="finout"></div>
   <div class="g2" style="margin-top:10px">
-    <div><label class="f" for="fin_ac">Acid loaded (gal)</label><input id="fin_ac" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div><label class="f" for="fin_ac" id="fin_acl">Acid loaded (gal)</label><input id="fin_ac" type="number" inputmode="decimal" min="0" step="any"></div>
     <div id="fin_wab"><label class="f" for="fin_wa">Water loaded (gal)</label><input id="fin_wa" type="number" inputmode="decimal" min="0" step="any"></div>
   </div>
-  <div id="fin_txw" class="txw" hidden><div id="fin_txb" hidden><label class="f" for="fin_tx">Transloader acid (gal)</label><input id="fin_tx" type="number" inputmode="decimal" min="0" step="any" placeholder="How much came off the transloader"></div><p id="fin_txn" class="note" style="margin:6px 0 0"></p><button type="button" class="small" id="fin_txu" hidden style="margin-top:6px"></button></div>
+  <div id="fin_txw" class="txw" hidden><div id="fin_txb" hidden><b class="txsh">Where the acid came from</b><div class="g2"><div><label class="f" for="fin_tx">Transloader (gal)</label><input id="fin_tx" type="number" inputmode="decimal" min="0" step="any" placeholder="Off the railcar"></div><div><label class="f" for="fin_tw">Acid tower (gal)</label><input id="fin_tw" type="number" inputmode="decimal" min="0" step="any" placeholder="Top-off"></div></div></div><p id="fin_txn" class="note" style="margin:6px 0 0"></p><button type="button" class="small" id="fin_txu" hidden style="margin-top:6px"></button></div>
   <p id="fin_n" class="note"></p>
   <div class="pinr"><button id="fin_x" type="button">Later</button><button id="fin_ok" class="go" type="button">Save amounts</button></div>
 </div></div>
@@ -1629,7 +1630,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <ol>
       <li>Open <b>Transloader</b> in the menu (under Loading) and tap <span class="kb">Hook up a railcar</span>. Enter the car number and the gallons on it.</li>
       <li>When you end a load, tap <span class="kb">Transloader</span> under Acid from. All the acid loaded comes off the car.</li>
-      <li>Loaded at the transloader and topped off at the acid tower? Tap both, then enter <b>Transloader acid</b>. Only that amount comes off the car; the tower is the rest.</li>
+      <li>Loaded at the transloader and topped off at the acid tower? Tap both. Under <b>Where the acid came from</b>, enter the <b>Transloader</b> gallons and the <b>Acid tower</b> box fills in with the rest of the total (or type the tower amount and the total updates). Only the transloader gallons come off the car.</li>
       <li>Coming up short after the transloader? Scale, open <b>Weight check</b> on your load and enter it under <b>Scale after the transloader</b>. It shows how many gallons of acid to top off at the tower to reach the target weight. When you end the load, tap <span class="kb">Use</span> under Transloader acid to fill it in from that weight.</li>
       <li>The Load Log shows the car and its gallons left under Railcars. It turns orange under 3,000 gal.</li>
       <li>Leads can delete a test or mistaken car: <span class="kb">Delete this car</span> on the hooked-up car, or the × beside an earlier car. Its loads stay on the board and in History.</li>
@@ -2577,7 +2578,7 @@ function openFin(id){
   $("fin_pr").innerHTML=PRODUCTS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>'}).join("")+(cxOf(o.prod)?'<option value="'+esc(o.prod)+'">'+esc(prodName(o))+'</option>':'');
   $("fin_pr").value=o.prod||"acid";
   [["fin_ac","acidGal"],["fin_wa","waterGal"]].forEach(function(x){var v=o[x[1]],has=v!=null&&String(v).trim()!=="";$(x[0]).value=has?v:"";if(has)$(x[0]).setAttribute("data-touched","1");else $(x[0]).removeAttribute("data-touched")});
-  $("fin_tx").value=o.acidTx!=null&&o.acidTx!==""?o.acidTx:"";
+  $("fin_tx").value=o.acidTx!=null&&o.acidTx!==""?o.acidTx:"";$("fin_tw").value="";
   FIN_SRC=asrcOf(o);finSrcPaint(FIN_SRC);finTx();
   $("fin").hidden=false;finCalc();
   try{(o.lightWt?$("fin_hv"):$("fin_lt")).focus()}catch(e){}
@@ -2607,9 +2608,11 @@ $("fin_src").onclick=function(e){var b=e.target.closest?e.target.closest("button
   var k=on.tower&&on.trans?"both":on.tower?"tower":on.trans?"trans":null;FIN_SRC=k;finSrcPaint(k);upd(finId,{asrc:k});finTx()};
 /* Transloader acid (v137): with both on, how much of the acid came off the transloader; the tower is the rest */
 var FIN_SRC=null;
-function finTx(){var o=find(finId),k=FIN_SRC;if(!o)return;var on=k==="trans"||k==="both";$("fin_txw").hidden=!on;$("fin_txb").hidden=k!=="both";if(!on)return;
+function finTx(skipTw){var o=find(finId),k=FIN_SRC;if(!o)return;var on=k==="trans"||k==="both";$("fin_acl").textContent=k==="both"?"Acid loaded, total (gal)":"Acid loaded (gal)";$("fin_txw").hidden=!on;$("fin_txb").hidden=k!=="both";if(!on)return;
   var ac=parseFloat($("fin_ac").value),tx=parseFloat($("fin_tx").value),car=txCarFor(o.id),cx=car?TX.c[car]:null,t="";
-  if(k==="both"){if(ac>0&&tx>=0&&$("fin_tx").value!=="")t=tx>ac?"That's more than the acid loaded ("+num(ac)+" gal).":"Acid tower: "+num(Math.round(ac-tx))+" gal (acid loaded minus the transloader).";else t="Enter how much acid came off the transloader; the acid tower is the rest."}
+  /* Both: Transloader + Acid tower = total acid. The tower box follows total - transloader unless you're typing in it. */
+  if(k==="both"){var hasTx=$("fin_tx").value.trim()!=="";if(!skipTw)$("fin_tw").value=hasTx&&ac>=0&&tx<=ac?Math.round(ac-tx):"";
+    t=!hasTx?"Enter the transloader gallons; the acid tower is the rest of the total.":tx>ac?"Transloader is more than the total acid loaded ("+num(ac)+" gal). Check the numbers.":""}
   else t=ac>0?"All "+num(ac)+" gal of acid comes off the transloader.":"The acid loaded comes off the transloader.";
   var sg=finTxGuess(o);if(k==="both"&&sg!=null&&$("fin_tx").value==="")t+=" From the scale after the transloader: about "+num(sg)+" gal (tap Use).";
   $("fin_txu").hidden=!(k==="both"&&sg!=null&&String(sg)!==$("fin_tx").value);$("fin_txu").textContent="Use "+(sg!=null?num(sg):"")+" gal from the scale after the transloader";
@@ -2619,7 +2622,10 @@ function finTx(){var o=find(finId),k=FIN_SRC;if(!o)return;var on=k==="trans"||k=
 function finTxGuess(o){var L=parseFloat($("fin_lt").value)||parseFloat(o.lightWt),M=parseFloat(o.midWt),wa=parseFloat($("fin_wa").value)||0,aw=wtFor("acid",{}),ww=null;try{ww=JSON.parse(localStorage.getItem("tcw")||"null")}catch(e){}ww=ww&&ww.water>0?{w:+ww.water}:{w:DEFW.water};
   if(!(L>0)||!(M>L)||!aw)return null;var g=(M-L-wa*(ww?ww.w:8.34))/aw.w;return g>0?Math.round(g):null}
 $("fin_txu").onclick=function(){var o=find(finId),g=o?finTxGuess(o):null;if(g==null)return;$("fin_tx").value=g;$("fin_tx").dispatchEvent(new Event("change"));finTx()};
-$("fin_tx").oninput=finTx;$("fin_ac").addEventListener("input",finTx);
+$("fin_tx").oninput=function(){finTx()};$("fin_ac").addEventListener("input",function(){finTx()});
+["fin_lt","fin_hv","fin_w"].forEach(function(i){$(i).addEventListener("input",function(){finTx()})});
+/* Typing the tower amount sets the total: transloader + tower */
+$("fin_tw").oninput=function(){var tw=parseFloat(this.value),tx=parseFloat($("fin_tx").value)||0;if(this.value.trim()===""||!(tw>=0))return;$("fin_ac").value=Math.round(tx+tw);$("fin_ac").setAttribute("data-touched","1");finTx(true)};
 $("fin_tx").onchange=function(){var o=find(finId);if(!o||!can()||FIN_SRC!=="both")return;var v=parseFloat(this.value);upd(finId,{acidTx:this.value.trim()!==""&&v>=0?v:null})};
 $("fin_ok").onclick=saveFin;$("fin_x").onclick=closeFin;
 $("fin").addEventListener("keydown",function(e){if(e.key==="Escape")closeFin()});
@@ -4905,20 +4911,20 @@ function renderDsp(){var box=$("dspv");if(!box)return;var can2=dspCan();$("dspba
   rows.sort(function(a,b){var x=dspShKey(b)-dspShKey(a);if(x)return x;return rk(a)-rk(b)||(rk(a)===1?byQ(a,b):rk(a)===0?a.startAt-b.startAt:(b.endAt||0)-(a.endAt||0))});
   DSP_LAST=rows;
   if(!rows.length){$("dsp_body").innerHTML='<p class="gn">'+(q?'No loads match.':'No loads in this shift yet.')+'</p>';return}
-  var head='<tr><th>Trailer</th><th>Status</th><th>Loader</th><th>Product</th><th class="n">Ticket gal</th><th>Ticket</th><th>BOL</th><th class="n">LW</th><th class="n">HW</th><th class="n">Gal loaded</th><th class="n">Acid</th><th class="n">Water</th><th>Start – end</th><th>LBT</th></tr>';
-  var h="",cur=null,grp=[],flush=function(){if(!grp.length)return;var tg=0,ac=0,wa=0,nt=0;grp.forEach(function(o){tg+=parseFloat(o.gal)||0;ac+=parseFloat(o.acidGal)||0;wa+=parseFloat(o.waterGal)||0;nt+=dspNet(o)||0});
+  var head='<tr><th>Trailer</th><th>Status</th><th>Loader</th><th>Product</th><th class="n">Ticket gal</th><th>Ticket</th><th>BOL</th><th class="n">LW</th><th class="n">HW</th><th class="n">Gal loaded</th><th class="n">Acid</th><th class="n">Transloader</th><th class="n">Acid tower</th><th class="n">Water</th><th>Start – end</th><th>LBT</th></tr>';
+  var h="",cur=null,grp=[],flush=function(){if(!grp.length)return;var tg=0,ac=0,wa=0,nt=0;var ttx=0,ttw=0;grp.forEach(function(o){var sp=acidSplit(o);if(sp){ttx+=sp.tx||0;ttw+=sp.tw||0}tg+=parseFloat(o.gal)||0;ac+=parseFloat(o.acidGal)||0;wa+=parseFloat(o.waterGal)||0;nt+=dspNet(o)||0});
     h+='<h2 class="hssh">'+hsShName(cur,true)+'<span>'+grp.length+' load'+(grp.length===1?'':'s')+'</span></h2><div class="dsw"><table class="dst"><thead>'+head+'</thead><tbody>'+grp.map(function(o){var nt2=dspNet(o),st=status(o),ld=canonName(o.loader);
       var td=function(l,v,c){return '<td data-l="'+l+'"'+(c?' class="'+c+'"':'')+'>'+v+'</td>'};
-      return '<tr class="ds-'+st+'">'+td("Trailer",'<b>'+esc(o.name||"Unnamed order")+'</b>'+(o.clearedAt?' <small>History</small>':''),"dsn")+td("Status",dspStat(o,now))+td("Loader",ld?esc(ld):'–')+td("Product",esc(prodName(o))+(heelOf(o)?' <small>heel</small>':'')+(asrcOf(o)?' <small>· '+ASRC[o.asrc][1]+'</small>':''))+
+      return '<tr class="ds-'+st+'">'+td("Trailer",'<b>'+esc(o.name||"Unnamed order")+'</b>'+(o.clearedAt?' <small>History</small>':''),"dsn")+td("Status",dspStat(o,now))+td("Loader",ld?esc(ld):'–')+td("Product",esc(prodName(o))+(heelOf(o)?' <small>heel</small>':''))+
         td("Ticket gal",o.gal?num(o.gal):'–',"n")+td("Ticket",dspCell(esc(o.ticket||"")))+td("BOL",dspCell(esc(o.bol||"")))+td("LW",o.lightWt?num(o.lightWt):'–',"n")+td("HW",o.heavyWt?num(o.heavyWt):'–',"n")+
-        td("Gal loaded",nt2?gf(Math.round(nt2*10)/10):'–',"n")+td("Acid",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal):(st==="done"&&missing(o).acid?'<b class="dsbad">missing</b>':'–'),"n dsa")+td("Water",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal):(st==="done"&&missing(o).water?'<b class="dsbad">missing</b>':'–'),"n")+
+        td("Gal loaded",nt2?gf(Math.round(nt2*10)/10):'–',"n")+td("Acid",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal):(st==="done"&&missing(o).acid?'<b class="dsbad">missing</b>':'–'),"n dsa")+(function(){var sp=acidSplit(o),f=function(v){return v==null?(sp?'<b class="dsbad">?</b>':'–'):num(Math.round(v))};return td("Transloader",f(sp&&sp.tx),"n")+td("Acid tower",f(sp&&sp.tw),"n")})()+td("Water",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal):(st==="done"&&missing(o).water?'<b class="dsbad">missing</b>':'–'),"n")+
         td("Start – end",o.startAt?T(o.startAt)+(o.endAt?' – '+T(o.endAt):''):'–')+td("LBT",o.lbtAt?T(o.lbtAt):'–')+'</tr>'}).join("")+
-      '</tbody><tfoot><tr><td data-l="">Total</td><td></td><td></td><td></td><td class="n" data-l="Ticket gal">'+num(tg)+'</td><td></td><td></td><td></td><td></td><td class="n" data-l="Gal loaded">'+(nt?num(nt):'–')+'</td><td class="n" data-l="Acid">'+num(ac)+'</td><td class="n" data-l="Water">'+num(wa)+'</td><td></td><td></td></tr></tfoot></table></div>';grp=[]};
+      '</tbody><tfoot><tr><td data-l="">Total</td><td></td><td></td><td></td><td class="n" data-l="Ticket gal">'+num(tg)+'</td><td></td><td></td><td></td><td></td><td class="n" data-l="Gal loaded">'+(nt?num(nt):'–')+'</td><td class="n" data-l="Acid">'+num(ac)+'</td><td class="n" data-l="Transloader">'+num(Math.round(ttx))+'</td><td class="n" data-l="Acid tower">'+num(Math.round(ttw))+'</td><td class="n" data-l="Water">'+num(wa)+'</td><td></td><td></td></tr></tfoot></table></div>';grp=[]};
   rows.forEach(function(o){var k=dspShKey(o);if(k!==cur){flush();cur=k}grp.push(o)});flush();
   $("dsp_body").innerHTML=h}
 var DSP_LAST=[];
-function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):"",asrcOf(o)?ASRC[o.asrc][1]:"",txGal(o)!=null?txGal(o):""]}
-function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Transloader acid"]];
+function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):"",asrcOf(o)?ASRC[o.asrc][1]:"",(function(){var sp=acidSplit(o);return sp&&sp.tx!=null?Math.round(sp.tx):""})(),(function(){var sp=acidSplit(o);return sp&&sp.tw!=null?Math.round(sp.tw):""})()]}
+function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Transloader acid","Tower acid"]];
   DSP_LAST.forEach(function(o){r.push(dspRow(o))});
   var t=r.map(function(x){return x.map(function(v){return String(v).replace(/[\t\n]/g," ")}).join("\t")}).join("\n");
   var ok=function(){toast("Copied "+DSP_LAST.length+" load"+(DSP_LAST.length===1?"":"s")+". Paste into a spreadsheet or email.")};
@@ -4958,7 +4964,7 @@ function bkAll(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew
   bkSave("loader-hub-backup-"+bkStamp()+".json",JSON.stringify(file,null,1),"application/json").then(function(ok){if(ok)bkDone("Backup saved: "+n+" load"+(n===1?"":"s")+" plus crew, schedule and the rest.")})}
 function bkCell(v){var t=String(v==null?"":v).replace(/[\r\n\t]+/g," ");if(/^[=+@]/.test(t))t="'"+t;return /[",]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
 function bkCsv(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew data. Try again in a moment.");return}
-  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Transloader acid","Where"]];
+  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Transloader acid","Tower acid","Where"]];
   rows.forEach(function(o){var x=dspRow(o);x.push(o.clearedAt?"History":"Board");r.push(x)});
   var t="﻿"+r.map(function(x){return x.map(bkCell).join(",")}).join("\r\n");
   bkSave("loader-hub-loads-"+bkStamp()+".csv",t,"text/csv").then(function(ok){if(ok)bkDone("Saved "+rows.length+" load"+(rows.length===1?"":"s")+" to a spreadsheet file.")})}
@@ -4982,6 +4988,9 @@ function setTx(o){var s=JSON.stringify(o||null);if(s===setTx.sig)return;setTx.si
   if(o&&o.cur&&TX.c[o.cur]&&!TX.c[o.cur].off)TX.cur=o.cur;
   var now=Date.now();if(DL&&can()&&!DEMO&&now-txPruned>36e5){txPruned=now;var p={},n=0;Object.keys(TX.c).forEach(function(k){var x=TX.c[k];if(x.off&&now-(+x.off.t||0)>TX_KEEP){p["c/"+k]=null;n++}});if(n)upd(TX_ID,p)}
   txStrip();if(curView==="tx")renderTx();if(finId&&!$("fin").hidden)finTx()}
+/* Acid by source for reports: {tx: off the transloader, tw: from the acid tower}; null when Acid from isn't marked */
+function acidSplit(o){var k=asrcOf(o),a=parseFloat(o.acidGal);if(!k||o.acidGal===""||o.acidGal==null||!(a>=0))return null;
+  if(k==="tower")return {tx:0,tw:a};if(k==="trans")return {tx:a,tw:0};var t=parseFloat(o.acidTx);if(!(t>=0))return {tx:null,tw:null};return {tx:t,tw:Math.max(0,a-t)}}
 function txGal(o){var k=asrcOf(o),v=k==="trans"?parseFloat(o.acidGal):k==="both"?parseFloat(o.acidTx):NaN;return v>0?Math.round(v*10)/10:null}
 function txUsed(x){var t=0;Object.keys(x.u||{}).forEach(function(k){t+=parseFloat(x.u[k].g)||0});return t}
 function txLeft(x){return (parseFloat(x.g)||0)-txUsed(x)}
