@@ -193,6 +193,7 @@ body.demo header.top{box-shadow:inset 0 -3px 0 #eca03f}
 #drawer .dh span{display:block;margin-top:6px;color:#d3e2f2;font-size:15px}
 #drawer button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:6px solid transparent;border-radius:0;background:transparent;min-height:64px;padding:14px 18px;font:700 20px/1.2 var(--body)}
 #drawer button[hidden]{display:none}
+.snew{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px}.snew[hidden]{display:none}
 /* No data after 10 s (v131): a banner on every page */
 .nodata{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:10px 14px;border-radius:6px;background:var(--bad);color:#fff}
 .nodata[hidden]{display:none}.nodata b{font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase;width:100%}.nodata span{flex:1;min-width:200px;font-size:14px}.nodata button{min-height:40px;background:#fff;color:var(--bad);border:0;font-weight:700}
@@ -1311,7 +1312,12 @@ html.tvon,html.tvon body{overflow:hidden}
     <div class="f2"><label class="f" for="s_pin">PIN</label><input id="s_pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" placeholder="4 to 8 digits"></div>
     <p id="s_err" class="note" style="color:var(--bad)"></p>
     <div class="acts"><button id="s_go" class="go" type="button">Continue</button></div>
-    <div class="acts"><button id="s_new" type="button" hidden>Start a new log with this PIN</button></div>
+    <div class="acts"><button id="s_new" type="button" class="small" hidden>Start a new crew log (leads only)</button></div>
+    <div id="s_newbox" class="snew" hidden>
+      <p class="note" style="margin:0 0 8px">Only start a new log if your crew doesn't have one yet. Everyone else should get the crew PIN from their lead. Enter the backup lead PIN (or the Admin PIN) to start it.</p>
+      <label class="f" for="s_lpin">Lead PIN</label><input id="s_lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Lead PIN">
+      <div class="acts" style="margin-top:8px"><button id="s_newok" type="button" class="go">Start new log</button><button id="s_newc" type="button">Cancel</button></div>
+    </div>
   </div>
   <div id="signin" class="panel setup" hidden>
     <h2 id="si_h">Who's using this phone?</h2>
@@ -1971,6 +1977,8 @@ html.tvon,html.tvon body{overflow:hidden}
   <div class="who" id="who" hidden><span id="who_t"></span><button id="who_sw" type="button">Switch person</button></div>
   <div class="navsep">Theme on this device</div>
   <div class="thm" id="thm" role="group" aria-label="Theme"><button type="button" data-thm="auto">Auto</button><button type="button" data-thm="light">Light</button><button type="button" data-thm="dark">Dark</button></div>
+  <div class="navsep">Crew log on this device</div>
+  <button type="button" id="nav_pin">Change crew PIN</button>
 </nav>
 <div id="tovview" hidden>
   <div class="sv-bar"><div class="wrap"><p class="note" style="margin:0 0 10px">Print it, or pick Save as PDF in the print window.</p>
@@ -3660,7 +3668,7 @@ async function makeFirebase(url){
   };
 }
 function showSetup(msg,canNew){
-  $("app").hidden=true;$("setup").hidden=false;$("s_err").textContent=msg||"";$("s_new").hidden=!canNew;
+  $("app").hidden=true;$("setup").hidden=false;$("s_err").textContent=msg||"";$("s_new").hidden=!canNew;$("s_newbox").hidden=true;
   $("s_go").disabled=false;
 }
 async function connect(pin,create){
@@ -3672,7 +3680,7 @@ async function connect(pin,create){
     var c=String((e&&e.code)||"").toUpperCase();
     showSetup(c.indexOf("PERMISSION")>=0?"Access denied. The database rules may not be published yet.":"Can't reach the database. Check your signal and try again.");return}
   if(!ex){
-    if(!create){showSetup("No log found for that PIN. Check the number, or start a new log with it.",true);return}
+    if(!create){showSetup("No crew log uses that PIN. Check the number with your lead, it's easy to mistype one digit.",true);return}
     try{await DL.createMeta()}catch(e){showSetup("Could not create the log. Check your signal and try again.");return}
   }
   savePin(pin);
@@ -3692,7 +3700,17 @@ function submitPin(create){
   connect(p,create);
 }
 $("s_go").onclick=function(){submitPin(false)};
-$("s_new").onclick=function(){submitPin(true)};
+/* Starting a new crew log needs the backup lead PIN or the Admin PIN (v132), so a mistyped crew PIN
+   can't quietly create an empty log */
+$("s_new").onclick=function(){$("s_newbox").hidden=false;$("s_new").hidden=true;$("s_lpin").value="";setTimeout(function(){$("s_lpin").focus()},30)};
+$("s_newc").onclick=function(){$("s_newbox").hidden=true;$("s_new").hidden=false};
+$("s_newok").onclick=async function(){var lp=$("s_lpin").value.trim();if(!lp){$("s_lpin").focus();return}
+  var okL=await pinHash(LEAD_NAME,lp)===LEAD_HASH||await pinHash(ADMIN_NAME,lp)===ADMIN_HASH;
+  if(!okL){$("s_err").textContent="That isn't the lead PIN. Ask your lead for the crew PIN instead.";$("s_lpin").value="";return}
+  $("s_newbox").hidden=true;submitPin(true)};
+$("nav_pin").onclick=function(){if(!confirm("Switch this device to a different crew log? You'll enter the crew PIN again, then sign in."))return;
+  try{localStorage.removeItem(PIN_KEY);localStorage.removeItem(USER_KEY)}catch(e){}location.reload()};
+$("s_lpin").onkeydown=function(e){if(e.key==="Enter")$("s_newok").click()};
 $("s_pin").onkeydown=function(e){if(e.key==="Enter")submitPin(false)};
 
 function ymdLocal(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
