@@ -4975,18 +4975,22 @@ $("bk_csv").onclick=bkCsv;
    Trucks drive the yard roads (IG_N / IG_E, igPath); the trailer follows the hitch. Orders use real
    History loads only as a reference (products, gallon sizes, trailer numbers). Saved on this phone only
    (tcw-idle-v1); nothing goes to Firebase. Offline earnings when you come back (75%, up to 8 hours). */
-var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v119";
+var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v120";
 var LG_TX=[190,250,310],LG_TY=[154,206,258,310,362],LG_TL=90;
 var IG_SAY=[162,222,282],IG_SWY=[352,412,472];
 var IG_N={A:[146,112],T0:[190,112],B:[226,112],T1:[250,112],C:[268,112],T2:[310,112],S:[226,250],D:[146,540],G:[186,540],E:[226,540],F:[268,540],X:[186,616]};
 LG_TY.forEach(function(y,i){IG_N["R"+i]=[146,y]});IG_SAY.forEach(function(y,i){IG_N["SA"+i]=[268,y]});IG_SWY.forEach(function(y,i){IG_N["SW"+i]=[268,y]});
-var IG_E=[["A","T0"],["T0","B"],["B","T1"],["T1","C"],["C","T2"],["A","R0"],["R0","R1"],["R1","R2"],["R2","R3"],["R3","R4"],["R4","D"],["B","S"],["S","E"],
-  ["C","SA0"],["SA0","SA1"],["SA1","SA2"],["SA2","SW0"],["SW0","SW1"],["SW1","SW2"],["SW2","F"],["D","G"],["G","E"],["E","F"],["G","X"]];
+/* One-way loop (v120) so trucks never turn around: down the scale lane (B→S→E), east along the bottom (E→F),
+   north up the station lane past the water stations then the acid stations (F→SW2…SA0→C), back across the top,
+   down the scale lane again to scale out, then west to the gate (E→G→X). The top road and the trailer lane are two-way.
+   A third element of 1 marks a one-way edge. */
+var IG_E=[["A","T0"],["T0","B"],["B","T1"],["T1","C"],["C","T2"],["A","R0"],["R0","R1"],["R1","R2"],["R2","R3"],["R3","R4"],
+  ["B","S",1],["S","E",1],["E","F",1],["F","SW2",1],["SW2","SW1",1],["SW1","SW0",1],["SW0","SA2",1],["SA2","SA1",1],["SA1","SA0",1],["SA0","C",1],["E","G",1],["G","X",1]];
 var IG_MULT={"5":.7,"7.5":.75,"10":.85,"15":1,"20":1.25,"28":1.6,"acid":2};
 var IG_FALL=["Tony","Maria","Jake","Luis","Dee","Sam","Ray","Cody"];
 var IG_STEP={tk:"Grab the ticket",hook:"Hook up the trailer",sin:"Scale in",fa:"Fill acid",fw:"Fill water",sout:"Scale out",gate:"Paperwork at the gate"};
 function igPath(a,b){var adj={},dist={},prev={},q=Object.keys(IG_N);q.forEach(function(k){adj[k]=[];dist[k]=1e9});
-  IG_E.forEach(function(e){var p1=IG_N[e[0]],p2=IG_N[e[1]],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);adj[e[0]].push([e[1],d]);adj[e[1]].push([e[0],d])});
+  IG_E.forEach(function(e){var p1=IG_N[e[0]],p2=IG_N[e[1]],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);adj[e[0]].push([e[1],d]);if(!e[2])adj[e[1]].push([e[0],d])});
   dist[a]=0;while(q.length){q.sort(function(x,y){return dist[x]-dist[y]});var u=q.shift();if(u===b)break;adj[u].forEach(function(v){var nd=dist[u]+v[1];if(nd<dist[v[0]]){dist[v[0]]=nd;prev[v[0]]=u}})}
   var out=[b];while(out[0]!==a&&prev[out[0]])out.unshift(prev[out[0]]);return out}
 /* ---- save ---- */
@@ -5053,7 +5057,7 @@ function igGo(r,st){r.wait=false;r.st=st;r.blk="";
     if(k<0){var oc=bz.slice(0,n).map(function(x){return x!=null&&IG.rigs[x]?(IG.rigs[x].you?"you":IG.rigs[x].name.split(" ")[0]):null}).filter(Boolean);r.blk="Waiting for "+(oc.length===1?oc[0]+" to finish at the "+(a?"acid":"water")+" station":"a free "+(a?"acid":"water")+" station");r.st="wait:"+st;return}bz[k]=r.i;r.sta=k;var nd=(a?"SA":"SW")+k;r.legs=igRoute(r,nd);r.goAt=nd;return}
   if(st==="gate"){r.legs=igRoute(r,"X");r.goAt="X";return}}
 function igWork(r){r.dur=Math.max(.3,igWorkT(r,r.st));r.work=r.dur;r.stuck=0}
-function igNextStage(st,o){return {tk:"hook",hook:"sin",sin:"fa",fa:o&&o.tw>0?"fw":"sout",fw:"sout",sout:"gate"}[st]}
+function igNextStage(st,o){return {tk:"hook",hook:"sin",sin:o&&o.tw>0?"fw":"fa",fw:"fa",fa:"sout",sout:"gate"}[st]}
 function igDone(r){var st=r.st;
   if(st==="hook"){r.mode="rig";r.tr={x:24,y:LG_TY[r.slot],a:0};igTrlShow(r.slot,false)}
   if(st==="fa"||st==="fw"){IG.busy[st==="fa"?"a":"w"][r.sta]=null;r.sta=-1}
