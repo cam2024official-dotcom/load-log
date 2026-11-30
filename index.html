@@ -4989,7 +4989,7 @@ $("bk_csv").onclick=bkCsv;
    Trucks drive the yard roads (IG_N / IG_E, igPath); the trailer follows the hitch. Orders use real
    History loads only as a reference (products, gallon sizes, trailer numbers). Saved on this phone only
    (tcw-idle-v1); nothing goes to Firebase. Offline earnings when you come back (75%, up to 8 hours). */
-var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v124";
+var IG_KEY="tcw-idle-v1",IGS=null,IG=null,IG_RAF=0,IG_VER="v125";
 /* Yard geometry (v121): more room between lanes and every turn rounded (igSmooth), dirt roads.
    Top road y 120 (two-way), trailer lane x 118 (two-way), scale lane x 180 (south only), bottom road y 600,
    station lane x 276 (north only: water stations, then acid), gate road x 118 below y 600. */
@@ -4998,8 +4998,10 @@ var IG_SAY=[320,380,440],IG_SWY=[540,600,660];
 var IG_N={A:[118,120],B:[200,120],C:[290,120],S:[200,468],E:[200,760],F:[290,760],G:[118,760],X:[118,840]};
 LG_TY.forEach(function(y,i){IG_N["R"+i]=[118,y]});IG_SAY.forEach(function(y,i){IG_N["SA"+i]=[290,y]});IG_SWY.forEach(function(y,i){IG_N["SW"+i]=[290,y]});
 /* One-way loop so trucks never turn around; a third element of 1 marks a one-way edge */
-var IG_E=[["A","B"],["B","C"],["A","R0"],["R0","R1"],["R1","R2"],["R2","R3"],["R3","R4"],
+var IG_E=[["A","B"],["B","C"],["A","R0"],
   ["B","S",1],["S","E",1],["E","F",1],["F","SW2",1],["SW2","SW1",1],["SW1","SW0",1],["SW0","SA2",1],["SA2","SA1",1],["SA1","SA0",1],["SA0","C",1],["E","G",1],["G","X",1]];
+/* trailer lane: one stretch per slot, built from the slot list so every slot has a road out (v125) */
+for(var igi=1;igi<LG_TY.length;igi++)IG_E.push(["R"+(igi-1),"R"+igi]);
 /* Round every corner of a list of points into a curve (radius IG_R, smaller when the legs are short).
    Points flagged rev (backing up) are left as they are. */
 function igSmoothPts(P){var out=[P[0]];for(var i=1;i<P.length;i++){var c=P[i];
