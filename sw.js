@@ -1,4 +1,4 @@
-const V="tclo-v134";
+const V="tclo-v135";
 const FILES=["./","index.html","manifest.webmanifest","config.js","icon-192.png","icon-512.png","apple-touch-icon.png"];
 /* Only keep real copies of our own files (v130): never an error page, a redirect or a Wi-Fi sign-in page.
    A saved page must really be the Loader Hub, and a script or icon must not be a web page. */

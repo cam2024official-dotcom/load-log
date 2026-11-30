@@ -83,6 +83,7 @@ body.demo header.top{box-shadow:inset 0 -3px 0 #eca03f}
 .hln{margin:6px 0 0;font-size:13px;color:var(--mute);font-weight:600}.hln.bad{color:var(--bad)}
 .halt,.cst{padding:1px 6px;border-radius:3px;background:#eca03f;color:#fff;font-weight:700;font-size:12px}
 .cst{background:#c62828}
+.srct{padding:1px 6px;border-radius:3px;color:#fff;font-weight:700;font-size:12px}.srct.tower{background:#2f7d6d}.srct.trans{background:#7a5a2e}
 .heelt{padding:0 5px;border-radius:3px;border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:12px}
 .wck{margin-top:10px;border:1px solid var(--line);border-radius:6px}
 .wck summary{display:flex;align-items:center;gap:10px;padding:9px 10px;cursor:pointer;list-style:none;font-weight:700;font-size:15px}
@@ -536,6 +537,10 @@ input.miss{animation:tcmissin 1.6s ease-in-out infinite}
 .finb{width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto}
 @media screen and (min-width:700px){.pinm.fin{align-items:center}}
 .finout{margin-top:12px}
+/* Acid from: acid tower or transloader (v135) */
+.srcp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srcp button{min-height:48px;font:700 16px var(--display);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
+.srcp button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .finout .fr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .finout .fr b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .finout .fr small{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-top:1px}
@@ -643,7 +648,7 @@ button.go{font:700 17px/1 var(--display);letter-spacing:.08em;text-transform:upp
 .split .sg b,.nmr b,.ash,.tqb .ash{font-family:var(--display)}
 .split .sg b{font-size:30px}
 .tmr{font-family:var(--display)!important;font-size:22px!important;font-weight:700!important;letter-spacing:.02em!important}
-.chip,.cnt,.nmt,.halt,.cst,.tpt,.heelt{font-family:var(--display);letter-spacing:.06em;font-size:13px}
+.chip,.cnt,.nmt,.halt,.cst,.tpt,.heelt,.srct{font-family:var(--display);letter-spacing:.06em;font-size:13px}
 .lp{font-family:var(--display);font-size:14px;letter-spacing:.04em}
 .sync{font-family:var(--display);font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 .ct .ctn{font:700 18px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase}
@@ -1359,6 +1364,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <div><label class="f" for="fin_lt">Light weight (in), lb</label><input id="fin_lt" type="number" inputmode="decimal" min="0" step="any"></div>
     <div><label class="f" for="fin_hv">Heavy weight (out), lb</label><input id="fin_hv" type="number" inputmode="decimal" min="0" step="any"></div>
     <div class="full"><label class="f" for="fin_pr">Product loaded</label><select id="fin_pr"></select></div>
+    <div class="full"><span class="f">Acid from</span><div class="srcp" id="fin_src" role="group" aria-label="Acid from"><button type="button" data-src="tower" aria-pressed="false">Acid tower</button><button type="button" data-src="trans" aria-pressed="false">Transloader</button></div></div>
     <div class="full" id="fin_wrow" hidden><label class="f" for="fin_w">Product weight, lb per gallon</label><input id="fin_w" type="number" inputmode="decimal" min="0" step="any"></div>
   </div>
   <div id="fin_out" class="finout"></div>
@@ -1478,6 +1484,7 @@ html.tvon,html.tvon body{overflow:hidden}
       <div><label class="f" for="ha_hw">Heavy weight (lb)</label><input id="ha_hw" type="number" inputmode="numeric" min="0" step="any"></div>
       <div><label class="f" for="ha_ac">Acid loaded (gal)</label><input id="ha_ac" type="number" inputmode="decimal" min="0" step="any"></div>
       <div><label class="f" for="ha_wa">Water loaded (gal)</label><input id="ha_wa" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="full"><label class="f" for="ha_src">Acid from</label><select id="ha_src"><option value="">Not marked</option><option value="tower">Acid tower</option><option value="trans">Transloader</option></select></div>
       <div class="full"><button type="button" class="small" id="ha_fig">Figure acid and water from the scale weights</button></div>
       <div class="full"><label class="f" for="ha_nt">Notes</label><input id="ha_nt" type="text" autocomplete="off" placeholder="Optional"></div>
     </div>
@@ -1595,6 +1602,7 @@ html.tvon,html.tvon body{overflow:hidden}
     <ol>
       <li>Press and hold <span class="kb">Hold to end load</span> for about half a second, until the bar fills. The load weight window opens. A quick tap won't end it, so a slip or pocket tap can't end a load early.</li>
       <li>Enter the light weight (scale in) and heavy weight (scale out). Check the product is right.</li>
+      <li>Under <b>Acid from</b>, tap <span class="kb">Acid tower</span> (tank fed) or <span class="kb">Transloader</span> (straight off the railcar). It saves right away and shows on the load as a green <span class="srct tower">TOWER</span> or brown <span class="srct trans">TRANS</span> tag. Tap it again to clear it.</li>
       <li>The window works out the gallons loaded. Water loaded fills in with the ticket water, since the water meter is right. If the load was cut for weight, it fills in the water for the cut gallons instead. Acid loaded gets the rest, since the acid tower runs a little short or over. For CableShield, the exact chemicals from the ticket are taken out first.</li>
       <li>Change the acid or water numbers if they don't match what you pulled, then tap <span class="kb">Save amounts</span>.</li>
       <li>No scale ticket yet? Tap <span class="kb">Later</span>. You can open the window again from the finished load with <span class="kb">Figure from scale weights</span>.</li>
@@ -2067,7 +2075,7 @@ function viewCard(o){
     '<span class="orl1">'+(QPOS[o.id]&&st==="waiting"?'<span class="qpos'+(QPOS[o.id]===1?' nx':'')+'">'+(QPOS[o.id]===1?'NEXT':'#'+QPOS[o.id])+'</span>':'')+'<span class="oname">'+esc(o.name||"Unnamed order")+'</span><span class="chip" id="c-'+id+'"></span></span>'+
     '<span class="orl2">'+(ld?'<span class="lp">'+esc(ld)+'</span>':'<span class="lp none">No loader</span>')+
     '<span>'+(o.gal?num(o.gal)+' gal ':'')+esc(prodName(o))+'</span>'+(o.ticket?'<span>Ticket '+esc(o.ticket)+'</span>':'')+
-    (o.state==="NM"?'<span class="nmt">NM</span>':'')+(isTP(o)?'<span class="tpt">3P</span>':'')+(isCS(o.prod)?'<span class="cst">'+(isJ2(o.prod)?'CS · J2':'CS')+'</span>':'')+(halHas(o)?'<span class="halt">HAL</span>':'')+(hl?'<span class="heelt">HEEL</span>':'')+(isPz(o)?'<span class="pzt">PAUSED</span>':'')+'<span class="wtc" id="wr-'+id+'" hidden></span><span class="rsx" id="rs-'+id+'"></span></span>'+
+    (o.state==="NM"?'<span class="nmt">NM</span>':'')+(isTP(o)?'<span class="tpt">3P</span>':'')+(isCS(o.prod)?'<span class="cst">'+(isJ2(o.prod)?'CS · J2':'CS')+'</span>':'')+(halHas(o)?'<span class="halt">HAL</span>':'')+(hl?'<span class="heelt">HEEL</span>':'')+asrcTag(o)+(isPz(o)?'<span class="pzt">PAUSED</span>':'')+'<span class="wtc" id="wr-'+id+'" hidden></span><span class="rsx" id="rs-'+id+'"></span></span>'+
     (o.notes?'<span class="orl3"><b>Note</b>'+esc(o.notes)+'</span>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>';
   /* 0. Notes / special instructions first, in a box that can't be missed (v82) */
   if(o.notes)b+=w?'<button type="button" class="ntb ntbb" data-act="qc" data-q="notes" data-id="'+id+'"><p class="ntl">Special instructions ✎</p><p class="nt">'+esc(o.notes)+'</p></button>':'<div class="ntb"><p class="ntl">Special instructions</p><p class="nt">'+esc(o.notes)+'</p></div>';
@@ -2525,6 +2533,7 @@ function openFin(id){
   $("fin_pr").innerHTML=PRODUCTS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>'}).join("")+(cxOf(o.prod)?'<option value="'+esc(o.prod)+'">'+esc(prodName(o))+'</option>':'');
   $("fin_pr").value=o.prod||"acid";
   [["fin_ac","acidGal"],["fin_wa","waterGal"]].forEach(function(x){var v=o[x[1]],has=v!=null&&String(v).trim()!=="";$(x[0]).value=has?v:"";if(has)$(x[0]).setAttribute("data-touched","1");else $(x[0]).removeAttribute("data-touched")});
+  finSrcPaint(asrcOf(o));
   $("fin").hidden=false;finCalc();
   try{(o.lightWt?$("fin_hv"):$("fin_lt")).focus()}catch(e){}
 }
@@ -2541,6 +2550,13 @@ function saveFin(){
 ["fin_lt","fin_hv","fin_w"].forEach(function(i){$(i).oninput=finCalc});
 $("fin_pr").onchange=finCalc;
 ["fin_ac","fin_wa"].forEach(function(i){$(i).oninput=function(){this.setAttribute("data-touched","1")}});
+/* Acid from (v135): tap Acid tower or Transloader; it saves right away, tap it again to clear */
+var ASRC={tower:["TOWER","Acid tower"],trans:["TRANS","Transloader"]};
+function asrcOf(o){return o&&ASRC[o.asrc]?o.asrc:null}
+function asrcTag(o){var k=asrcOf(o);return k?'<span class="srct '+k+'">'+ASRC[k][0]+'</span>':''}
+function finSrcPaint(k){var bs=$("fin_src").querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",String(bs[i].getAttribute("data-src")===k))}
+$("fin_src").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-src]"):null,o=find(finId);if(!b||!o||!can())return;
+  var k=b.getAttribute("data-src");if(asrcOf(o)===k)k=null;finSrcPaint(k);upd(finId,{asrc:k})};
 $("fin_ok").onclick=saveFin;$("fin_x").onclick=closeFin;
 $("fin").addEventListener("keydown",function(e){if(e.key==="Escape")closeFin()});
 function updState(){var v=$("a_state").value,tp=$("a_tp").checked;$("a_nmh").hidden=v==="TX"&&!tp;$("a_nmh").textContent=(v==="NM"?"New Mexico load"+(tp?", third party driver":""):"Third party driver")+". Max 80,000 lb. After you save, enter the scale-in light weight on the load to see how much product fits.";$("a_nmh").style.background=v!=="NM"&&tp?"#6a4fb3":"#f5c400";$("a_nmh").style.color=v!=="NM"&&tp?"#fff":"#1a1400"}
@@ -4745,7 +4761,7 @@ function tvClose(){TV=false;$("tv").hidden=true;document.documentElement.classLi
   try{if(location.hash==="#tv")history.replaceState(null,"",location.pathname+location.search.replace(/[?&]tv\b/,""))}catch(e){}}
 function tvWake(){try{if(TV&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(function(l){tvLock=l}).catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(TV&&document.visibilityState==="visible")tvWake()});
-function tvTags(o){return (o.state==="NM"?'<span class="nmt">NM</span>':'')+(isTP(o)?'<span class="tpt">3P</span>':'')+(isCS(o.prod)?'<span class="cst">'+(isJ2(o.prod)?'CS · J2':'CS')+'</span>':'')+(halHas(o)?'<span class="halt">HAL</span>':'')+(heelOf(o)?'<span class="heelt">HEEL</span>':'')}
+function tvTags(o){return (o.state==="NM"?'<span class="nmt">NM</span>':'')+(isTP(o)?'<span class="tpt">3P</span>':'')+(isCS(o.prod)?'<span class="cst">'+(isJ2(o.prod)?'CS · J2':'CS')+'</span>':'')+(halHas(o)?'<span class="halt">HAL</span>':'')+(heelOf(o)?'<span class="heelt">HEEL</span>':'')+asrcTag(o)}
 function tvLbt(o,now){if(!o.lbtAt)return '<span class="sbl mute">No LBT</span>';var m=(o.lbtAt-now)/60000;
   return m<0?'<span class="sbl bad" data-tvlbt="'+esc(o.id)+'">Late '+hm(now-o.lbtAt)+'</span>':'<span class="sbl'+(m<30?' warn':'')+'" data-tvlbt="'+esc(o.id)+'">LBT '+T(o.lbtAt)+'</span>'}
 function tvCol(title,cnt,body,cls){return '<section class="sbc '+(cls||'')+'"><h2>'+title+(cnt!=null?' <span>'+cnt+'</span>':'')+'</h2><div class="sbb">'+body+'</div></section>'}
@@ -4828,7 +4844,7 @@ function renderDsp(){var box=$("dspv");if(!box)return;var can2=dspCan();$("dspba
   var h="",cur=null,grp=[],flush=function(){if(!grp.length)return;var tg=0,ac=0,wa=0,nt=0;grp.forEach(function(o){tg+=parseFloat(o.gal)||0;ac+=parseFloat(o.acidGal)||0;wa+=parseFloat(o.waterGal)||0;nt+=dspNet(o)||0});
     h+='<h2 class="hssh">'+hsShName(cur,true)+'<span>'+grp.length+' load'+(grp.length===1?'':'s')+'</span></h2><div class="dsw"><table class="dst"><thead>'+head+'</thead><tbody>'+grp.map(function(o){var nt2=dspNet(o),st=status(o),ld=canonName(o.loader);
       var td=function(l,v,c){return '<td data-l="'+l+'"'+(c?' class="'+c+'"':'')+'>'+v+'</td>'};
-      return '<tr class="ds-'+st+'">'+td("Trailer",'<b>'+esc(o.name||"Unnamed order")+'</b>'+(o.clearedAt?' <small>History</small>':''),"dsn")+td("Status",dspStat(o,now))+td("Loader",ld?esc(ld):'–')+td("Product",esc(prodName(o))+(heelOf(o)?' <small>heel</small>':''))+
+      return '<tr class="ds-'+st+'">'+td("Trailer",'<b>'+esc(o.name||"Unnamed order")+'</b>'+(o.clearedAt?' <small>History</small>':''),"dsn")+td("Status",dspStat(o,now))+td("Loader",ld?esc(ld):'–')+td("Product",esc(prodName(o))+(heelOf(o)?' <small>heel</small>':'')+(asrcOf(o)?' <small>· '+ASRC[o.asrc][1]+'</small>':''))+
         td("Ticket gal",o.gal?num(o.gal):'–',"n")+td("Ticket",dspCell(esc(o.ticket||"")))+td("BOL",dspCell(esc(o.bol||"")))+td("LW",o.lightWt?num(o.lightWt):'–',"n")+td("HW",o.heavyWt?num(o.heavyWt):'–',"n")+
         td("Gal loaded",nt2?gf(Math.round(nt2*10)/10):'–',"n")+td("Acid",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal):(st==="done"&&missing(o).acid?'<b class="dsbad">missing</b>':'–'),"n dsa")+td("Water",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal):(st==="done"&&missing(o).water?'<b class="dsbad">missing</b>':'–'),"n")+
         td("Start – end",o.startAt?T(o.startAt)+(o.endAt?' – '+T(o.endAt):''):'–')+td("LBT",o.lbtAt?T(o.lbtAt):'–')+'</tr>'}).join("")+
@@ -4836,8 +4852,8 @@ function renderDsp(){var box=$("dspv");if(!box)return;var can2=dspCan();$("dspba
   rows.forEach(function(o){var k=dspShKey(o);if(k!==cur){flush();cur=k}grp.push(o)});flush();
   $("dsp_body").innerHTML=h}
 var DSP_LAST=[];
-function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):""]}
-function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by"]];
+function dspRow(o){var n=dspNet(o),c=curShift(+dspShKey(o)+60000);return [(c.s==="D"?"Day ":"Night ")+new Date(c.start).toLocaleDateString(),o.name||"",status(o),canonName(o.loader)||"",prodName(o),o.gal||"",o.ticket||"",o.bol||"",o.lightWt||"",o.heavyWt||"",n?Math.round(n*10)/10:"",o.acidGal==null?"":o.acidGal,o.waterGal==null?"":o.waterGal,o.startAt?T(o.startAt):"",o.endAt?T(o.endAt):"",o.lbtAt?T(o.lbtAt):"",asrcOf(o)?ASRC[o.asrc][1]:""]}
+function dspCopy(){var r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from"]];
   DSP_LAST.forEach(function(o){r.push(dspRow(o))});
   var t=r.map(function(x){return x.map(function(v){return String(v).replace(/[\t\n]/g," ")}).join("\t")}).join("\n");
   var ok=function(){toast("Copied "+DSP_LAST.length+" load"+(DSP_LAST.length===1?"":"s")+". Paste into a spreadsheet or email.")};
@@ -4877,7 +4893,7 @@ function bkAll(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew
   bkSave("loader-hub-backup-"+bkStamp()+".json",JSON.stringify(file,null,1),"application/json").then(function(ok){if(ok)bkDone("Backup saved: "+n+" load"+(n===1?"":"s")+" plus crew, schedule and the rest.")})}
 function bkCell(v){var t=String(v==null?"":v).replace(/[\r\n\t]+/g," ");if(/^[=+@]/.test(t))t="'"+t;return /[",]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
 function bkCsv(){if(!bkCan())return;if(!LAST_REAL){toast("Still loading the crew data. Try again in a moment.");return}
-  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Where"]];
+  var rows=bkRows(),r=[["Shift","Trailer","Status","Loader","Product","Ticket gal","Ticket","BOL","LW","HW","Gal loaded","Acid","Water","Start","End","Leave by","Acid from","Where"]];
   rows.forEach(function(o){var x=dspRow(o);x.push(o.clearedAt?"History":"Board");r.push(x)});
   var t="﻿"+r.map(function(x){return x.map(bkCell).join(",")}).join("\r\n");
   bkSave("loader-hub-loads-"+bkStamp()+".csv",t,"text/csv").then(function(ok){if(ok)bkDone("Saved "+rows.length+" load"+(rows.length===1?"":"s")+" to a spreadsheet file.")})}
@@ -5131,11 +5147,11 @@ function haOpen(editId){var f=$("ha_f");if(!f)return;var o=editId?HIST[editId]:n
     if(cxOf(o.prod)){var op=document.createElement("option");op.value=o.prod;op.textContent=o.cname||"Custom blend";op.setAttribute("data-cx","1");$("ha_prod").insertBefore(op,$("ha_prod").firstChild)}
     $("ha_prod").value=j2Base(o.prod);$("ha_j2").checked=isJ2(o.prod);
     var v=function(id,x){$(id).value=x==null?"":x};v("ha_gal",o.gal||"");v("ha_ld",o.loader);v("ha_tk",o.ticket);v("ha_bl",o.bol);$("ha_state").value=o.state==="NM"?"NM":"TX";$("ha_tp").checked=!!isTP(o);
-    v("ha_lw",o.lightWt);v("ha_hw",o.heavyWt);v("ha_ac",o.acidGal);v("ha_wa",o.waterGal);v("ha_nt",o.notes)}
+    v("ha_lw",o.lightWt);v("ha_hw",o.heavyWt);v("ha_ac",o.acidGal);v("ha_wa",o.waterGal);v("ha_nt",o.notes);$("ha_src").value=asrcOf(o)||""}
   else if(!$("ha_date").value)$("ha_date").value=ymd(t.getTime()-864e5);
   haJ2();$("ha_err").hidden=true;f.scrollIntoView({block:"start"});try{$(o?"ha_name":"ha_date").focus({preventScroll:true})}catch(e){}}
 function haClose(){HA_EDIT=null;$("ha_f").hidden=true;$("ha_btn").hidden=!(canManage()&&can());$("ha_err").hidden=true}
-function haReset(){["ha_name","ha_gal","ha_tk","ha_bl","ha_ld","ha_lw","ha_hw","ha_ac","ha_wa","ha_nt","ha_st","ha_en"].forEach(function(k){$(k).value=""});$("ha_tp").checked=false;$("ha_j2").checked=false;$("ha_state").value="TX"}
+function haReset(){["ha_name","ha_gal","ha_tk","ha_bl","ha_ld","ha_lw","ha_hw","ha_ac","ha_wa","ha_nt","ha_st","ha_en"].forEach(function(k){$(k).value=""});$("ha_tp").checked=false;$("ha_j2").checked=false;$("ha_state").value="TX";$("ha_src").value=""}
 function haJ2(){$("ha_j2w").hidden=!J2OF[$("ha_prod").value]}
 function haProd(){var v=$("ha_prod").value;return j2Key(v,J2OF[v]&&$("ha_j2").checked)}
 function haErr(t){$("ha_err").textContent=t;$("ha_err").hidden=!t}
@@ -5153,10 +5169,10 @@ function haSave(){if(!canManage()||!DL||!can()){haErr(can()?"Only leads can add 
     startAt:startAt,endAt:endAt,createdAt:startAt||endAt,clearedAt:now,clearedBy:ME?ME.name:"",addedAt:now,addedBy:ME?ME.name:""};
   if($("ha_tp").checked)rec.tp=true;var lw=n("ha_lw"),hw=n("ha_hw");if(lw)rec.lightWt=lw;if(hw)rec.heavyWt=hw;
   var ac=$("ha_ac").value.trim(),wa=$("ha_wa").value.trim();if(ac!=="")rec.acidGal=parseFloat(ac)||0;if(wa!=="")rec.waterGal=parseFloat(wa)||0;
-  var nt=$("ha_nt").value.trim();if(nt)rec.notes=nt;if(cxOf(rec.prod))rec.cname="Custom blend";
+  var nt=$("ha_nt").value.trim();if(nt)rec.notes=nt;if(ASRC[$("ha_src").value])rec.asrc=$("ha_src").value;if(cxOf(rec.prod))rec.cname="Custom blend";
   Object.keys(rec).forEach(function(k){if(rec[k]==null)delete rec[k]});
   if(HA_EDIT){var ek=HA_EDIT,old=HIST[ek];if(!old){haClose();return}var pe={};
-    ["prod","name","gal","ticket","bol","loader","state","startAt","endAt","lightWt","heavyWt","acidGal","waterGal","notes","tp"].forEach(function(f){var nv=rec[f]==null||rec[f]===""?null:rec[f];if(f==="tp"&&!nv)nv=null;var ov=old[f]==null||old[f]===""?null:old[f];if(f==="tp"&&!ov)ov=null;
+    ["prod","name","gal","ticket","bol","loader","state","startAt","endAt","lightWt","heavyWt","acidGal","waterGal","notes","tp","asrc"].forEach(function(f){var nv=rec[f]==null||rec[f]===""?null:rec[f];if(f==="tp"&&!nv)nv=null;var ov=old[f]==null||old[f]===""?null:old[f];if(f==="tp"&&!ov)ov=null;
       /* The form only has minutes, so a saved time with seconds counts as unchanged within the same minute */
       if((f==="startAt"||f==="endAt")&&nv!=null&&ov!=null&&Math.floor(nv/6e4)===Math.floor(ov/6e4))return;
       if(JSON.stringify(nv)!==JSON.stringify(ov))pe[ek+"/"+f]=nv});
@@ -5200,7 +5216,7 @@ function renderHist(){
     var hl=heelOf(o),chem=halHas(o)?esc(halText(o)):"";
     h+='<details class="hsr" data-hid="'+esc(o.id)+'"'+(HS_OPEN[o.id]?' open':'')+'><summary><span class="hsn">'+esc(o.name||"Unnamed order")+'</span><span class="hst">'+T(o.endAt||o.clearedAt)+'</span><span class="hsm">'+(o.gal?num(o.gal)+' gal ':'')+esc(prodName(o))+' · '+esc(canonName(o.loader)||"No loader")+(o.ticket?' · Ticket '+esc(o.ticket):'')+'</span><span class="hsf">'+rpFlags(o)+(o.addedAt?'<span class="rpf hsadd">ADDED LATER</span>':'')+'</span></summary>'+
       '<table class="rpt">'+row("Ticket",esc(o.ticket||""))+row("BOL",esc(o.bol||""))+row("Delivering to",esc(stLabel(o)))+row("Started",o.startAt?T(o.startAt):"")+row("Ended",o.endAt?T(o.endAt):"")+row("Load time",o.startAt&&o.endAt?hm(loadMs(o)):"")+row("Paused",pzN(o)?esc(pzSum(o).replace(/^paused /,""))+(pzWhys(o)?' · '+esc(pzWhys(o)):''):"")+
-      row("Acid loaded",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal)+' gal':"")+row("Water loaded",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal)+' gal':"")+row("Light weight",o.lightWt?num(o.lightWt)+' lb':"")+row("Heavy weight",o.heavyWt?num(o.heavyWt)+' lb':"")+
+      row("Acid loaded",o.acidGal!=null&&o.acidGal!==""?num(o.acidGal)+' gal':"")+row("Water loaded",o.waterGal!=null&&o.waterGal!==""?num(o.waterGal)+' gal':"")+row("Acid from",asrcOf(o)?ASRC[o.asrc][1]:"")+row("Light weight",o.lightWt?num(o.lightWt)+' lb':"")+row("Heavy weight",o.heavyWt?num(o.heavyWt)+' lb':"")+
       row("Heel",hl?gf(hl.gal)+' gal '+esc(pname(hl.prod)):"")+row("Halliburton chems",chem)+row("Notes",o.notes?esc(o.notes):"")+(o.editedAt?row("Edited",rpDT(o.editedAt)+(o.editedBy?' by '+esc(o.editedBy):'')):'')+(o.addedAt?row("Added later",rpDT(o.addedAt)+(o.addedBy?' by '+esc(o.addedBy):'')):row("Cleared",o.clearedAt?rpDT(o.clearedAt)+(o.clearedBy?' by '+esc(o.clearedBy):''):""))+'</table>'+
       ((canRestore||canManage()&&can())?'<div class="acts">'+(canManage()&&can()?'<button type="button" data-hsedit="'+esc(o.id)+'">Edit</button>':'')+(canRestore?'<button type="button" data-hsback="'+esc(o.id)+'">Put back on the board</button>':'')+'</div>':'')+'</details>'});
   $("hs_body").innerHTML=h;
