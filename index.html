@@ -3546,7 +3546,7 @@ function applyAuth(){
   $("nav_dc").hidden=!perm("dc");if(curView==="dc"&&!perm("dc"))showView("log");
   myEq();renderDC();renderYard();renderDsp();
   $("nav_tr").hidden=!canTrain();if(curView==="tr"&&!canTrain())showView("log");if(curView==="tr")renderTrain();
-  $("nav_demo").hidden=!canDemo();if(DEMO&&!canDemo())exitDemo();
+  $("nav_demo").hidden=!canDemoBoard();if(DEMO&&!canDemoBoard())exitDemo();
   if(ME&&ME.name!==was)presSoon();
   renderSched();renderHO();
   renderChat();
@@ -5168,7 +5168,7 @@ $("fb_body").addEventListener("click",function(ev){var b=ev.target.closest?ev.ta
 $("fb_body").addEventListener("input",function(){if($("fb_err"))$("fb_err").hidden=true});
 $("fb_body").addEventListener("change",function(ev){var i=ev.target.getAttribute&&ev.target.getAttribute("data-fbu");if(i!=null){if(ev.target.checked)FB_F.u[i]=1;else delete FB_F.u[i]}});
 /* ---- Training tracker (v101): new loaders' skills sign-off, from the New Loader Training Program.
-   Only the Admin login and Christian can open it (canTrain, same pair as the Demo Board).
+   Only the Admin login and Christian can open it (canTrain, canDemo(); the Demo Board also lets managers in since v141).
    _train = {t:{tID:{n (trainee), st (start ms), by, ld (supervised loads), rc (railcars with trainer),
    s:{skillKey:{l (1 shown, 2 with help, 3 alone), t, by}}, solo:{n,t}, nt (notes)}}}. Kept until removed. ---- */
 var TRAIN_ID="_train",TRN={},TR_OPEN={};
@@ -5516,12 +5516,14 @@ $("rpv_print").onclick=function(){rpOnePage();window.print()};
 window.addEventListener("resize",function(){if(!$("repview").hidden)rpFit()});
 setInterval(function(){if(curView==="rep"&&!document.hidden)renderRep()},60000);
 
-/* Demo Board (Christian and Admin only): swaps the shared database for one kept in this
+/* Demo Board (Christian, Admin and, since v141, Management): swaps the shared database for one kept in this
    phone's memory, so the real board can be shown with made-up loads. Live data keeps
    arriving in the background but is held back until the demo ends. Nothing is written
    to Firebase while DEMO is on. */
 var DEMO=false,REAL_DL=null,LAST_REAL=null,DEMO_DB={},DM_KEY="tcw-demo";
 function canDemo(){return !!(ME&&(ME.admin||ME.name.toLowerCase()==="christian"))}
+/* Demo Board (v141): Christian, Admin and Management logins. Training stays canDemo() only. */
+function canDemoBoard(){return canDemo()||!!(ME&&ME.mgr)}
 function dmClone(v){return v==null?v:JSON.parse(JSON.stringify(v))}
 function dmEmit(){var l=Object.keys(DEMO_DB).map(function(k){var x=dmClone(DEMO_DB[k]);x.id=k;return x});setTimeout(function(){if(DEMO)onData(l)},0)}
 var DEMO_DL={setCode:function(){},exists:async function(){return true},createMeta:async function(){},subscribe:function(){},onConn:function(){},
@@ -5585,15 +5587,16 @@ function dmOrders(){
 }
 function dmRandomize(){
   if(!DEMO)return;dmSave();
-  var keep={};[ROSTER_ID,SCHED_ID,RECIPE_ID].forEach(function(k){if(DEMO_DB[k])keep[k]=DEMO_DB[k]});
+  var keep={};[ROSTER_ID,SCHED_ID,RECIPE_ID,MGMT_ID].forEach(function(k){if(DEMO_DB[k])keep[k]=DEMO_DB[k]});
   DEMO_DB=Object.assign(keep,dmOrders());OPEN={};editing={};WOPEN={};dataSig="";dmEmit();syncState();
 }
 async function enterDemo(){
-  if(DEMO||!canDemo()||!DL)return;
+  if(DEMO||!canDemoBoard()||!DL)return;
   await dmWait();flushAll();await dmWait();
   REAL_DL=DL;DL=DEMO_DL;DEMO=true;DEMO_DB={};
   /* Keep the real crew list, schedule and recipes so names, colors and sign-in still work */
-  (LAST_REAL||[]).forEach(function(o){if(o.id===ROSTER_ID||o.id===SCHED_ID||o.id===RECIPE_ID){var x=dmClone(o);delete x.id;DEMO_DB[o.id]=x}});
+  /* Management logins too (v141), or a manager would be signed out the moment the demo data loads */
+  (LAST_REAL||[]).forEach(function(o){if(o.id===ROSTER_ID||o.id===SCHED_ID||o.id===RECIPE_ID||o.id===MGMT_ID){var x=dmClone(o);delete x.id;DEMO_DB[o.id]=x}});
   document.body.classList.add("demo");$("demob").hidden=false;dmLoad();
   dmLoad();showView("log");dmRandomize();renderPres();toast("Demo Board on. Nothing is saved.");
 }
